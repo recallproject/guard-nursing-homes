@@ -1,205 +1,171 @@
 {
-  "generated_at": "2026-10-03T17:13:02.895Z",
+  "generated_at": "2026-12-03T15:48:38.949Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-10-02T19:52:06.000Z",
+      "last_pubdate": "2026-12-02T22:05:10.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-10-03T09:00:00.000Z",
+      "last_pubdate": "2026-12-03T10:00:03.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-10-03T09:00:00.000Z",
+      "last_pubdate": "2026-12-03T10:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 3,
-  "matched_unique_ccns": 5,
+  "matched_to_ccn": 2,
+  "matched_unique_ccns": 2,
   "confidence_breakdown": {
-    "high": 3,
+    "high": 2,
     "medium": 0
   },
   "feed_items": [
     {
-      "id": "hospice-news-9p24is",
+      "id": "hospice-news-qxzkxn",
       "source": "Hospice News",
       "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-10-02T19:52:06.000Z",
-      "headline": "Reserve Care, University Hospitals End Joint Venture to Improve Care Coordination",
-      "summary": "Reserve Care has ended its joint venture with University Hospitals in a move designed to reduce burdensome transitions of care and improve timely access to hospice. The hospice and palliative care organization will remain a preferred provider of the hospital system as the two...",
-      "url": "https://hospicenews.com/2026/10/02/reserve-care-university-hospitals-end-joint-venture-to-improve-care-coordination/",
+      "date": "2026-12-02T22:05:10.000Z",
+      "headline": "Care Hospice Seeks to Acquire AccentCare's Hospice Business",
+      "summary": "Care Hospice intends to acquire AccentCare’s hospice segment, according to documents obtained by Hospice News. The private equity firm Thomas H. Lee Partners (THL) currently owns Care Hospice. Because both AccentCare and Care Hospice operate locations in Massachusetts, that...",
+      "url": "https://hospicenews.com/2026/12/02/care-hospice-seeks-to-acquire-accentcares-hospice-business/",
       "matched_ccns": [],
       "match_confidence": "none"
     },
     {
-      "id": "hospice-news-9qfxq3",
+      "id": "hospice-news-c0kfz8",
       "source": "Hospice News",
       "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-10-02T13:12:43.000Z",
-      "headline": "Former Star of Texas CEO: Preparing to Sell Starts at the Beginning",
-      "summary": "Hospices need to keep some under-the-radar issues in mind when preparing to sell to a larger organization, according to Satavia Hazley Austin, author and educator and former CEO and owner of Star of Texas Hospice. Hazley Austin has more than two decades of working in end-of-life...",
-      "url": "https://hospicenews.com/2026/10/02/former-star-of-texas-ceo-preparing-to-sell-starts-at-the-beginning/",
+      "date": "2026-12-02T16:39:34.000Z",
+      "headline": "The Pennant Group Acquires South Coast Hospice",
+      "summary": "The Pennant Group (Nasdaq: PNTG) has acquired South Coast Hospice for an undisclosed amount. Established in 1985, South Coast Hospice will continue to operate under its existing brand name post-acquisition. The Coos Bay, Oregon-based nonprofit provides hospice and palliative...",
+      "url": "https://hospicenews.com/2026/12/02/the-pennant-group-acquires-south-coast-hospice/",
       "matched_ccns": [
-        "741687",
-        "A91721"
+        "381530"
       ],
       "match_confidence": "high"
     },
     {
-      "id": "hospice-news-a2gz3",
+      "id": "hospice-news-30k8xh",
       "source": "Hospice News",
       "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-10-01T17:49:30.000Z",
-      "headline": "CMS Grants Grace Period for Hospice Election Statement Addendum Compliance",
-      "summary": "Hospices must provide all patients with an addendum to the election statement when they enroll in services to comply with a new requirement that took effect on Thursday. The U.S. Centers for Medicare & Medicaid Services (CMS) mandated the requirement in the final hospice payment...",
-      "url": "https://hospicenews.com/2026/10/01/cms-grants-grace-period-for-addendum-to-hospice-election-statement-compliance/",
+      "date": "2026-12-02T14:47:31.000Z",
+      "headline": "Top 4 Hospice Compliance 'Battles’ in 2027",
+      "summary": "Hospices are facing regulatory changes in the next year, including four main provisions that could bring significant obstacles to compliance. Providers’ concerns have increased around clinical and operational burden amid new reporting requirements, quality measures, fraud...",
+      "url": "https://hospicenews.com/2026/12/02/top-4-hospice-compliance-battles-in-2027/",
       "matched_ccns": [],
       "match_confidence": "none"
     },
     {
-      "id": "hospice-news-nneooj",
+      "id": "hospice-news-g330pd",
       "source": "Hospice News",
       "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-10-01T12:30:25.000Z",
-      "headline": "Rep. Panetta: Congress Must Listen to Hospice Providers",
-      "summary": "Though the U.S. Centers for Medicare and Medicaid Services (CMS) has regulatory authority over hospices, Congress has a role to play. To fulfill that role, they should listen to the concerns of hospice providers, according to Rep. Jimmy Panetta (D-Calif.). Panetta first took...",
-      "url": "https://hospicenews.com/2026/10/01/rep-panetta-congress-must-listen-to-hospice-providers/",
+      "date": "2026-12-01T12:53:21.000Z",
+      "headline": "Chapters Health Affiliate Launches New PACE Program",
+      "summary": "The Chapters Health System affiliate HPH Hospice is expanding access to coordinated care for older adults through a new Program of All-Inclusive Care for the Elderly (PACE) center, scheduled to launch Tuesday. The new center, operating under Chapters Health’s Hope PACE...",
+      "url": "https://hospicenews.com/2026/12/01/chapters-health-affiliate-launches-new-pace-program/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-uv2bqu",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-11-30T19:55:50.000Z",
+      "headline": "How Palliative Care Can Help Patients Navigate Uncertainty",
+      "summary": "Patients with serious illnesses often experience uncertainties and fears that can result in unmet emotional needs. Palliative care professionals need strong goal-concordant communication to identify and help manage these issues. This is according to Dr. Arif Kamal, chief...",
+      "url": "https://hospicenews.com/2026/11/30/how-palliative-care-can-help-patients-navigate-uncertainty/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-qhv916",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-11-30T13:39:38.000Z",
+      "headline": "Hospice M&A Remains Active; Moratorium Complicates Smaller Deals",
+      "summary": "The hospice mergers and acquisitions market remains active, with buyers continuing to pursue consolidation opportunities even as the U.S. Centers for Medicare & Medicaid Services' (CMS) enrollment moratorium adds complexity to certain transactions, particularly those involving...",
+      "url": "https://hospicenews.com/2026/11/30/hospice-ma-remains-active-moratorium-complicates-smaller-deals/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-y8obym",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-11-25T19:46:00.000Z",
+      "headline": "Global Death System Solidifies as Research Examines Transfusion Access, Family Caregiver Challenges",
+      "summary": "Recent research has delved into the diverse scope of end-of-life experiences among patients and their families, at both national and global levels. Hospice News recently sat down with researchers examining topics such as an international end-of-life classification system, family...",
+      "url": "https://hospicenews.com/2026/11/25/global-death-system-solidifies-as-research-examines-transfusion-access-family-caregiver-challenges/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-4g30vo",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-11-25T16:24:45.000Z",
+      "headline": "2026 Frontline Honors Awards: Early Bird Deadline Approaching",
+      "summary": "The early bird deadline for the 2026 Frontline Honors Awards is approaching. Save $100 on the entry fee when you submit your nomination by November 30, 2026 at 11:59pm CST. The Frontline Honors Awards program recognizes frontline workers at provider organizations who demonstrate...",
+      "url": "https://hospicenews.com/2026/11/25/2026-frontline-honors-awards-early-bird-deadline-approaching/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-8dkb5m",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-11-25T11:29:01.000Z",
+      "headline": "Thyme Care Expands, Redesigns Serious Illness Program",
+      "summary": "Thyme Care is expanding its Serious Illness Program, building on its existing palliative care capabilities to provide more consistent, longitudinal support to patients navigating advanced cancer and other complex health conditions. The program, launched in 2024, is evolving from...",
+      "url": "https://hospicenews.com/2026/11/25/thyme-care-expands-redesigns-serious-illness-program/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-lwq5y3",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-11-24T19:20:15.000Z",
+      "headline": "Hospice Savannah's New PACE Program Aims to Address Seniors' Unmet Needs",
+      "summary": "Hospice Savannah Inc. has rolled out a new Program of All-Inclusive Care for the Elderly (PACE). The hospice’s Kole Center for PACE Georgia recently opened, funded in part by a $5 million capital campaign that the organization launched in 2025. The new program is designed to...",
+      "url": "https://hospicenews.com/2026/11/24/hospice-savannahs-new-pace-program-aims-to-address-seniors-unmet-needs/",
       "matched_ccns": [
-        "751584"
-      ],
-      "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-glucpb",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-09-30T18:02:24.000Z",
-      "headline": "YoloCares Launches Basketball Grief Program for Male Youths",
-      "summary": "YoloCares recently rolled out a new bereavement program aimed at reaching the underserved demographic of young males. The California-based hospice’s GriefBall initiative included a two-day basketball camp for bereaved boys and young men. YoloCares’ Center for Loss & Hope...",
-      "url": "https://hospicenews.com/2026/09/30/yolocares-launches-basketball-grief-program-for-male-youths/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-4wz2di",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-09-30T13:29:58.000Z",
-      "headline": "Hospice Tech Execs Have Changing Role in Age of AI",
-      "summary": "The proliferation of artificial intelligence (AI) in the hospice space is changing how chief information officers and other technology-focused leaders are approaching their jobs. Hospices nationwide are investing in AI systems to transform virtually every aspect of their...",
-      "url": "https://hospicenews.com/2026/09/30/hospice-tech-execs-have-changing-role-in-age-of-ai/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-oc7ghn",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-09-29T19:33:58.000Z",
-      "headline": "Human Oversight Lagging in AI-Driven Hospice Fraud Fight",
-      "summary": "Some legal and technology experts have grown increasingly concerned by a potential lack of human oversight in artificial intelligence-assisted hospice regulatory enforcement. The AI-driven efforts to crackdown on fraudulent activity could bring significant impacts for legitimate...",
-      "url": "https://hospicenews.com/2026/09/29/human-oversight-lagging-in-ai-driven-hospice-fraud-fight/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-sk7kvm",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-09-29T11:57:14.000Z",
-      "headline": "Lawmakers: Hospice Staffing Bill Still a Priority",
-      "summary": "U.S. Sens. Tammy Baldwin (D-Wis.) and Shelley Moore Capito (R-W.Va.) remain committed to passing the Palliative Care and Hospice Education Training Act (PCHETA). If enacted, PCHETA would provide support for hospice and palliative care training programs for physicians, nurses,...",
-      "url": "https://hospicenews.com/2026/09/29/lawmakers-hospice-staffing-bill-still-a-priority/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-zgv9wo",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-09-29T11:39:14.000Z",
-      "headline": "How Palliative Care Works Within Home Health",
-      "summary": "Palliative care as delivered by home health agencies can look very different than that provided by a hospice. Earlier this year, the U.S. Centers for Medicare and Medicaid Services (CMS) clarified in its proposed home health rule that palliative care is a billable service under...",
-      "url": "https://hospicenews.com/2026/09/29/how-palliative-care-works-within-home-health/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-v3lvrz",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-09-28T21:08:43.000Z",
-      "headline": "Rebranding a 'Huge Success' in Improved Hospice Access",
-      "summary": "Some rebranded organizations that have recently removed “hospice” from their company name are seeing increased awareness, utilization and other positive results. A rebrand can sometimes better position a hospice in terms of improved awareness, according to Tony Kudner, chief...",
-      "url": "https://hospicenews.com/2026/09/28/rebranding-a-huge-success-in-improved-hospice-access/",
-      "matched_ccns": [
-        "051508",
-        "051523"
+        "111504"
       ],
       "match_confidence": "high"
     }
   ],
   "items_by_ccn": {
-    "741687": [
+    "111504": [
       {
-        "id": "hospice-news-9qfxq3",
-        "date": "2026-10-02T13:12:43.000Z",
-        "headline": "Former Star of Texas CEO: Preparing to Sell Starts at the Beginning",
+        "id": "hospice-news-lwq5y3",
+        "date": "2026-11-24T19:20:15.000Z",
+        "headline": "Hospice Savannah's New PACE Program Aims to Address Seniors' Unmet Needs",
         "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/10/02/former-star-of-texas-ceo-preparing-to-sell-starts-at-the-beginning/",
-        "summary": "Hospices need to keep some under-the-radar issues in mind when preparing to sell to a larger organization, according to Satavia Hazley Austin, author and educator and former CEO and owner of Star of Texas Hospice. Hazley Austin has more than two decades of working in end-of-life..."
+        "url": "https://hospicenews.com/2026/11/24/hospice-savannahs-new-pace-program-aims-to-address-seniors-unmet-needs/",
+        "summary": "Hospice Savannah Inc. has rolled out a new Program of All-Inclusive Care for the Elderly (PACE). The hospice’s Kole Center for PACE Georgia recently opened, funded in part by a $5 million capital campaign that the organization launched in 2025. The new program is designed to..."
       }
     ],
-    "751584": [
+    "381530": [
       {
-        "id": "hospice-news-nneooj",
-        "date": "2026-10-01T12:30:25.000Z",
-        "headline": "Rep. Panetta: Congress Must Listen to Hospice Providers",
+        "id": "hospice-news-c0kfz8",
+        "date": "2026-12-02T16:39:34.000Z",
+        "headline": "The Pennant Group Acquires South Coast Hospice",
         "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/10/01/rep-panetta-congress-must-listen-to-hospice-providers/",
-        "summary": "Though the U.S. Centers for Medicare and Medicaid Services (CMS) has regulatory authority over hospices, Congress has a role to play. To fulfill that role, they should listen to the concerns of hospice providers, according to Rep. Jimmy Panetta (D-Calif.). Panetta first took..."
-      }
-    ],
-    "A91721": [
-      {
-        "id": "hospice-news-9qfxq3",
-        "date": "2026-10-02T13:12:43.000Z",
-        "headline": "Former Star of Texas CEO: Preparing to Sell Starts at the Beginning",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/10/02/former-star-of-texas-ceo-preparing-to-sell-starts-at-the-beginning/",
-        "summary": "Hospices need to keep some under-the-radar issues in mind when preparing to sell to a larger organization, according to Satavia Hazley Austin, author and educator and former CEO and owner of Star of Texas Hospice. Hazley Austin has more than two decades of working in end-of-life..."
-      }
-    ],
-    "051508": [
-      {
-        "id": "hospice-news-v3lvrz",
-        "date": "2026-09-28T21:08:43.000Z",
-        "headline": "Rebranding a 'Huge Success' in Improved Hospice Access",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/09/28/rebranding-a-huge-success-in-improved-hospice-access/",
-        "summary": "Some rebranded organizations that have recently removed “hospice” from their company name are seeing increased awareness, utilization and other positive results. A rebrand can sometimes better position a hospice in terms of improved awareness, according to Tony Kudner, chief..."
-      }
-    ],
-    "051523": [
-      {
-        "id": "hospice-news-v3lvrz",
-        "date": "2026-09-28T21:08:43.000Z",
-        "headline": "Rebranding a 'Huge Success' in Improved Hospice Access",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/09/28/rebranding-a-huge-success-in-improved-hospice-access/",
-        "summary": "Some rebranded organizations that have recently removed “hospice” from their company name are seeing increased awareness, utilization and other positive results. A rebrand can sometimes better position a hospice in terms of improved awareness, according to Tony Kudner, chief..."
+        "url": "https://hospicenews.com/2026/12/02/the-pennant-group-acquires-south-coast-hospice/",
+        "summary": "The Pennant Group (Nasdaq: PNTG) has acquired South Coast Hospice for an undisclosed amount. Established in 1985, South Coast Hospice will continue to operate under its existing brand name post-acquisition. The Coos Bay, Oregon-based nonprofit provides hospice and palliative..."
       }
     ]
   }
