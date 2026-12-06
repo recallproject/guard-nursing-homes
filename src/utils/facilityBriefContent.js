@@ -205,7 +205,8 @@ export function plainFtagLabel(def) {
   const key = normalizeFtag(def?.ftag);
   if (PLAIN_FTAG[key]) return PLAIN_FTAG[key];
   const desc = String(def?.description || '').replace(/\s+/g, ' ').trim();
-  if (desc.length > 72) return desc.slice(0, 69) + '…';
+  // Full CMS text: the F-tag table wraps long labels across lines, so a
+  // label is never cut off mid-word.
   return desc || key || 'CMS health deficiency';
 }
 
@@ -251,7 +252,7 @@ function buildBottomLine(facility, ctx) {
     flags.push(`${wordNumber(ctx.ijCount)} Immediate Jeopardy citation${ctx.ijCount === 1 ? '' : 's'}`);
   }
   if ((facility.total_fines || 0) > 0) {
-    flags.push(`more than ${fmtMoney(facility.total_fines)} in fines`);
+    flags.push(`${fmtMoney(facility.total_fines)} in fines`);
   }
 
   const staffingBits = [];
@@ -565,8 +566,14 @@ function whyFor(def) {
 
 function askFor(def, facility) {
   const key = normalizeFtag(def.ftag);
-  if (key === 'F600' || key === 'F607' || key === 'F609') {
+  if (key === 'F600') {
     return 'Walk me through the current abuse-prevention policy, who investigates allegations, and what changed after each IJ.';
+  }
+  if (key === 'F607') {
+    return 'Show me the written abuse-prevention policies themselves — when were they last revised, and how is every new hire trained on them before working the floor?';
+  }
+  if (key === 'F609') {
+    return 'When abuse is suspected, who reports it to the state agency, and how fast? May I see how those reports are logged?';
   }
   if (key === 'F689') {
     return 'How are fall and hazard huddles run on evenings and weekends, and who is the RN on duty today?';
@@ -675,11 +682,15 @@ export function selectDecisionDefs(details) {
     seen.add(id);
     picked.push(def);
   };
-  sorted.filter((d) => isImmediateJeopardy(d)).forEach(take);
+  const ijDefs = sorted.filter((d) => isImmediateJeopardy(d));
+  ijDefs.forEach(take);
   sorted.filter((d) => d.corrected === false).forEach(take);
   sorted.filter((d) => normalizeFtag(d.ftag) === 'F727' || normalizeFtag(d.ftag) === 'F580').forEach(take);
   sorted.forEach(take);
-  return picked.slice(0, 12);
+  // Every Immediate Jeopardy citation always prints — the Brief headlines
+  // the IJ count, so the table must contain all of them. Other
+  // decision-relevant rows fill the table up to 12 rows total.
+  return picked.slice(0, Math.max(12, ijDefs.length));
 }
 
 function buildVisitQuestions(facility, details, ctx) {
@@ -821,6 +832,8 @@ export function buildFacilityBriefModel(facility, opts = {}) {
     status: formatCorrectionStatus(d),
     ij: isImmediateJeopardy(d),
   }));
+  const ijTotal = details.filter((d) => isImmediateJeopardy(d)).length;
+  const ijShown = tableDefs.filter((r) => r.ij).length;
 
   const penalties = [...(facility.penalty_timeline || [])]
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
@@ -936,7 +949,7 @@ export function buildFacilityBriefModel(facility, opts = {}) {
     alsoOnRecord: alsoOnRecordNote(details),
     ftagIntro: `Most serious and recent health deficiencies from the public extract${ctx.ijCount ? ' (prioritizing Immediate Jeopardy)' : ''}. Plain labels paraphrase official CMS text; F-tag codes stay official. Full CMS record may contain more rows.`,
     ftagRows: tableDefs,
-    ftagNote: `* “Not corrected” reflects the correction flag in the public extract as of the report build — confirm live status on Care Compare and with the facility. IJ = Immediate Jeopardy. This table is a curated subset of ${facility.total_deficiencies || details.length || 0} health deficiencies on record; complaint-driven surveys are common in this file.`,
+    ftagNote: `* “Not corrected” reflects the correction flag in the public extract as of the report build — confirm live status on Care Compare and with the facility. IJ = Immediate Jeopardy.${ijTotal > 0 && ijShown >= ijTotal ? ` All ${ijTotal} Immediate Jeopardy citation${ijTotal === 1 ? '' : 's'} on record ${ijTotal === 1 ? 'is' : 'are'} shown in this table.` : ''} This table is a curated subset of ${facility.total_deficiencies || details.length || 0} health deficiencies on record; complaint-driven surveys are common in this file.`,
     penaltyIntro: 'Federal money penalties and payment denials are separate from star ratings. They show CMS used enforcement tools — amounts and dates below come from the public penalty timeline.',
     penaltyChips: [
       (facility.total_fines || 0) > 0 ? {

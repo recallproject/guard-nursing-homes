@@ -8,6 +8,7 @@ import {
   hasAbuseIcon,
   buildFacilityBriefModel,
   selectDecisionDefs,
+  plainFtagLabel,
 } from './facilityBriefContent.js';
 
 const avir = {
@@ -152,5 +153,60 @@ describe('facilityBriefContent', () => {
     assert.ok(rows.length > 0);
     assert.equal(rows[0].scope_severity, 'J');
     assert.ok(rows.some((r) => r.ftag.includes('600')));
+  });
+
+  it('includes every Immediate Jeopardy row even when there are more than 12', () => {
+    const many = [];
+    for (let i = 0; i < 13; i += 1) {
+      many.push({
+        survey_date: `2024-${String(1 + (i % 12)).padStart(2, '0')}-15`,
+        ftag: `F-${String(600 + i)}`,
+        scope_severity: i % 2 ? 'K' : 'J',
+        severity_label: 'Immediate Jeopardy',
+        corrected: true,
+        correction_date: '2024-02-01',
+        description: `IJ deficiency ${i}`,
+      });
+    }
+    // The exact row the old 12-row cap dropped for Avir at Overton.
+    many.push({ survey_date: '2023-08-16', ftag: 'F-0687', scope_severity: 'K', severity_label: 'Immediate Jeopardy', corrected: true, correction_date: '2023-09-07', description: 'Provide appropriate foot care.' });
+    many.push({ survey_date: '2026-04-29', ftag: 'F-0727', scope_severity: 'E', severity_label: 'Potential for More Than Minimal Harm', corrected: true, description: 'Have a registered nurse on duty 8 hours a day' });
+    const rows = selectDecisionDefs(many);
+    const ijRows = rows.filter((r) => ['J', 'K', 'L'].includes(String(r.scope_severity).slice(0, 1)));
+    assert.equal(ijRows.length, 14);
+    assert.ok(rows.some((r) => r.survey_date === '2023-08-16' && r.ftag === 'F-0687'));
+  });
+
+  it('never truncates a plain F-tag label mid-word', () => {
+    const label = plainFtagLabel({
+      ftag: 'F-0867',
+      description: 'Set up an ongoing quality assessment and assurance group to review quality deficiencies  and develop corrective plans of action.',
+    });
+    assert.equal(label, 'Set up an ongoing quality assessment and assurance group to review quality deficiencies and develop corrective plans of action.');
+    assert.doesNotMatch(label, /…|\.\.\./);
+  });
+
+  it('states the exact fines total in the bottom line', () => {
+    const model = buildFacilityBriefModel(avir, {
+      deficiencyDetails: details,
+      dataAsOf: '2026-08-26',
+      reportDate: new Date('2026-09-15T12:00:00'),
+      nearbyAlternatives: [],
+    });
+    assert.match(model.bottomLine, /\$340,621 in fines/);
+    assert.doesNotMatch(model.bottomLine, /more than \$/);
+    assert.match(model.ftagNote, /All 5 Immediate Jeopardy citations on record are shown in this table/);
+  });
+
+  it('does not repeat the same Ask text across inspection story cards', () => {
+    const model = buildFacilityBriefModel(avir, {
+      deficiencyDetails: details,
+      dataAsOf: '2026-08-26',
+      reportDate: new Date('2026-09-15T12:00:00'),
+      nearbyAlternatives: [],
+    });
+    const asks = model.stories.map((s) => s.ask);
+    assert.ok(asks.length >= 2);
+    assert.equal(new Set(asks).size, asks.length);
   });
 });
