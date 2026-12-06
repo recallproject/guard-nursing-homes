@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { formatDataAsOf } from '../utils/facilityBriefContent';
 import '../styles/hospice-provider.css';
 
 // State abbreviation -> display name (covers all 50 + DC + territories used in data).
@@ -144,6 +145,7 @@ export default function HospiceProviderPage() {
   const [provider, setProvider] = useState(null);
   const [stateData, setStateData] = useState(null);
   const [thresholds, setThresholds] = useState(null);
+  const [dataAsOf, setDataAsOf] = useState(null);
   const [cahpsBenchmarks, setCahpsBenchmarks] = useState(null);
   const [showCahpsTable, setShowCahpsTable] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -211,6 +213,7 @@ export default function HospiceProviderPage() {
         setProvider(match);
         setStateData(st);
         setThresholds(ns?.thresholds ?? null);
+        setDataAsOf(ns?.generated_at ? formatDataAsOf(String(ns.generated_at).slice(0, 10)) : null);
         setCahpsBenchmarks(cahps);
         setLoading(false);
       } catch (err) {
@@ -245,7 +248,8 @@ export default function HospiceProviderPage() {
   }, [provider]);
 
   // Public-record feeds: load once on mount (or read from module-level cache),
-  // then re-fetch when the tab regains focus. Backend pipelines run daily, so
+  // then re-fetch when the tab regains focus. The feed files are rebuilt in
+  // batches, so
   // continuous polling is wasted bandwidth.
   useEffect(() => {
     let cancelled = false;
@@ -585,8 +589,7 @@ export default function HospiceProviderPage() {
           <div className="hp-meta">
             CCN {provider.ccn}
             {certYear ? <> · Medicare-certified since {certYear}</> : null}
-            {' · '}Last refreshed{' '}
-            {new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+            {dataAsOf ? <> · CMS data as of {dataAsOf}</> : null}
           </div>
           <div className="hp-flags">
             {isForProfit && <span className="hp-flag hp-flag-fp">For-profit</span>}
@@ -1003,12 +1006,12 @@ export default function HospiceProviderPage() {
           </p>
 
           <div className="hp-pubrec">
-            {/* Live data-feed status bar */}
+            {/* Data-feed status bar */}
             <div className="hp-pubrec-feeds">
               <div className="hp-pubrec-feeds-head">
                 <span>
                   <span className="hp-live-dot"></span>
-                  8 sources monitored · refreshed daily
+                  8 public sources · last-checked date shown per source
                 </span>
                 <span>
                   {totalPubRec} item{totalPubRec === 1 ? '' : 's'} found for this hospice
@@ -1047,7 +1050,7 @@ export default function HospiceProviderPage() {
                 </div>
                 <div className="hp-pubrec-feed-item">
                   <span className="hp-pubrec-feed-name pending">CMS deficiency citations</span>
-                  <span className="hp-pubrec-feed-time pending">live · weekly</span>
+                  <span className="hp-pubrec-feed-time pending">pending</span>
                 </div>
                 <div className="hp-pubrec-feed-item">
                   <span className="hp-pubrec-feed-name">CourtListener · federal</span>
@@ -1334,8 +1337,8 @@ export default function HospiceProviderPage() {
       <div className="hp-footnote">
         <strong>Author.</strong> Robert Benard, NP (AGACNP-BC, PMHNP-BC) · DataLink Clinical LLC.
         Data sourced from CMS Hospice Care Compare, CMS Hospice Care Index, CMS Hospice CAHPS, and
-        CMS Hospice Ownership Disclosure. All numbers traceable to source. Last refreshed{' '}
-        {new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}.
+        CMS Hospice Ownership Disclosure. All numbers traceable to source.
+        {dataAsOf ? <> CMS data as of {dataAsOf}.</> : null}
       </div>
     </div>
   );

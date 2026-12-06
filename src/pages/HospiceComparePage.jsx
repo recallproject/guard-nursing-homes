@@ -894,7 +894,7 @@ export default function HospiceComparePage() {
             : usingSample
               ? 'No real hospice match was found for this search.'
               : 'Enter a ZIP code or city to compare Medicare-certified hospices in that area.'}
-          {' '}Data sourced from CMS, refreshed monthly. Print this and bring it to the discharge meeting.
+          {' '}Data sourced from CMS. Print this and bring it to the discharge meeting.
           {usingSample && <span className="hc-sample-tag"> · Sample data shown</span>}
         </p>
 
@@ -1314,7 +1314,7 @@ export default function HospiceComparePage() {
               vary by patient and should be confirmed with each hospice directly.
             </p>
             <p className="hc-muted">
-              Sourced from CMS Care Compare (refreshed monthly), CMS Hospice Item Set, OIG Exclusions Database,
+              Sourced from CMS Care Compare, CMS Hospice Item Set, OIG Exclusions Database,
               DOJ press releases, CourtListener, state AG MFCU sites, and reputable health journalism. All
               public-record items linked to their original sources.
             </p>
