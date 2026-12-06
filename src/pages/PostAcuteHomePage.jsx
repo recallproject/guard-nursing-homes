@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import { HubSearch } from '../components/HubSearch';
 import { focusHubWhere } from '../utils/focusHubWhere';
 import { StickyFamilyActions } from '../components/StickyFamilyActions';
@@ -40,6 +41,13 @@ export default function PostAcuteHomePage() {
             Nursing homes, hospice, home health, rehab, and long-term acute care — one search, same playbook.
           </p>
           <HubSearch initialSettingId="snf" />
+          <p className="ia-product-strip">
+            <Link to="/facility/675408">Free Family Report for any home</Link>
+            <span aria-hidden="true"> · </span>
+            <Link to="/pricing">$29 Facility Brief</Link>
+            <span aria-hidden="true"> · </span>
+            <Link to="/watchlist">Compare 2 to 3 homes, $49</Link>
+          </p>
         </section>
 
         <section className="ia-hub-below" aria-label="What you get">
@@ -55,6 +63,29 @@ export default function PostAcuteHomePage() {
             <h2>Not a referral broker</h2>
             <p>No advisor forms or paid “best match.” Independent facts only.</p>
           </div>
+        </section>
+
+        <section className="ia-preview" aria-label="See what you get">
+          <div className="ia-preview-copy">
+            <h2>See what you get</h2>
+            <p>
+              A real Family Report, generated from CMS records for a nursing home in
+              Overton, Texas. The same one-page summary — stars, fines, inspection
+              flags, and questions to ask on a visit — is free for every home on this site.
+            </p>
+            <p className="ia-preview-links">
+              <Link to="/facility/675408">Get this home&rsquo;s free report →</Link>
+              <span aria-hidden="true"> · </span>
+              <Link to="/pricing">See the $29 Facility Brief</Link>
+            </p>
+          </div>
+          <Link to="/facility/675408" className="ia-preview-figure">
+            <img
+              src="/images/family-report-preview.jpg"
+              alt="Family Report for Avir at Overton, a nursing home in Overton, Texas — CMS star ratings, $340,621 in fines, 13 Immediate Jeopardy citations, and questions to ask on a visit"
+              loading="lazy"
+            />
+          </Link>
         </section>
 
         <AfterCareHomeLink />

@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { CONTACT_EMAIL } from '../data/contact';
 import '../styles/hospice-news.css';
+
+// No RSS feed exists, so subscribe actions are a plain mailto to the
+// contact inbox — the same pattern the rest of the site uses.
+const DIGEST_MAILTO =
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Hospice news digest subscribe')}` +
+  `&body=${encodeURIComponent('Please add me to the hospice news digest (daily or weekly).')}`;
 
 // --- Source files (real aggregated data) ---
 const NEWS_FEED_URL = '/data/hospice/news-feed.json';
@@ -470,8 +477,7 @@ export default function HospiceNewsPage() {
               </select>
               <div className="hn-filter-actions">
                 <button type="button" className="hn-btn" onClick={() => setActiveSource('all')}>Reset</button>
-                <button type="button" className="hn-btn">Subscribe (RSS)</button>
-                <button type="button" className="hn-btn hn-btn-primary">Email digest</button>
+                <a className="hn-btn hn-btn-primary" href={DIGEST_MAILTO}>Email digest</a>
               </div>
             </div>
           </div>
@@ -491,7 +497,7 @@ export default function HospiceNewsPage() {
               <div className="hn-feed-day-label">No items in the feed yet</div>
               <div className="hn-feed-empty">
                 No public-record items in the feed yet. New items appear within an hour of publication.
-                Subscribe via RSS to get notified.
+                Use the email digest below to get notified.
               </div>
             </>
           ) : filtered.length === 0 ? (
@@ -550,18 +556,16 @@ export default function HospiceNewsPage() {
           )}
         </div>
 
-        {/* SUBSCRIBE / RSS */}
+        {/* SUBSCRIBE */}
         <div className="hn-feed-foot">
           <div>
             <h4>Get the feed in your inbox.</h4>
             <p>
               Daily or weekly digest. New items only — no marketing, no upsell. Free, no account required.
-              RSS feed available for journalists and oversight staff who'd rather pull than push.
             </p>
           </div>
           <div className="actions">
-            <button type="button" className="hn-btn hn-btn-primary">Subscribe by email</button>
-            <button type="button" className="hn-btn">RSS feed →</button>
+            <a className="hn-btn hn-btn-primary" href={DIGEST_MAILTO}>Subscribe by email</a>
           </div>
         </div>
       </div>

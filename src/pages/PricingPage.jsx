@@ -27,6 +27,57 @@ const tiers = [
     ctaLink: '/skilled-nursing',
     ctaType: 'primary',
   },
+  {
+    name: 'Facility Brief',
+    price: '$29',
+    period: 'one-time',
+    description: 'The full decision packet for one facility',
+    features: [
+      'Everything in the free Family Report, in depth',
+      'Full 9-page PDF on the facility you choose',
+      'Inspection history, staffing, fines, and quality measures',
+      'Plain-language explanation of what the record means',
+      'Secure checkout through Stripe',
+    ],
+    cta: 'Get the Facility Brief →',
+    ctaLink: 'https://buy.stripe.com/00wfZh5Z63m53DubNR0x204',
+    ctaType: 'secondary',
+    product: 'facility_brief',
+  },
+  {
+    name: 'Compare Brief — 2 Homes',
+    price: '$49',
+    period: 'one-time',
+    description: 'Two facilities, side by side',
+    features: [
+      'One combined PDF for 2 homes on your compare tray',
+      'Side-by-side decision page',
+      'Questions tailored to these homes',
+      'Space for your visit notes',
+      'The free comparison stays free — this is the deeper read',
+    ],
+    cta: 'Compare 2 Homes →',
+    ctaLink: '/watchlist',
+    ctaType: 'secondary',
+    product: 'compare_brief_2',
+  },
+  {
+    name: 'Compare Brief — 3 Homes',
+    price: '$69',
+    period: 'one-time',
+    description: 'Three facilities, side by side',
+    features: [
+      'One combined PDF for 3 homes on your compare tray',
+      'Side-by-side decision page',
+      'Questions tailored to these homes',
+      'Space for your visit notes',
+      'The free comparison stays free — this is the deeper read',
+    ],
+    cta: 'Compare 3 Homes →',
+    ctaLink: '/watchlist',
+    ctaType: 'secondary',
+    product: 'compare_brief_3',
+  },
 ];
 
 export default function PricingPage() {
@@ -78,7 +129,7 @@ export default function PricingPage() {
   }, []);
 
   const handleCtaClick = (tier) => {
-    if (tier.ctaLink === '/' || tier.ctaLink === '/skilled-nursing') {
+    if (tier.ctaLink === '/' || tier.ctaLink === '/skilled-nursing' || tier.ctaLink === '/watchlist') {
       navigate(tier.ctaLink);
     } else if (tier.ctaLink === '/evidence') {
       navigate('/evidence-sample');
@@ -187,8 +238,10 @@ export default function PricingPage() {
           <div className="pricing-transparency-quote">
             <p>
               &ldquo;Safety data should be free — and it is. Every report card, every Family Report,
-              every state page. No ads, no sponsors, no conflicts of interest.
-              I charge for packaged briefs and the time I spend reviewing a facility&rsquo;s record as a clinician.&rdquo;
+              every state page. No ads, and no facility or industry sponsors — nothing a facility
+              pays can change how its record reads here.
+              I charge for packaged briefs and the time I spend reviewing a facility&rsquo;s record as a clinician,
+              and a few caregiver product links in After Care earn a small commission.&rdquo;
             </p>
           </div>
           <div className="pricing-author">

@@ -32,11 +32,8 @@ export default function AboutPage() {
         </div>
 
         <div className="about-profile">
-          <div className="about-photo" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="32" cy="24" r="12" fill="#D7E0EA"/>
-              <path d="M8 58c0-13.255 10.745-24 24-24s24 10.745 24 24" fill="#D7E0EA"/>
-            </svg>
+          <div className="about-photo">
+            <img src="/images/robert-benard.jpg" alt="Robert Benard, NP" />
           </div>
           <div className="about-profile-info">
             <div className="about-profile-kicker">Who built this</div>

@@ -57,7 +57,7 @@ export function PrivacyPage() {
         <p className="legal-hero-sub">
           We collect minimal data, never sell it, and have no financial ties to the nursing home industry.
         </p>
-        <p className="legal-updated">Last updated: September 23, 2026</p>
+        <p className="legal-updated">Last updated: December 5, 2026</p>
       </div>
 
       {/* Sections */}
@@ -96,8 +96,10 @@ export function PrivacyPage() {
             </li>
           </ul>
           <p>
-            We do not currently use analytics, tracking cookies, or third-party advertising on this site.
-            If we add these in the future, this policy will be updated.
+            We use privacy-friendly analytics — Plausible and PostHog — to see which pages
+            people use and where the site can improve. That measurement does not use
+            advertising trackers, and we do not run third-party advertising on this site.
+            If our tools change, this policy will be updated.
           </p>
         </div>
 

@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { generatePDF } from '../utils/generatePDF';
 import { checkoutSingleReport } from '../utils/stripe';
 import { trackDownload } from '../utils/analytics';
+import { captureReportEmail, reportListEndpoint } from '../utils/reportEmailCapture';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '../data/contact';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
+import ReportEmailStep from './ReportEmailStep';
 import '../styles/facility-downloads.css';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export { FREE_VS_PAID_COPY };
 
@@ -24,6 +28,17 @@ function facilityCcn(facility) {
 
 function useFacilityReportActions(facility, nearbyFacilities, allFacilities, antipsychoticData, placement, dataAsOf) {
   const [familyLoading, setFamilyLoading] = useState(false);
+  const [emailStepOpen, setEmailStepOpen] = useState(false);
+  const [reportEmail, setReportEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [emailSubmitting, setEmailSubmitting] = useState(false);
+  const [briefStepOpen, setBriefStepOpen] = useState(false);
+  const [briefEmail, setBriefEmail] = useState('');
+  const [briefEmailError, setBriefEmailError] = useState('');
+  const [briefSubmitting, setBriefSubmitting] = useState(false);
+  // The email step only appears when the list form is configured. Without
+  // it, the download works exactly as before — no email collected nowhere.
+  const emailCaptureEnabled = Boolean(reportListEndpoint());
 
   const trackEvent = (name, props) => {
     if (typeof window !== 'undefined' && window.plausible) {
@@ -53,6 +68,54 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     }, 100);
   };
 
+  // First click on the free download opens the email step (when the list
+  // form is configured). Submitting posts the email fire-and-forget and then
+  // downloads either way — a failed or unconfigured post never blocks
+  // a family from the free report.
+  const requestFamilyReport = () => {
+    if (!facility || familyLoading) return;
+    if (!emailCaptureEnabled) {
+      downloadFamilyReport();
+      return;
+    }
+    setEmailStepOpen(true);
+  };
+
+  const submitReportEmail = async (e) => {
+    e.preventDefault();
+    const value = reportEmail.trim();
+    if (!EMAIL_RE.test(value)) {
+      setEmailError('Please enter a valid email address.');
+      return;
+    }
+    setEmailError('');
+    setEmailSubmitting(true);
+    try {
+      await captureReportEmail(value, {
+        ccn: facilityCcn(facility),
+        facility: facility?.name || '',
+        state: facility?.state || '',
+        placement,
+      });
+    } catch {
+      // Capture is fire-and-forget — the download proceeds either way.
+    } finally {
+      setEmailSubmitting(false);
+    }
+    setEmailStepOpen(false);
+    downloadFamilyReport();
+  };
+
+  const emailStep = emailStepOpen ? (
+    <ReportEmailStep
+      email={reportEmail}
+      onEmailChange={setReportEmail}
+      error={emailError}
+      onSubmit={submitReportEmail}
+      submitting={emailSubmitting}
+    />
+  ) : null;
+
   const buyFacilityBrief = () => {
     if (!facility) return;
     const ccn = facilityCcn(facility);
@@ -69,7 +132,68 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     checkoutSingleReport(ccn, { placement });
   };
 
-  return { familyLoading, downloadFamilyReport, buyFacilityBrief };
+  // Same lightweight capture before the paid checkout redirect: it catches
+  // buyers who start checkout but never finish (Stripe still collects the
+  // payer email at checkout itself). Best-effort only — a failed or
+  // unconfigured post never blocks a paying customer.
+  const requestFacilityBrief = () => {
+    if (!facility) return;
+    if (!emailCaptureEnabled) {
+      buyFacilityBrief();
+      return;
+    }
+    setBriefStepOpen(true);
+  };
+
+  const submitBriefEmail = async (e) => {
+    e.preventDefault();
+    const value = briefEmail.trim();
+    if (!EMAIL_RE.test(value)) {
+      setBriefEmailError('Please enter a valid email address.');
+      return;
+    }
+    setBriefEmailError('');
+    setBriefSubmitting(true);
+    try {
+      await captureReportEmail(value, {
+        subject: 'Facility Brief checkout started — email capture',
+        source: 'facility-brief-checkout',
+        product: 'Facility Brief',
+        ccn: facilityCcn(facility),
+        facility: facility?.name || '',
+        state: facility?.state || '',
+        placement,
+      });
+    } catch {
+      // Capture is fire-and-forget — checkout proceeds either way.
+    } finally {
+      setBriefSubmitting(false);
+    }
+    setBriefStepOpen(false);
+    buyFacilityBrief();
+  };
+
+  const briefEmailStep = briefStepOpen ? (
+    <ReportEmailStep
+      email={briefEmail}
+      onEmailChange={setBriefEmail}
+      error={briefEmailError}
+      onSubmit={submitBriefEmail}
+      submitting={briefSubmitting}
+      label="Email me my brief and occasional Oversight updates."
+      submitLabel="Continue to checkout"
+    />
+  ) : null;
+
+  return {
+    familyLoading,
+    downloadFamilyReport,
+    buyFacilityBrief,
+    requestFamilyReport,
+    emailStep,
+    requestFacilityBrief,
+    briefEmailStep,
+  };
 }
 
 const MEDICARE_COMPARE = 'https://www.medicare.gov/care-compare/';
@@ -82,7 +206,13 @@ export function FacilityCtaRail({
   antipsychoticData = null,
   dataAsOf = null,
 }) {
-  const { familyLoading, downloadFamilyReport, buyFacilityBrief } = useFacilityReportActions(
+  const {
+    familyLoading,
+    requestFamilyReport,
+    emailStep,
+    requestFacilityBrief,
+    briefEmailStep,
+  } = useFacilityReportActions(
     facility,
     nearbyFacilities,
     allFacilities,
@@ -109,7 +239,7 @@ export function FacilityCtaRail({
             <button
               type="button"
               className="fp-cta-btn fp-cta-btn--free"
-              onClick={downloadFamilyReport}
+              onClick={requestFamilyReport}
               disabled={familyLoading}
               aria-label="Download Family Report (Free)"
             >
@@ -120,6 +250,7 @@ export function FacilityCtaRail({
                 </>
               )}
             </button>
+            {emailStep}
           </div>
 
           <div className="fp-cta-item fp-cta-item--paid">
@@ -132,11 +263,12 @@ export function FacilityCtaRail({
             <button
               type="button"
               className="fp-cta-btn fp-cta-btn--paid"
-              onClick={buyFacilityBrief}
+              onClick={requestFacilityBrief}
               aria-label="Buy Facility Brief ($29)"
             >
               Buy Facility Brief ($29)
             </button>
+            {briefEmailStep}
           </div>
         </div>
 
@@ -161,7 +293,13 @@ export default function FacilityDownloads({
   antipsychoticData = null,
   dataAsOf = null,
 }) {
-  const { familyLoading, downloadFamilyReport, buyFacilityBrief } = useFacilityReportActions(
+  const {
+    familyLoading,
+    requestFamilyReport,
+    emailStep,
+    requestFacilityBrief,
+    briefEmailStep,
+  } = useFacilityReportActions(
     facility,
     nearbyFacilities,
     allFacilities,
@@ -198,7 +336,7 @@ export default function FacilityDownloads({
           <button
             type="button"
             className="fd-btn"
-            onClick={downloadFamilyReport}
+            onClick={requestFamilyReport}
             disabled={familyLoading}
             aria-label="Download Family Report (Free)"
           >
@@ -211,6 +349,7 @@ export default function FacilityDownloads({
               </>
             )}
           </button>
+          {emailStep}
         </div>
 
         <div className="fd-card fd-card--brief">
@@ -234,11 +373,12 @@ export default function FacilityDownloads({
           <button
             type="button"
             className="fd-btn fd-btn--paid"
-            onClick={buyFacilityBrief}
+            onClick={requestFacilityBrief}
             aria-label="Buy Facility Brief ($29)"
           >
             Buy Facility Brief ($29)
           </button>
+          {briefEmailStep}
         </div>
       </div>
 
