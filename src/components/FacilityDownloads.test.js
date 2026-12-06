@@ -11,6 +11,16 @@ function readSrc(relPath) {
 }
 
 describe('P0 facility Downloads conversion', () => {
+  it('routes the $29 pricing card to facility selection, not directly to payment', () => {
+    const pricing = readSrc('pages/PricingPage.jsx');
+    const facilityBrief = pricing.match(/name: 'Facility Brief',([\s\S]*?)\n {2}\},/)?.[1];
+    assert.ok(facilityBrief, 'expected the Facility Brief pricing card');
+    assert.match(facilityBrief, /price: '\$29'/);
+    assert.match(facilityBrief, /cta: 'Choose a Facility →'/);
+    assert.match(facilityBrief, /ctaLink: '\/skilled-nursing'/);
+    assert.doesNotMatch(facilityBrief, /buy\.stripe\.com/);
+  });
+
   it('keeps a plain free-vs-paid line for stressed readers', () => {
     const rail = readSrc('components/FacilityDownloads.jsx');
     const copy = readSrc('components/facilityReportCopy.js');
