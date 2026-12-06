@@ -654,6 +654,32 @@ async function main() {
     }
   }
 
+  // Feed window. Do NOT derive this from item position: the DOJ feed
+  // interleaves OIP "event" items (FOIA report deadlines) whose pubDate is
+  // the future DUE DATE, not a publication date, and the feed sorts them to
+  // the top — item[0] carried "29 Oct 2027" in both the Oct and Dec 2026
+  // runs, which the old positional code reported as rss_window_end. Compute
+  // the window as the min/max of plausible item dates instead, ignoring
+  // anything dated more than a day in the future.
+  const nowMs = Date.now();
+  const FUTURE_TOLERANCE_MS = 24 * 60 * 60 * 1000;
+  const plausibleTimes = [];
+  let futureDatedCount = 0;
+  for (const it of allItems) {
+    const t = new Date(it.pubDate).getTime();
+    if (!Number.isFinite(t)) continue;
+    if (t > nowMs + FUTURE_TOLERANCE_MS) {
+      futureDatedCount++;
+      continue;
+    }
+    plausibleTimes.push(t);
+  }
+  if (futureDatedCount) {
+    console.warn(
+      `  ! ignored ${futureDatedCount} future-dated RSS item(s) when computing the feed window`
+    );
+  }
+
   const out = {
     generated_at: new Date().toISOString(),
     source: 'DOJ RSS + press release pages',
@@ -661,10 +687,12 @@ async function main() {
     coverage_note:
       'DOJ RSS exposes only the ~25 most-recent press releases. There is no machine-readable historical archive. To build history, run this pipeline on a daily cron and merge outputs.',
     total_rss_items_pulled: allItems.length,
-    rss_window_start: allItems.length
-      ? isoDate(allItems[allItems.length - 1].pubDate)
+    rss_window_start: plausibleTimes.length
+      ? new Date(Math.min(...plausibleTimes)).toISOString()
       : null,
-    rss_window_end: allItems.length ? isoDate(allItems[0].pubDate) : null,
+    rss_window_end: plausibleTimes.length
+      ? new Date(Math.max(...plausibleTimes)).toISOString()
+      : null,
     hospice_filtered: hospiceItems.length,
     matched_to_ccn: matchedCount,
     matched_high_confidence: highCount,
