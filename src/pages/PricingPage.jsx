@@ -39,10 +39,9 @@ const tiers = [
       'Plain-language explanation of what the record means',
       'Secure checkout through Stripe',
     ],
-    cta: 'Get the Facility Brief →',
-    ctaLink: 'https://buy.stripe.com/00wfZh5Z63m53DubNR0x204',
+    cta: 'Choose a Facility →',
+    ctaLink: '/skilled-nursing',
     ctaType: 'secondary',
-    product: 'facility_brief',
   },
   {
     name: 'Compare Brief — 2 Homes',
