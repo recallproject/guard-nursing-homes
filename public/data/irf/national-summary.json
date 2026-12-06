@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-14T17:56:44.188Z",
+  "generated_at": "2026-12-06T02:44:25.446Z",
   "source": {
     "window": "CMS Inpatient Rehabilitation Facility Compare",
     "datasets": [
@@ -46,7 +46,7 @@
     },
     {
       "state": "CT",
-      "count": 7
+      "count": 8
     },
     {
       "state": "DC",
@@ -58,7 +58,7 @@
     },
     {
       "state": "FL",
-      "count": 87
+      "count": 89
     },
     {
       "state": "GA",
@@ -78,7 +78,7 @@
     },
     {
       "state": "IL",
-      "count": 42
+      "count": 41
     },
     {
       "state": "IN",
@@ -94,7 +94,7 @@
     },
     {
       "state": "LA",
-      "count": 55
+      "count": 56
     },
     {
       "state": "MA",
@@ -118,7 +118,7 @@
     },
     {
       "state": "MO",
-      "count": 29
+      "count": 28
     },
     {
       "state": "MS",
@@ -162,7 +162,7 @@
     },
     {
       "state": "OH",
-      "count": 53
+      "count": 52
     },
     {
       "state": "OK",
@@ -174,7 +174,7 @@
     },
     {
       "state": "PA",
-      "count": 65
+      "count": 64
     },
     {
       "state": "PR",
@@ -230,32 +230,32 @@
     }
   ],
   "national": {
-    "I_006_01_NATL_SIR": 1.005,
-    "I_011_05_NATL_OBS_RATE": 64.84,
-    "I_012_06_NATL_OBS_RATE": 62.03,
-    "I_013_01_NATL_OBS_RATE": 0.14,
-    "I_015_01_NATL_SIR": 0.331,
+    "I_006_01_NATL_SIR": 1,
+    "I_011_05_NATL_OBS_RATE": 65.26,
+    "I_012_06_NATL_OBS_RATE": 62.48,
+    "I_013_01_NATL_OBS_RATE": 0.15,
+    "I_015_01_NATL_SIR": 0.34,
     "I_016_01_NATL_OBS_RATE": 77.1,
-    "I_017_01_PPR_PD_NATL_OBS_RATE": 9.21,
-    "I_017_01_PPR_PD_N_BETTER_NATL": 19,
-    "I_017_01_PPR_PD_N_NO_DIFF_NATL": 1101,
-    "I_017_01_PPR_PD_N_TOO_SMALL": 19,
-    "I_017_01_PPR_PD_N_WORSE_NATL": 55,
-    "I_018_01_PPR_WI_NATL_OBS_RATE": 4.74,
-    "I_018_01_PPR_WI_N_BETTER_NATL": 41,
-    "I_018_01_PPR_WI_N_NO_DIFF_NATL": 1050,
-    "I_018_01_PPR_WI_N_TOO_SMALL": 16,
-    "I_018_01_PPR_WI_N_WORSE_NATL": 87,
-    "I_019_02_DTC_NATL_OBS_RATE": 67.39,
-    "I_019_02_DTC_N_BETTER_NATL": 244,
-    "I_019_02_DTC_N_NO_DIFF_NATL": 733,
-    "I_019_02_DTC_N_TOO_SMALL": 19,
-    "I_019_02_DTC_N_WORSE_NATL": 198,
+    "I_017_01_PPR_PD_NATL_OBS_RATE": 9.43,
+    "I_017_01_PPR_PD_N_BETTER_NATL": 31,
+    "I_017_01_PPR_PD_N_NO_DIFF_NATL": 1084,
+    "I_017_01_PPR_PD_N_TOO_SMALL": 14,
+    "I_017_01_PPR_PD_N_WORSE_NATL": 67,
+    "I_018_01_PPR_WI_NATL_OBS_RATE": 4.7,
+    "I_018_01_PPR_WI_N_BETTER_NATL": 38,
+    "I_018_01_PPR_WI_N_NO_DIFF_NATL": 1071,
+    "I_018_01_PPR_WI_N_TOO_SMALL": 13,
+    "I_018_01_PPR_WI_N_WORSE_NATL": 74,
+    "I_019_02_DTC_NATL_OBS_RATE": 67.49,
+    "I_019_02_DTC_N_BETTER_NATL": 255,
+    "I_019_02_DTC_N_NO_DIFF_NATL": 756,
+    "I_019_02_DTC_N_TOO_SMALL": 14,
+    "I_019_02_DTC_N_WORSE_NATL": 171,
     "I_020_01_NATL_MSPB_SCORE": 1,
-    "I_021_01_NATL_OBS_RATE": 98.37,
-    "I_022_01_NATL_OBS_RATE": 0.87,
-    "I_024_01_NATL_OBS_RATE": 97.33,
-    "I_025_02_NATL_OBS_RATE": 98.57,
-    "I_026_01_NATL_OBS_RATE": 66.02
+    "I_021_01_NATL_OBS_RATE": 98.41,
+    "I_022_01_NATL_OBS_RATE": 0.85,
+    "I_024_01_NATL_OBS_RATE": 97.48,
+    "I_025_02_NATL_OBS_RATE": 98.67,
+    "I_026_01_NATL_OBS_RATE": 69.27
   }
 }

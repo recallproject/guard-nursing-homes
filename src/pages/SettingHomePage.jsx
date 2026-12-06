@@ -213,9 +213,13 @@ export default function SettingHomePage({ settingId = 'snf' }) {
                   </h3>
                   <p className="ia-fac-bits">
                     {toTitleCase(p.city)}, {p.state} {p.zip} · CCN {p.ccn}
-                    {p.star != null ? ` · ${p.star}★` : ''}
                     {p.aliases ? ` · Formerly ${p.aliases}` : ''}
                   </p>
+                  {p.star != null && (
+                    <p className="ia-fac-bits">
+                      <span className="ia-stars">{p.star} ★ CMS quality rating</span>
+                    </p>
+                  )}
                 </div>
                 <Link to={setting.providerPath(p.ccn)} className="ia-btn ia-btn--primary">View</Link>
               </li>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { getPostAcuteSetting } from '../data/postAcuteCatalog';
+import { formatDataAsOf } from '../utils/facilityBriefContent';
 import {
   formatDateYear,
   formatMetric,
@@ -16,6 +17,33 @@ import '../styles/post-acute-setting.css';
 
 const indexCache = new Map();
 const stateCache = new Map();
+const summaryCache = new Map();
+
+async function loadAsOfIso(setting) {
+  if (!summaryCache.has(setting.id)) {
+    summaryCache.set(
+      setting.id,
+      fetch(`/data/${setting.dataDir}/national-summary.json`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => (json?.generated_at ? String(json.generated_at).slice(0, 10) : ''))
+        .catch(() => '')
+    );
+  }
+  return summaryCache.get(setting.id);
+}
+
+function qualitySnippet(settingId, p) {
+  if (settingId === 'home-health') {
+    const care = p.quality?.patient_care_star;
+    if (care != null) return `${formatMetric(care, 'stars')} patient care`;
+    const survey = p.survey?.summary_star;
+    if (survey != null) return `${formatMetric(survey, 'stars')} family survey`;
+    return null;
+  }
+  const dtc = p.quality?.dtc_risk_standardized_pct;
+  if (dtc != null) return `${formatMetric(dtc, 'pct')} discharged to community`;
+  return null;
+}
 
 function StarDisplay({ value }) {
   if (value == null || Number.isNaN(Number(value))) {
@@ -52,6 +80,7 @@ export default function PostAcuteProviderPage({ settingId }) {
   const [nearby, setNearby] = useState([]);
   const [error, setError] = useState(null);
   const [loadedCcn, setLoadedCcn] = useState('');
+  const [asOfIso, setAsOfIso] = useState('');
 
   useEffect(() => {
     if (!setting) return undefined;
@@ -106,10 +135,12 @@ export default function PostAcuteProviderPage({ settingId }) {
         const others = (st.providers || [])
           .filter((p) => p.ccn !== match.ccn && p.city === match.city)
           .slice(0, 6);
+        const asOf = await loadAsOfIso(setting);
         if (!cancelled) {
           setProvider(match);
           setNearby(others);
           setError(null);
+          setAsOfIso(asOf);
           setLoadedCcn(loadKey);
         }
       } catch {
@@ -179,7 +210,7 @@ export default function PostAcuteProviderPage({ settingId }) {
 
         <header className="pas-provider-head">
           <div>
-            <div className="pas-eyebrow">// {setting.short} · CMS Care Compare</div>
+            <div className="pas-eyebrow">{setting.label} · CMS Care Compare</div>
             <h1 className="pas-provider-title">{titleName}</h1>
             <p className="pas-loc">
               {toTitleCase(provider.address)}
@@ -199,13 +230,19 @@ export default function PostAcuteProviderPage({ settingId }) {
                 <span className="pas-muted">Quality of patient care</span>
               </div>
             )}
+            {provider.survey?.summary_star != null && (
+              <div className="pas-flag-row">
+                <StarDisplay value={provider.survey.summary_star} />
+                <span className="pas-muted">Family survey (HHCAHPS) summary</span>
+              </div>
+            )}
           </div>
         </header>
 
         {provider.services && (
           <section className="pas-section">
             <div className="pas-section-inner">
-              <div className="pas-eyebrow">// services offered</div>
+              <div className="pas-eyebrow">Services offered</div>
               <h2>What this agency reports offering.</h2>
               <ul className="pas-services">
                 {SERVICE_LABELS.map(([key, label]) => (
@@ -222,7 +259,7 @@ export default function PostAcuteProviderPage({ settingId }) {
         {setting.metricGroups.map((group) => (
           <section key={group.title} className="pas-section">
             <div className="pas-section-inner">
-              <div className="pas-eyebrow">// cms measures</div>
+              <div className="pas-eyebrow">CMS measures</div>
               <h2>{group.title}</h2>
               <div className="pas-metrics">
                 {group.items.map((item) => (
@@ -242,17 +279,23 @@ export default function PostAcuteProviderPage({ settingId }) {
         {nearby.length > 0 && (
           <section className="pas-section pas-section-alt">
             <div className="pas-section-inner">
-              <div className="pas-eyebrow">// nearby in {toTitleCase(provider.city)}</div>
+              <div className="pas-eyebrow">Nearby in {toTitleCase(provider.city)}</div>
               <h2>Other {setting.plural} in this city.</h2>
               <ul className="pas-result-list">
-                {nearby.map((p) => (
-                  <li key={p.ccn}>
-                    <Link to={`${setting.route}/${encodeURIComponent(p.ccn)}`} className="pas-result-row">
-                      <span className="pas-result-name">{toTitleCase(p.name)}</span>
-                      <span className="pas-result-meta">CCN {p.ccn}</span>
-                    </Link>
-                  </li>
-                ))}
+                {nearby.map((p) => {
+                  const snippet = qualitySnippet(settingId, p);
+                  return (
+                    <li key={p.ccn}>
+                      <Link to={`${setting.route}/${encodeURIComponent(p.ccn)}`} className="pas-result-row">
+                        <span className="pas-result-name">{toTitleCase(p.name)}</span>
+                        <span className="pas-result-meta">
+                          CCN {p.ccn}
+                          {snippet ? ` · ${snippet}` : ''}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </section>
@@ -262,8 +305,9 @@ export default function PostAcuteProviderPage({ settingId }) {
           <div className="pas-section-inner">
             <h3>Source</h3>
             <p>
-              {setting.cmsTitle}. First-pass provider card — identity, contact, and the CMS quality fields published for this setting.
-              Not a complete inspection history.
+              {setting.cmsTitle}. Identity, contact, and the CMS quality fields published for this setting
+              {asOfIso ? <>, as of {formatDataAsOf(asOfIso)}</> : null}.
+              This page does not include a complete inspection history.
             </p>
             <p>
               <Link to={setting.route}>← All {setting.plural}</Link>

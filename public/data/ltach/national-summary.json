@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-14T17:56:44.190Z",
+  "generated_at": "2026-12-06T02:44:25.464Z",
   "source": {
     "window": "CMS Long-Term Care Hospital Compare",
     "datasets": [
@@ -62,7 +62,7 @@
     },
     {
       "state": "GA",
-      "count": 10
+      "count": 11
     },
     {
       "state": "HI",
@@ -186,7 +186,7 @@
     },
     {
       "state": "TX",
-      "count": 39
+      "count": 38
     },
     {
       "state": "UT",
@@ -210,32 +210,32 @@
     }
   ],
   "national": {
-    "L_006_01_NATL_SIR": 0.729,
-    "L_007_01_NATL_SIR": 0.703,
-    "L_011_05_NATL_OBS_RATE": 6.37,
-    "L_012_01_NATL_OBS_RATE": 0.1,
-    "L_014_01_NATL_SIR": 0.253,
+    "L_006_01_NATL_SIR": 0.697,
+    "L_007_01_NATL_SIR": 0.672,
+    "L_011_06_NATL_OBS_RATE": 6.26,
+    "L_012_01_NATL_OBS_RATE": 0.09,
+    "L_014_01_NATL_SIR": 0.243,
     "L_015_01_NATL_OBS_RATE": 69.4,
-    "L_017_01_PPR_PD_NATL_OBS_RATE": 21.26,
-    "L_017_01_PPR_PD_N_BETTER_NATL": 3,
-    "L_017_01_PPR_PD_N_NO_DIFF_NATL": 314,
-    "L_017_01_PPR_PD_N_TOO_SMALL": 17,
-    "L_017_01_PPR_PD_N_WORSE_NATL": 6,
-    "L_018_02_DTC_NATL_OBS_RATE": 17.01,
-    "L_018_02_DTC_N_BETTER_NATL": 43,
-    "L_018_02_DTC_N_NO_DIFF_NATL": 226,
-    "L_018_02_DTC_N_TOO_SMALL": 16,
-    "L_018_02_DTC_N_WORSE_NATL": 56,
+    "L_017_01_PPR_PD_NATL_OBS_RATE": 22.39,
+    "L_017_01_PPR_PD_N_BETTER_NATL": 5,
+    "L_017_01_PPR_PD_N_NO_DIFF_NATL": 304,
+    "L_017_01_PPR_PD_N_TOO_SMALL": 19,
+    "L_017_01_PPR_PD_N_WORSE_NATL": 8,
+    "L_018_02_DTC_NATL_OBS_RATE": 15.24,
+    "L_018_02_DTC_N_BETTER_NATL": 33,
+    "L_018_02_DTC_N_NO_DIFF_NATL": 243,
+    "L_018_02_DTC_N_TOO_SMALL": 20,
+    "L_018_02_DTC_N_WORSE_NATL": 41,
     "L_019_01_NATL_MSPB_SCORE": 1,
-    "L_020_01_NATL_OBS_RATE": 95.55,
-    "L_021_01_NATL_OBS_RATE": 2.38,
-    "L_022_02_NATL_OBS_RATE_C1": 95.77,
-    "L_022_02_NATL_OBS_RATE_C2": 97.49,
-    "L_023_02_NATL_OBS_RATE": 54.66,
-    "L_024_02_NATL_OBS_RATE": 5.2,
-    "L_025_01_NATL_OBS_RATE": 83.85,
+    "L_020_01_NATL_OBS_RATE": 95.8,
+    "L_021_01_NATL_OBS_RATE": 2.33,
+    "L_022_02_NATL_OBS_RATE_C1": 96.04,
+    "L_022_02_NATL_OBS_RATE_C2": 97.43,
+    "L_023_03_NATL_OBS_RATE": 54.93,
+    "L_024_02_NATL_OBS_RATE": 4.6,
+    "L_025_01_NATL_OBS_RATE": 82.96,
     "L_026_02_NATL_OBS_RATE": 88.61,
-    "L_027_01_NATL_OBS_RATE": 49.05,
-    "L_028_02_NATL_OBS_RATE": 12.29
+    "L_027_01_NATL_OBS_RATE": 48.22,
+    "L_028_02_NATL_OBS_RATE": 11.61
   }
 }

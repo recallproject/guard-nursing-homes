@@ -2,13 +2,55 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { getPostAcuteSetting, STATE_NAME } from '../data/postAcuteCatalog';
+import { getCareSetting } from '../data/careSettings';
+import { formatDataAsOf } from '../utils/facilityBriefContent';
 import { formatMetric, formatPhone, toTitleCase } from '../utils/postAcute';
-import '../styles/post-acute-setting.css';
+import { HowToReadPanel } from '../components/HowToReadPanel';
+import '../styles/family-ia.css';
 
 const ROWS_PER_PAGE = 50;
 
+function QualityBadges({ settingId, provider }) {
+  const badges = [];
+  if (settingId === 'home-health') {
+    const care = provider.quality?.patient_care_star;
+    const survey = provider.survey?.summary_star;
+    if (care != null) {
+      badges.push(
+        <span key="care" className="ia-stars">{formatMetric(care, 'stars')} quality of patient care</span>
+      );
+    }
+    if (survey != null) {
+      badges.push(
+        <span key="survey" className="ia-stars">{formatMetric(survey, 'stars')} family survey</span>
+      );
+    }
+  } else {
+    const dtc = provider.quality?.dtc_risk_standardized_pct;
+    if (dtc != null) {
+      badges.push(
+        <span key="dtc" className="ia-badge ia-badge--ok">
+          {formatMetric(dtc, 'pct')} discharged to community
+        </span>
+      );
+    }
+  }
+  if (!badges.length) return null;
+  return (
+    <p className="ia-fac-bits">
+      {badges.map((b, i) => (
+        <span key={b.key}>
+          {i > 0 ? ' · ' : ''}
+          {b}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export default function PostAcuteStatePage({ settingId }) {
   const setting = getPostAcuteSetting(settingId);
+  const careSetting = getCareSetting(settingId);
   const { stateCode } = useParams();
   const code = (stateCode || '').toUpperCase();
   const stateName = STATE_NAME[code];
@@ -18,6 +60,7 @@ export default function PostAcuteStatePage({ settingId }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [loadedCode, setLoadedCode] = useState('');
+  const [asOfIso, setAsOfIso] = useState('');
 
   useEffect(() => {
     if (!setting || !stateName) return undefined;
@@ -41,10 +84,17 @@ export default function PostAcuteStatePage({ settingId }) {
         setError('not-found');
         setLoadedCode(code);
       });
+    fetch(`/data/${setting.dataDir}/national-summary.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!cancelled && json?.generated_at) setAsOfIso(String(json.generated_at).slice(0, 10));
+      })
+      .catch(() => {});
     return () => { cancelled = true; };
   }, [setting, code, stateName]);
 
   const loading = loadedCode !== code;
+  const asOfLabel = asOfIso ? formatDataAsOf(asOfIso) : null;
 
   const filtered = useMemo(() => {
     const list = data?.providers || [];
@@ -62,37 +112,39 @@ export default function PostAcuteStatePage({ settingId }) {
   if (!setting) return null;
   if (!stateName) return <Navigate to={setting.route} replace />;
 
+  const count = data?.count || 0;
+  const title = careSetting ? careSetting.stateTitle(stateName) : `${stateName} ${setting.label}`;
+
   return (
-    <>
+    <div className="ia-page">
       <Helmet>
-        <title>{`${stateName} ${setting.label} | The Oversight Report`}</title>
+        <title>{`${title} | The Oversight Report`}</title>
         <meta
           name="description"
-          content={`${(data?.count || 0).toLocaleString('en-US')} Medicare-certified ${setting.plural} in ${stateName}. CMS-sourced quality data from ${setting.cmsTitle}.`}
+          content={`${count.toLocaleString('en-US')} Medicare-certified ${setting.plural} in ${stateName}. CMS-sourced quality data from ${setting.cmsTitle}.`}
         />
         <link rel="canonical" href={`https://www.oversightreports.com${setting.route}/state/${code}`} />
       </Helmet>
 
-      <div className="pas">
-        <section className="pas-hero pas-hero-compact">
-          <div className="pas-crumb">
+      <div className="ia-state-wrap">
+        <section className="ia-state-head">
+          <nav className="ia-crumbs" aria-label="Breadcrumb">
             <Link to="/">Home</Link>
-            <span className="pas-crumb-sep">/</span>
-            <Link to={setting.route}>{setting.familyLabel || setting.label}</Link>
-            <span className="pas-crumb-sep">/</span>
-            {stateName}
-          </div>
-          <div className="pas-eyebrow">// {code} · {setting.short}</div>
-          <h1 className="pas-state-title">{stateName} {setting.label.toLowerCase()}</h1>
-          <p className="pas-hero-sub">
-            {loading ? 'Loading directory…' : `${(data?.count || 0).toLocaleString('en-US')} Medicare-certified ${setting.plural}.`}
+            <span aria-hidden="true"> / </span>
+            <Link to={setting.route}>{setting.label}</Link>
+            <span aria-hidden="true"> / </span>
+            <b>{stateName}</b>
+          </nav>
+          <h1>{title}</h1>
+          <p className="ia-meta-row">
+            {loading
+              ? 'Loading directory…'
+              : `${count.toLocaleString('en-US')} Medicare-certified ${setting.plural} in ${stateName}.`}
+            {asOfLabel ? ` CMS data as of ${asOfLabel}.` : ''}
           </p>
-        </section>
-
-        <section className="pas-results">
-          <div className="pas-section-inner">
-            <label className="pas-filter">
-              <span className="pas-filter-label">Filter this state</span>
+          <div className="ia-toolbar">
+            <label className="ia-filter" style={{ marginBottom: 0 }}>
+              <span className="ia-sr-only">Filter {setting.plural} in {stateName}</span>
               <input
                 type="search"
                 value={search}
@@ -104,62 +156,61 @@ export default function PostAcuteStatePage({ settingId }) {
                 aria-label={`Filter ${setting.plural} in ${stateName}`}
               />
             </label>
-
-            {error && loadedCode === code && (
-              <p className="pas-error">No {setting.label.toLowerCase()} directory found for {stateName}.</p>
-            )}
-
-            {!error && !loading && filtered.length === 0 && (
-              <p>No {setting.plural} in {stateName} match that filter.</p>
-            )}
-
-            {pageRows.length > 0 && (
-              <div className="pas-table-wrap">
-                <table className="pas-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Provider</th>
-                      <th scope="col">City</th>
-                      <th scope="col">CCN</th>
-                      <th scope="col">Phone</th>
-                      <th scope="col">Quality</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pageRows.map((p) => (
-                      <tr key={p.ccn}>
-                        <td>
-                          <Link to={`${setting.route}/${encodeURIComponent(p.ccn)}`}>
-                            {toTitleCase(p.name)}
-                          </Link>
-                        </td>
-                        <td>{toTitleCase(p.city)}</td>
-                        <td className="pas-mono">{p.ccn}</td>
-                        <td className="pas-mono">{formatPhone(p.phone) || '—'}</td>
-                        <td>
-                          {p.quality?.patient_care_star != null || p.survey?.summary_star != null
-                            ? formatMetric(p.quality?.patient_care_star ?? p.survey?.summary_star, 'stars')
-                            : p.quality?.dtc_risk_standardized_pct != null
-                              ? `${formatMetric(p.quality.dtc_risk_standardized_pct, 'pct')} DTC`
-                              : '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {pageCount > 1 && (
-              <div className="pas-pager">
-                <button type="button" disabled={page <= 1} onClick={() => setPage((n) => n - 1)}>Previous</button>
-                <span>Page {page} of {pageCount}</span>
-                <button type="button" disabled={page >= pageCount} onClick={() => setPage((n) => n + 1)}>Next</button>
-              </div>
-            )}
           </div>
         </section>
       </div>
-    </>
+
+      <section className="ia-state-results" aria-label={`${setting.label} in ${stateName}`}>
+        {error && loadedCode === code && (
+          <p className="ia-empty">No {setting.label.toLowerCase()} directory found for {stateName}.</p>
+        )}
+
+        {!error && !loading && filtered.length === 0 && (
+          <p className="ia-empty">No {setting.plural} in {stateName} match that filter.</p>
+        )}
+
+        <ul className="ia-name-results">
+          {pageRows.map((p) => (
+            <li key={p.ccn} className="ia-fac">
+              <div>
+                <h2 className="ia-fac-name">
+                  <Link to={`${setting.route}/${encodeURIComponent(p.ccn)}`}>
+                    {toTitleCase(p.name)}
+                  </Link>
+                </h2>
+                <p className="ia-fac-bits">
+                  {toTitleCase(p.city)}, {p.state} {p.zip} · CCN {p.ccn}
+                  {p.phone ? ` · ${formatPhone(p.phone)}` : ''}
+                </p>
+                <QualityBadges settingId={settingId} provider={p} />
+              </div>
+              <div className="ia-fac-actions">
+                <Link to={`${setting.route}/${encodeURIComponent(p.ccn)}`} className="ia-btn ia-btn--primary">
+                  View
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {pageCount > 1 && (
+          <div className="ia-pagination">
+            <button type="button" className="ia-btn" disabled={page <= 1} onClick={() => setPage((n) => n - 1)}>
+              Previous
+            </button>
+            <span>Page {page} of {pageCount}</span>
+            <button type="button" className="ia-btn" disabled={page >= pageCount} onClick={() => setPage((n) => n + 1)}>
+              Next
+            </button>
+          </div>
+        )}
+
+        {careSetting && asOfLabel && (
+          <div style={{ marginTop: 28 }}>
+            <HowToReadPanel items={careSetting.howToRead(asOfLabel)} extraLinks={careSetting.extraLinks} />
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
