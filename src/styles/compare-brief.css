@@ -25,6 +25,15 @@
   font-family: Georgia, "Times New Roman", serif;
   font-size: 0.95rem;
   color: #0f1629;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cb-brand-icon {
+  height: 22px;
+  width: 22px;
+  border-radius: 5px;
 }
 
 .cb-product {

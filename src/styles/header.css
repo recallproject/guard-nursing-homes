@@ -59,6 +59,18 @@
   flex-shrink: 0;
 }
 
+.site-header__logo-icon {
+  height: 2rem;
+  width: 2rem;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.site-header--compact .site-header__logo-icon {
+  height: 1.7rem;
+  width: 1.7rem;
+}
+
 .site-header__shield {
   font-size: 1.4rem;
   line-height: 1;
