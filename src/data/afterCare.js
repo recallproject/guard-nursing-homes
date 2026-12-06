@@ -92,7 +92,7 @@ const showerChair = {
   label: 'Our first pick',
   category: 'Bathing safely',
   title: 'Vive Shower Chair',
-  price: '$67.99',
+  price: '$69.99',
   copy: 'A straightforward place to start when standing through a full shower feels unsteady or tiring.',
   why: 'A seat with a back is the simplest first step when standing through a shower is the hard part.',
   fit: 'Best for standing less during showers',

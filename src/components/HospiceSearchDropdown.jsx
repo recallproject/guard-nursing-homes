@@ -59,10 +59,12 @@ export default function HospiceSearchDropdown() {
     if (!fuse || !query.trim()) return null;
     const q = query.trim();
 
-    // ZIP query — show hospices in that ZIP first if any
+    // ZIP query — match on ZIP only. Never fall through to fuzzy matching,
+    // which matched ZIP digits against names and CCNs nationwide.
     if (looksLikeZip(q)) {
-      const zipMatches = (index || []).filter(p => p.zip && p.zip.startsWith(q));
-      if (zipMatches.length > 0) return zipMatches.slice(0, 8);
+      return (index || [])
+        .filter(p => p.zip && String(p.zip).startsWith(q.slice(0, 5)))
+        .slice(0, 8);
     }
 
     return fuse.search(q).slice(0, 8).map(r => r.item);

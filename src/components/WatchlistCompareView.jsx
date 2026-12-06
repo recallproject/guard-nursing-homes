@@ -4,7 +4,11 @@ import { generateComparisonPDF } from '../utils/generateComparisonPDF';
 import { checkoutCompareBrief } from '../utils/stripe';
 import { compareBriefOfferForCount } from '../utils/compareBriefOffer';
 import { track, trackDownload } from '../utils/analytics';
+import { captureReportEmail, reportListEndpoint } from '../utils/reportEmailCapture';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
+import ReportEmailStep from './ReportEmailStep';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 import { CMS_SNF_AS_OF_ISO } from '../data/careSettings';
 import {
   cellValue,
@@ -45,6 +49,11 @@ function MetricSheet({ row, onClose }) {
 
 function CompareFacilityCtas({ facility }) {
   const [familyLoading, setFamilyLoading] = useState(false);
+  const [emailStepOpen, setEmailStepOpen] = useState(false);
+  const [reportEmail, setReportEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [emailSubmitting, setEmailSubmitting] = useState(false);
+  const emailCaptureEnabled = Boolean(reportListEndpoint());
   const ccn = facility?.ccn || '';
 
   const downloadFamilyReport = () => {
@@ -70,6 +79,42 @@ function CompareFacilityCtas({ facility }) {
     }, 100);
   };
 
+  // Same email step as the facility page: capture is fire-and-forget and the
+  // download proceeds whether the post succeeds, fails, or is unconfigured.
+  const requestFamilyReport = () => {
+    if (!facility || familyLoading) return;
+    if (!emailCaptureEnabled) {
+      downloadFamilyReport();
+      return;
+    }
+    setEmailStepOpen(true);
+  };
+
+  const submitReportEmail = async (e) => {
+    e.preventDefault();
+    const value = reportEmail.trim();
+    if (!EMAIL_RE.test(value)) {
+      setEmailError('Please enter a valid email address.');
+      return;
+    }
+    setEmailError('');
+    setEmailSubmitting(true);
+    try {
+      await captureReportEmail(value, {
+        ccn,
+        facility: facility?.name || '',
+        state: facility?.state || '',
+        placement: 'watchlist-compare',
+      });
+    } catch {
+      // Capture is fire-and-forget — the download proceeds either way.
+    } finally {
+      setEmailSubmitting(false);
+    }
+    setEmailStepOpen(false);
+    downloadFamilyReport();
+  };
+
   return (
     <div className="watchlist-compare-ctas">
       <p className="watchlist-compare-ctas-line">
@@ -81,12 +126,21 @@ function CompareFacilityCtas({ facility }) {
       <button
         type="button"
         className="watchlist-compare-cta watchlist-compare-cta--free"
-        onClick={downloadFamilyReport}
+        onClick={requestFamilyReport}
         disabled={familyLoading}
         aria-label={`Download Family Report (Free) for ${facility.name}`}
       >
         {familyLoading ? 'Generating…' : 'Download Family Report (Free)'}
       </button>
+      {emailStepOpen && (
+        <ReportEmailStep
+          email={reportEmail}
+          onEmailChange={setReportEmail}
+          error={emailError}
+          onSubmit={submitReportEmail}
+          submitting={emailSubmitting}
+        />
+      )}
       <Link to={`/facility/${ccn}`} className="watchlist-compare-cta watchlist-compare-cta--link">
         View full report
       </Link>
@@ -103,6 +157,47 @@ function CompareOffer({
   onBuy,
 }) {
   const priceLabel = offer ? `Get Compare Brief — $${offer.price}` : 'Get Compare Brief';
+  const [briefStepOpen, setBriefStepOpen] = useState(false);
+  const [briefEmail, setBriefEmail] = useState('');
+  const [briefEmailError, setBriefEmailError] = useState('');
+  const [briefSubmitting, setBriefSubmitting] = useState(false);
+  const emailCaptureEnabled = Boolean(reportListEndpoint());
+
+  // Lightweight capture before the Stripe redirect, same rule as the free
+  // report: fire-and-forget only, checkout proceeds either way.
+  const requestBuy = () => {
+    if (!emailCaptureEnabled) {
+      onBuy();
+      return;
+    }
+    setBriefStepOpen(true);
+  };
+
+  const submitBriefEmail = async (e) => {
+    e.preventDefault();
+    const value = briefEmail.trim();
+    if (!EMAIL_RE.test(value)) {
+      setBriefEmailError('Please enter a valid email address.');
+      return;
+    }
+    setBriefEmailError('');
+    setBriefSubmitting(true);
+    try {
+      await captureReportEmail(value, {
+        subject: 'Compare Brief checkout started — email capture',
+        source: 'compare-brief-checkout',
+        product: count === 3 ? 'Compare Brief 3' : 'Compare Brief 2',
+        placement: 'watchlist-compare',
+      });
+    } catch {
+      // Capture is fire-and-forget — checkout proceeds either way.
+    } finally {
+      setBriefSubmitting(false);
+    }
+    setBriefStepOpen(false);
+    onBuy();
+  };
+
   return (
     <div className={`watchlist-compare-offer${compact ? ' watchlist-compare-offer--compact' : ''}`}>
       {compact ? null : (
@@ -127,11 +222,22 @@ function CompareOffer({
       <button
         type="button"
         className="watchlist-compare-cta watchlist-compare-cta--outline"
-        onClick={onBuy}
+        onClick={requestBuy}
         aria-label={priceLabel}
       >
         {priceLabel}
       </button>
+      {briefStepOpen && (
+        <ReportEmailStep
+          email={briefEmail}
+          onEmailChange={setBriefEmail}
+          error={briefEmailError}
+          onSubmit={submitBriefEmail}
+          submitting={briefSubmitting}
+          label="Email me my brief and occasional Oversight updates."
+          submitLabel="Continue to checkout"
+        />
+      )}
       <Link
         to="/compare-brief-sample"
         className="watchlist-compare-sample"

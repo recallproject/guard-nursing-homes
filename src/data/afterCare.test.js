@@ -80,7 +80,7 @@ describe('after care edit', () => {
 
   it('shows visible prices and careful Medicare wording', () => {
     const byId = Object.fromEntries(allAfterCarePicks().map((pick) => [pick.id, pick]));
-    assert.equal(byId['shower-chair'].price, '$67.99');
+    assert.equal(byId['shower-chair'].price, '$69.99');
     assert.equal(byId['tub-transfer-bench'].price, '$109.99');
     assert.equal(byId['lightweight-rollator'].price, '$99.99');
     assert.equal(byId['transfer-belt'].price, '$32.99');
@@ -149,7 +149,7 @@ describe('after care edit', () => {
     assert.ok(body.includes(AFTER_CARE_PAGE_DISCLOSURE));
     assert.match(body, /View option →/);
     assert.match(body, /aff=745/);
-    assert.match(body, /\$67\.99/);
+    assert.match(body, /\$69\.99/);
     assert.match(body, /\$824\.99/);
     assert.match(body, /href="\/home-health"/);
     for (const need of AFTER_CARE_NEEDS) {

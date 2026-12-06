@@ -330,6 +330,86 @@
   line-height: 1.4;
 }
 
+/* Slim product strip directly under the hero search. */
+.ia-product-strip {
+  margin: 16px auto 0;
+  font-size: 13.5px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--ia-muted);
+}
+
+.ia-product-strip a {
+  color: var(--ia-teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ia-product-strip a:hover {
+  text-decoration: underline;
+}
+
+/* "See what you get" — a real generated Family Report preview. */
+.ia-preview {
+  display: grid;
+  grid-template-columns: minmax(240px, 380px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 24px 40px;
+}
+
+.ia-preview-copy h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ia-navy);
+}
+
+.ia-preview-copy p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ia-muted);
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.ia-preview-links a {
+  color: var(--ia-teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ia-preview-links a:hover {
+  text-decoration: underline;
+}
+
+.ia-preview-figure {
+  display: block;
+  max-width: 520px;
+  justify-self: center;
+  width: 100%;
+}
+
+.ia-preview-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ia-line);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  background: #fff;
+}
+
+@media (max-width: 900px) {
+  .ia-preview {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
 .ia-setting-hero {
   padding: 28px 24px 24px;
   background: #fff;

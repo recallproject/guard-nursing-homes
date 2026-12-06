@@ -37,8 +37,11 @@ export default function PostAcuteSearchDropdown({ setting, initialQuery = '' }) 
     if (!fuse || !query.trim()) return null;
     const q = query.trim();
     if (looksLikeZip(q)) {
-      const zipMatches = (index || []).filter((p) => p.zip && p.zip.startsWith(q.slice(0, 5)));
-      if (zipMatches.length > 0) return zipMatches.slice(0, 8);
+      // ZIP queries only ever match on ZIP. Never fall through to fuzzy
+      // matching, which matched ZIP digits against names and CCNs nationwide.
+      return (index || [])
+        .filter((p) => p.zip && String(p.zip).startsWith(q.slice(0, 5)))
+        .slice(0, 8);
     }
     return fuse.search(q).slice(0, 8).map((r) => r.item);
   }, [query, fuse, index]);

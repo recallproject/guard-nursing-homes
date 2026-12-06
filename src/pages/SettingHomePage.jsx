@@ -10,7 +10,7 @@ import { PopularStatesGrid } from '../components/PopularStatesGrid';
 import { HowToReadPanel } from '../components/HowToReadPanel';
 import { StickyFamilyActions } from '../components/StickyFamilyActions';
 import { buildSettingSearchPath, parseWhere } from '../utils/parseWhere';
-import { toTitleCase } from '../utils/postAcute';
+import { looksLikeCcn, looksLikeZip, sanitizeCcn, toTitleCase } from '../utils/postAcute';
 import '../styles/family-ia.css';
 
 function scrollToBrowse() {
@@ -123,8 +123,28 @@ export default function SettingHomePage({ settingId = 'snf' }) {
 
   const nameMatches = useMemo(() => {
     if (!q || !nameIndex) return [];
+    // ZIP and CCN queries match exactly, the way the SNF typeahead does.
+    // Fuzzy-matching digit strings is what sent a Newport Beach ZIP to
+    // agencies in Florida and Ohio — digits are never Fuse input here.
+    if (looksLikeZip(q)) {
+      const zip5 = q.slice(0, 5);
+      return nameIndex
+        .filter((p) => p.zip && String(p.zip).slice(0, 5) === zip5)
+        .slice(0, 25);
+    }
+    if (/^\d{2,4}$/.test(q)) {
+      return nameIndex
+        .filter((p) => p.zip && String(p.zip).startsWith(q))
+        .slice(0, 25);
+    }
+    if (looksLikeCcn(q)) {
+      const target = sanitizeCcn(q);
+      return nameIndex
+        .filter((p) => sanitizeCcn(p.ccn) === target)
+        .slice(0, 25);
+    }
     const fuse = new Fuse(nameIndex, {
-      keys: ['name', 'aliases', 'city', 'state', 'zip', 'ccn'],
+      keys: ['name', 'aliases', 'city', 'state'],
       threshold: 0.32,
       ignoreLocation: true,
       minMatchCharLength: 2,
@@ -193,6 +213,7 @@ export default function SettingHomePage({ settingId = 'snf' }) {
                   </h3>
                   <p className="ia-fac-bits">
                     {toTitleCase(p.city)}, {p.state} {p.zip} · CCN {p.ccn}
+                    {p.star != null ? ` · ${p.star}★` : ''}
                     {p.aliases ? ` · Formerly ${p.aliases}` : ''}
                   </p>
                 </div>
