@@ -36,6 +36,7 @@
   text-transform: uppercase;
   color: var(--ia-teal);
   margin: 0 0 12px;
+  text-wrap: balance;
 }
 
 .ia-hub-hero {
@@ -736,6 +737,12 @@
   color: #0f766e;
 }
 
+.ia-empty {
+  font-size: 14px;
+  color: var(--ia-muted);
+  margin: 0 0 14px;
+}
+
 .ia-empty--pad {
   max-width: 1100px;
   margin: 0 auto;
@@ -838,5 +845,31 @@
 @media (min-width: 901px) {
   .ia-state-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Phone fixes: the hub eyebrow gets its own second line instead of an
+   orphaned word, and the product strip stacks so nothing sits under
+   mobile Safari's bottom bar. */
+@media (max-width: 640px) {
+  .ia-eyebrow-tail {
+    display: block;
+    margin-top: 3px;
+  }
+  .ia-eyebrow-sep {
+    display: none;
+  }
+  .ia-hub-hero {
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+  .ia-product-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.5;
+  }
+  .ia-product-strip .ia-strip-sep {
+    display: none;
   }
 }

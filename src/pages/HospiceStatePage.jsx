@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link, useNavigate, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { formatDataAsOf } from '../utils/facilityBriefContent';
 import '../styles/hospice-state.css';
 
 // State abbreviation → display name (covers all 50 + DC + territories used in CMS hospice data).
@@ -55,6 +56,7 @@ export default function HospiceStatePage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [asOfLabel, setAsOfLabel] = useState(null);
 
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -106,6 +108,12 @@ export default function HospiceStatePage() {
         setError(err.message);
         setLoading(false);
       });
+    fetch('/data/hospice/national-summary.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(json => {
+        if (json?.generated_at) setAsOfLabel(formatDataAsOf(String(json.generated_at).slice(0, 10)));
+      })
+      .catch(() => {});
   }, [code, stateName]);
 
   const providers = data && Array.isArray(data.providers) ? data.providers : [];
@@ -259,6 +267,7 @@ export default function HospiceStatePage() {
           <p className="hs-sub">
             Every Medicare-certified hospice in {stateName}. CMS overall star rating, family-experience scores, and
             patterns flagged for review when this provider's rates exceed the national 90th percentile.
+            {asOfLabel ? <> CMS data as of {asOfLabel}.</> : null}
           </p>
 
           <div className="hs-stat-row">

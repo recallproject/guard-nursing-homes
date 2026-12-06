@@ -35,7 +35,11 @@ export default function PostAcuteHomePage() {
 
       <div className="ia-page ia-hub">
         <section className="ia-hub-hero" aria-labelledby="ia-hub-heading">
-          <p className="ia-eyebrow">Independent · CMS public data · Free to look up</p>
+          <p className="ia-eyebrow">
+            Independent · CMS public data
+            <span className="ia-eyebrow-sep" aria-hidden="true"> · </span>
+            <span className="ia-eyebrow-tail">Free to look up</span>
+          </p>
           <h1 id="ia-hub-heading">Look up any facility. Get the facts.</h1>
           <p className="ia-hub-sub">
             Nursing homes, hospice, home health, rehab, and long-term acute care — one search, same playbook.
@@ -43,9 +47,9 @@ export default function PostAcuteHomePage() {
           <HubSearch initialSettingId="snf" />
           <p className="ia-product-strip">
             <Link to="/facility/675408">Free Family Report for any home</Link>
-            <span aria-hidden="true"> · </span>
+            <span className="ia-strip-sep" aria-hidden="true"> · </span>
             <Link to="/pricing">$29 Facility Brief</Link>
-            <span aria-hidden="true"> · </span>
+            <span className="ia-strip-sep" aria-hidden="true"> · </span>
             <Link to="/watchlist">Compare 2 to 3 homes, $49</Link>
           </p>
         </section>

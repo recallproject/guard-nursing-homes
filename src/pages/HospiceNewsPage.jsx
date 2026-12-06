@@ -263,8 +263,8 @@ export default function HospiceNewsPage() {
     if (window.plausible) window.plausible('Hospice-News-View');
   }, []);
 
-  // Fetch on mount + on tab refocus. Backend pipelines run daily, so polling
-  // mid-session is wasted bandwidth.
+  // Fetch on mount + on tab refocus. The feed files are rebuilt in batches,
+  // so polling mid-session is wasted bandwidth.
   useEffect(() => {
     fetchAll();
 
@@ -380,11 +380,11 @@ export default function HospiceNewsPage() {
         <section className="hn-hero">
           <div className="hn-hero-tagline">// hospice public record . national feed</div>
           <h1 className="hn-hero-title">
-            Every public-record event involving a hospice, <em>as it happens.</em>
+            Every public-record event involving a hospice, <em>in one feed.</em>
           </h1>
           <p className="hn-hero-sub">
             DOJ settlements, state AG actions, OIG exclusions, CMS deficiency citations, federal court filings, and reputable news coverage —{' '}
-            <strong>aggregated from government and journalism sources, sourced and dated, refreshed throughout the day</strong>.
+            <strong>aggregated from government and journalism sources, every item sourced and dated</strong>.
           </p>
 
           <div className="hn-ticker">
@@ -401,7 +401,7 @@ export default function HospiceNewsPage() {
             <span className="hn-ticker-note">
               {errored
                 ? 'feed temporarily unavailable . retrying'
-                : 'rebuilt daily . ' + items.length + ' item' + (items.length === 1 ? '' : 's')}
+                : items.length + ' item' + (items.length === 1 ? '' : 's') + ' in feed'}
             </span>
           </div>
         </section>

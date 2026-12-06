@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-14T17:56:44.183Z",
+  "generated_at": "2026-12-06T02:44:25.414Z",
   "source": {
     "window": "CMS Home Health Care Compare",
     "datasets": [
@@ -13,12 +13,12 @@
       }
     ]
   },
-  "total_providers": 12460,
+  "total_providers": 12409,
   "total_states": 55,
   "by_state": [
     {
       "state": "AK",
-      "count": 14
+      "count": 15
     },
     {
       "state": "AL",
@@ -26,19 +26,19 @@
     },
     {
       "state": "AR",
-      "count": 92
+      "count": 91
     },
     {
       "state": "AZ",
-      "count": 177
+      "count": 178
     },
     {
       "state": "CA",
-      "count": 3213
+      "count": 3196
     },
     {
       "state": "CO",
-      "count": 222
+      "count": 228
     },
     {
       "state": "CT",
@@ -46,7 +46,7 @@
     },
     {
       "state": "DC",
-      "count": 35
+      "count": 34
     },
     {
       "state": "DE",
@@ -54,7 +54,7 @@
     },
     {
       "state": "FL",
-      "count": 1146
+      "count": 1157
     },
     {
       "state": "GA",
@@ -70,15 +70,15 @@
     },
     {
       "state": "IA",
-      "count": 125
+      "count": 123
     },
     {
       "state": "ID",
-      "count": 48
+      "count": 49
     },
     {
       "state": "IL",
-      "count": 530
+      "count": 531
     },
     {
       "state": "IN",
@@ -86,7 +86,7 @@
     },
     {
       "state": "KS",
-      "count": 108
+      "count": 104
     },
     {
       "state": "KY",
@@ -110,7 +110,7 @@
     },
     {
       "state": "MI",
-      "count": 371
+      "count": 370
     },
     {
       "state": "MN",
@@ -118,11 +118,11 @@
     },
     {
       "state": "MO",
-      "count": 120
+      "count": 118
     },
     {
       "state": "MP",
-      "count": 3
+      "count": 4
     },
     {
       "state": "MS",
@@ -134,7 +134,7 @@
     },
     {
       "state": "NC",
-      "count": 166
+      "count": 165
     },
     {
       "state": "ND",
@@ -142,7 +142,7 @@
     },
     {
       "state": "NE",
-      "count": 62
+      "count": 61
     },
     {
       "state": "NH",
@@ -158,23 +158,23 @@
     },
     {
       "state": "NV",
-      "count": 228
+      "count": 227
     },
     {
       "state": "NY",
-      "count": 100
+      "count": 98
     },
     {
       "state": "OH",
-      "count": 835
+      "count": 826
     },
     {
       "state": "OK",
-      "count": 212
+      "count": 211
     },
     {
       "state": "OR",
-      "count": 51
+      "count": 49
     },
     {
       "state": "PA",
@@ -190,7 +190,7 @@
     },
     {
       "state": "SC",
-      "count": 68
+      "count": 67
     },
     {
       "state": "SD",
@@ -202,11 +202,11 @@
     },
     {
       "state": "TX",
-      "count": 1854
+      "count": 1831
     },
     {
       "state": "UT",
-      "count": 82
+      "count": 81
     },
     {
       "state": "VA",
@@ -222,7 +222,7 @@
     },
     {
       "state": "WA",
-      "count": 74
+      "count": 72
     },
     {
       "state": "WI",
@@ -234,11 +234,11 @@
     },
     {
       "state": "WY",
-      "count": 32
+      "count": 31
     }
   ],
   "coverage": {
-    "patient_care_star": 8050,
-    "survey_summary_star": 4570
+    "patient_care_star": 8126,
+    "survey_summary_star": 4510
   }
 }
