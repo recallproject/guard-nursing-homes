@@ -54,7 +54,7 @@ export function FacilityBriefDocument({
     <article className="fb">
       <header className="fb-top">
         <div className="fb-brand-row">
-          <div className="fb-brand">The <em>Oversight</em> Report</div>
+          <div className="fb-brand"><img className="fb-brand-icon" src="/icon-512.png" alt="" aria-hidden="true" />The <em>Oversight</em> Report</div>
           <div className="fb-product">{PRODUCT_LABEL}</div>
         </div>
         <h1 className="fb-facility">{model.name}</h1>

@@ -53,6 +53,15 @@
   font-family: Georgia, "Times New Roman", serif;
   font-size: 15px;
   color: var(--fb-navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-brand-icon {
+  height: 22px;
+  width: 22px;
+  border-radius: 5px;
 }
 
 .fb-brand em {

@@ -65,7 +65,7 @@ export function CompareBriefDocument({
     <article className="cb">
       <header className="cb-top">
         <div className="cb-brand-row">
-          <p className="cb-brand">The Oversight Report</p>
+          <p className="cb-brand"><img className="cb-brand-icon" src="/icon-512.png" alt="" aria-hidden="true" />The Oversight Report</p>
           <p className="cb-product">{PRODUCT_LABEL}</p>
         </div>
         <h1>{model.count} nursing homes, side by side</h1>
