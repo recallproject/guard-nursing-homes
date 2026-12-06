@@ -97,8 +97,9 @@ export function PrivacyPage() {
           </ul>
           <p>
             We use privacy-friendly analytics — Plausible and PostHog — to see which pages
-            people use and where the site can improve. That measurement does not use
-            advertising trackers, and we do not run third-party advertising on this site.
+            people use and where the site can improve. We also use the Meta Pixel to
+            measure how our Facebook posts and ads perform, which lets Meta record page
+            visits on this site. We do not run third-party advertising on this site.
             If our tools change, this policy will be updated.
           </p>
         </div>
