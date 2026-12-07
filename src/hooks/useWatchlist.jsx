@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext, createContext, useCallback, useMemo } from 'react';
-import { track } from '../utils/analytics';
+import { track, trackFunnel } from '../utils/analytics';
 
 const WATCHLIST_KEY = 'oversight_report_watchlist';
 
@@ -52,6 +52,7 @@ export function WatchlistProvider({ children }) {
     });
     setLastAdded({ ccn, name, timestamp: Date.now() });
     track('watchlist_added', { ccn, facility_name: name });
+    trackFunnel('WatchlistAdd', { ccn, facility_name: name });
   }, []);
 
   const clearLastAdded = useCallback(() => {

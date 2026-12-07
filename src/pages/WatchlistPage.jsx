@@ -11,6 +11,7 @@ import { CompareTray } from '../components/CompareTray';
 import { collectWatchlistCcns } from '../utils/watchlistFacilities';
 import { parseCompareItems, resolveCompareSelection } from '../utils/watchlistCompare';
 import { CMS_SNF_AS_OF_ISO } from '../data/careSettings';
+import { trackFunnel } from '../utils/analytics';
 import '../styles/watchlist.css';
 
 const US_STATES = {
@@ -110,6 +111,7 @@ export function WatchlistPage() {
     window.plausible && window.plausible('Compare-Used', {
       props: { count: String(compareCcns.length), source: 'compare-now' },
     });
+    trackFunnel('CompareView', { homeCount: compareCcns.length, ccns: compareCcns, source: 'compare-now' });
   }, [showCompare, compareCcns, queryKey]);
 
   useEffect(() => {

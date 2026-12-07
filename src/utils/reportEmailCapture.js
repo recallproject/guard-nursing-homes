@@ -7,7 +7,13 @@
  * Capture is fire-and-forget by design: when the env var is unset or the post
  * fails, callers must still hand the family their free report. This helper
  * never throws.
+ *
+ * Funnel step 6 (EmailCapture) fires here — the one choke point every
+ * capture form (free download + pre-checkout, facility page + compare)
+ * goes through — and only when Formspree accepted the post. The event
+ * carries context (source, product, placement, ccn), never the address.
  */
+import { trackFunnel } from './analytics.js';
 
 export function reportListEndpoint(env = import.meta.env) {
   const id = String(env?.VITE_FORMSPREE_LIST_ID || '').trim();
@@ -34,7 +40,16 @@ export async function captureReportEmail(email, context = {}, { endpoint, fetchI
         placement: context.placement || '',
       }),
     });
-    return { ok: Boolean(response?.ok), mode: 'formspree' };
+    const ok = Boolean(response?.ok);
+    if (ok) {
+      trackFunnel('EmailCapture', {
+        source: context.source || 'family-report-download',
+        product: context.product || '',
+        placement: context.placement || '',
+        ccn: context.ccn || '',
+      });
+    }
+    return { ok, mode: 'formspree' };
   } catch {
     return { ok: false, mode: 'error' };
   }

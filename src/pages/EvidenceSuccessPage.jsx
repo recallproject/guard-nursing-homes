@@ -102,6 +102,10 @@ export default function EvidenceSuccessPage() {
             price: typeof data.price === 'number' ? data.price : undefined,
             homeCount: data.homeCount,
             ccns: data.ccns,
+            // This branch runs only after /api/send-evidence confirms
+            // the Stripe payment server-side — the one place funnel
+            // Purchase (step 8) is allowed to fire.
+            verified: true,
           });
           window.plausible && window.plausible('Evidence-Purchase-Complete', {
             props: { ccn: resolvedCcn, product: resolvedProduct },

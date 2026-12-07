@@ -8,11 +8,15 @@ import {
   REDIRECT_CAPTURE,
   affiliateClickProperties,
   checkoutStartedProperties,
+  funnelPixelCall,
+  funnelPostHogProperties,
   onAffiliateLinkClick,
   purchaseDedupeKey,
   track,
   trackBeforeRedirect,
+  trackCheckoutStarted,
   trackDownload,
+  trackFunnel,
   trackPurchaseCompleted,
 } from './analytics.js';
 
@@ -476,4 +480,160 @@ describe('pdf download call sites', () => {
       assert.doesNotMatch(src, new RegExp(`plausible\\(\\s*['"]${goal}['"]`));
     });
   }
+});
+
+describe('funnel instrumentation (Build 1)', () => {
+  const previousWindow = globalThis.window;
+  const previousStorage = globalThis.localStorage;
+  let posthogCalls;
+  let fbqCalls;
+
+  beforeEach(() => {
+    posthogCalls = [];
+    fbqCalls = [];
+    globalThis.localStorage = memoryStorage();
+    globalThis.window = {
+      posthog: {
+        __loaded: true,
+        capture: (event, properties) => { posthogCalls.push({ event, properties }); },
+      },
+      fbq: (method, event, params) => { fbqCalls.push({ method, event, params }); },
+    };
+  });
+
+  afterEach(() => {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+  });
+
+  it('builds PostHog properties with plan names and typed fields', () => {
+    assert.deepEqual(funnelPostHogProperties('Search', {
+      query: '  Oakland  ', resultsCount: 0, setting: 'snf', surface: 'state', pagePath: '/state/CA',
+    }), {
+      page_path: '/state/CA', query: 'Oakland', setting: 'snf', surface: 'state', results_count: 0,
+    });
+    assert.deepEqual(funnelPostHogProperties('FacilityView', {
+      facility_name: 'Avir at Overton', ccn: '675408', state: 'TX', pagePath: '/facility/675408',
+    }), {
+      page_path: '/facility/675408', facility_name: 'Avir at Overton', ccn: '675408', state: 'TX', setting: 'snf',
+    });
+    assert.deepEqual(funnelPostHogProperties('CompareView', {
+      homeCount: 2, ccns: ['195381', '195312'], source: 'compare-now', pagePath: '/watchlist',
+    }), {
+      page_path: '/watchlist', source: 'compare-now', home_count: 2, ccns: '195381,195312',
+    });
+    assert.deepEqual(funnelPostHogProperties('AgentNavigate', {
+      destination_type: 'compare', pagePath: '/',
+    }), {
+      page_path: '/', destination_type: 'compare',
+    });
+  });
+
+  it('Purchase properties never carry a session id', () => {
+    const props = funnelPostHogProperties('Purchase', {
+      product: 'compare_brief_2', price: 49, homeCount: 2, ccns: ['195381', '195312'], pagePath: '/evidence-success',
+    });
+    assert.deepEqual(props, {
+      page_path: '/evidence-success', product: 'compare_brief_2', price: 49, home_count: 2, ccns: '195381,195312',
+    });
+    assert.equal('session_id' in props, false);
+  });
+
+  it('maps steps to Meta Pixel standard events where they exist, custom otherwise', () => {
+    assert.deepEqual(funnelPixelCall('Search', { query: 'Oakland' }), {
+      method: 'track', event: 'Search', params: { search_string: 'Oakland' },
+    });
+    assert.deepEqual(funnelPixelCall('FacilityView', { facility_name: 'Avir', ccn: '675408' }), {
+      method: 'track', event: 'ViewContent',
+      params: { content_name: 'Avir', content_ids: ['675408'], content_type: 'product' },
+    });
+    assert.deepEqual(funnelPixelCall('EmailCapture', { product: 'Facility Brief', source: 'x' }), {
+      method: 'track', event: 'Lead', params: { content_name: 'Facility Brief' },
+    });
+    assert.deepEqual(funnelPixelCall('Purchase', { product: 'facility_brief', price: 29, ccn: '055559' }), {
+      method: 'track', event: 'Purchase',
+      params: { content_name: 'facility_brief', content_ids: ['055559'], content_type: 'product', value: 29, currency: 'USD' },
+    });
+    assert.equal(funnelPixelCall('WatchlistAdd', { ccn: '1' }).method, 'trackCustom');
+    assert.equal(funnelPixelCall('CompareView', { homeCount: 2 }).event, 'CompareView');
+    assert.equal(funnelPixelCall('AgentOpened', {}).method, 'trackCustom');
+    assert.equal(funnelPixelCall('NotAStep', {}), null);
+  });
+
+  it('trackFunnel fires each step once per network with the right names', async () => {
+    assert.equal(await trackFunnel('Search', { query: 'Oakland', resultsCount: 5, setting: 'snf', surface: 'state' }), true);
+    assert.equal(posthogCalls.length, 1);
+    assert.equal(posthogCalls[0].event, 'Search');
+    assert.equal(posthogCalls[0].properties.results_count, 5);
+    assert.equal(fbqCalls.length, 1);
+    assert.deepEqual(fbqCalls[0], { method: 'track', event: 'Search', params: { search_string: 'Oakland' } });
+  });
+
+  it('trackFunnel rejects unknown steps and no-ops without analytics globals', async () => {
+    assert.equal(await trackFunnel('NotAStep', {}), false);
+    assert.equal(posthogCalls.length, 0);
+    assert.equal(fbqCalls.length, 0);
+    globalThis.window = {};
+    assert.equal(await trackFunnel('Search', { query: 'x' }), true);
+    delete globalThis.window;
+    assert.equal(await trackFunnel('Search', { query: 'x' }), true);
+  });
+
+  it('trackCheckoutStarted fires legacy checkout_started and funnel InitiateCheckout exactly once', async () => {
+    await trackCheckoutStarted({
+      product: 'facility_brief', price: 29, ccn: '055559', placement: 'cta-rail', pagePath: '/facility/055559',
+    });
+    const names = posthogCalls.map((c) => c.event);
+    assert.deepEqual(names.sort(), ['InitiateCheckout', 'checkout_started']);
+    const funnel = posthogCalls.find((c) => c.event === 'InitiateCheckout');
+    assert.equal(funnel.properties.product, 'facility_brief');
+    assert.equal(funnel.properties.price, 29);
+    assert.equal(fbqCalls.length, 1);
+    assert.equal(fbqCalls[0].event, 'InitiateCheckout');
+    assert.equal(fbqCalls[0].params.value, 29);
+    assert.equal(fbqCalls[0].params.currency, 'USD');
+  });
+
+  it('Purchase fires only for verified payments, never for unverified landings', () => {
+    // Unverified (no session / pre-verification subscription path):
+    // legacy PostHog event only, no funnel Purchase on either network.
+    assert.equal(trackPurchaseCompleted({ product: 'facility_brief', sessionId: 'cs_unverified' }), true);
+    assert.equal(posthogCalls.filter((c) => c.event === 'Purchase').length, 0);
+    assert.equal(posthogCalls.filter((c) => c.event === 'purchase_completed').length, 1);
+    assert.equal(fbqCalls.length, 0);
+
+    // Verified (server-confirmed Stripe payment on /evidence-success):
+    assert.equal(trackPurchaseCompleted({
+      product: 'compare_brief_2', sessionId: 'cs_verified', price: 49, homeCount: 2, ccns: ['195381', '195312'], verified: true,
+    }), true);
+    const purchases = posthogCalls.filter((c) => c.event === 'Purchase');
+    assert.equal(purchases.length, 1);
+    assert.equal(purchases[0].properties.price, 49);
+    assert.equal(purchases[0].properties.home_count, 2);
+    assert.equal(fbqCalls.length, 1);
+    assert.equal(fbqCalls[0].event, 'Purchase');
+    assert.equal(fbqCalls[0].params.value, 49);
+
+    // A repeat verified call for the same session is deduped — no second Purchase.
+    assert.equal(trackPurchaseCompleted({
+      product: 'compare_brief_2', sessionId: 'cs_verified', price: 49, verified: true,
+    }), false);
+    assert.equal(posthogCalls.filter((c) => c.event === 'Purchase').length, 1);
+    assert.equal(fbqCalls.length, 1);
+  });
+
+  it('call sites wire the funnel steps (source check)', () => {
+    assert.match(readSrc('src/pages/FacilityPage.jsx'), /trackFunnel\('FacilityView'/);
+    assert.match(readSrc('src/hooks/useWatchlist.jsx'), /trackFunnel\('WatchlistAdd'/);
+    assert.match(readSrc('src/pages/WatchlistPage.jsx'), /trackFunnel\('CompareView'/);
+    assert.match(readSrc('src/pages/StatePage.jsx'), /trackFunnel\('Search'/);
+    assert.match(readSrc('src/pages/SettingHomePage.jsx'), /trackFunnel\('Search'/);
+    assert.match(readSrc('src/components/SearchOverlay.jsx'), /trackFunnel\('Search'/);
+    assert.match(readSrc('src/components/AskOversight.jsx'), /trackFunnel\('AgentOpened'/);
+    assert.match(readSrc('src/components/AskOversight.jsx'), /trackFunnel\('AgentSearch'/);
+    assert.match(readSrc('src/components/AskOversight.jsx'), /trackFunnel\('AgentNavigate'/);
+    assert.match(readSrc('src/pages/EvidenceSuccessPage.jsx'), /verified: true/);
+  });
 });
