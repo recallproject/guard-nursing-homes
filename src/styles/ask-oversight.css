@@ -204,7 +204,6 @@
 @media (max-width: 640px) {
   .ask-oversight-pill {
     right: 12px;
-    bottom: 12px;
   }
 
   /* Half-sheet on phones */
@@ -214,5 +213,18 @@
     bottom: 12px;
     width: auto;
     height: 55vh;
+  }
+}
+
+/* Sticky bottom bars: the site pins a full-width action bar to the bottom
+   on small screens — .ia-sticky (hub / setting / state pages, <=900px,
+   ~66px tall plus the safe-area inset) and .v5-sticky-cta (~66px). The
+   pill used to sit at bottom:12px, i.e. inside that bar, rendering on top
+   of its buttons. Raise the pill above the bar site-wide at these widths
+   (66px bar + ~18px breathing room + safe-area). Desktop has no bottom
+   bar, so the default 20px offset stays there. */
+@media (max-width: 900px) {
+  .ask-oversight-pill {
+    bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }

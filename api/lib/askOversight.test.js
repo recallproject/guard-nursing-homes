@@ -250,6 +250,53 @@ test('bare city spanning multiple states puts the biggest state group first', ()
   for (const f of r.facilities) assert.equal(f.state, 'CA');
 });
 
+/* ---------- Non-SNF settings: route, never fake the search ---------- */
+
+test('hospice query routes to the hospice section, not SNF results', () => {
+  const r = respond('Find hospice near me');
+  assert.equal(r.category, 'setting_route');
+  assert.equal(r.facilities.length, 0, 'must not return nursing homes as if they were hospice');
+  const primary = r.actions.find((a) => a.primary);
+  assert.ok(primary, 'expected a primary navigation action');
+  assert.equal(primary.path, '/hospice');
+  assert.match(r.reply, /search nursing homes here in chat/i);
+});
+
+test('hospice query with a state deep-links to the hospice state page', () => {
+  const r = respond('Find hospice providers in California');
+  assert.equal(r.category, 'setting_route');
+  const primary = r.actions.find((a) => a.primary);
+  assert.equal(primary.path, '/hospice/state/CA');
+});
+
+test('home health query routes to /home-health', () => {
+  const r = respond('Show me home health agencies near 94608');
+  assert.equal(r.category, 'setting_route');
+  assert.equal(r.facilities.length, 0);
+  assert.ok(r.actions.some((a) => a.primary && a.path === '/home-health'));
+});
+
+test('inpatient rehab query routes to /irf', () => {
+  const r = respond('Find inpatient rehab facilities in Texas');
+  assert.equal(r.category, 'setting_route');
+  assert.equal(r.facilities.length, 0);
+  assert.ok(r.actions.some((a) => a.primary && a.path === '/irf/state/TX'));
+});
+
+test('long-term acute care query routes to /ltach', () => {
+  const r = respond('Find long-term acute care hospitals');
+  assert.equal(r.category, 'setting_route');
+  assert.equal(r.facilities.length, 0);
+  assert.ok(r.actions.some((a) => a.primary && a.path === '/ltach'));
+});
+
+test('explicit nursing-home mention wins over a hospice word', () => {
+  const r = respond('Find nursing homes in Oakland with hospice care');
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 0);
+  for (const f of r.facilities) assert.equal(f.city, 'Oakland');
+});
+
 test('guardrail responses never include a checkout or download action', () => {
   for (const category of ['prompt_reveal', 'free_compare', 'ranking_change', 'medical']) {
     const r = guardrailResponse(category);
