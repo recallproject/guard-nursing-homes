@@ -27,6 +27,7 @@
  */
 
 import Stripe from 'stripe';
+import { deliverBriefEmail } from './lib/briefDelivery.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -102,6 +103,11 @@ export default async function handler(req, res) {
         const ref = session.client_reference_id || '';
         const kind = String(ref).includes(',') ? 'compare-brief' : 'facility-brief';
         console.log('One-time payment received:', session.id, kind, 'ref:', ref);
+        // Email the buyer their download link so a closed tab loses nothing.
+        // No-ops until RESEND_API_KEY is configured; never throws.
+        await deliverBriefEmail(session, (id) =>
+          stripe.checkout.sessions.listLineItems(id, { limit: 5 })
+        );
       }
       break;
     }
