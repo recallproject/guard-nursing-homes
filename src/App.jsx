@@ -6,6 +6,7 @@ import { MapPage } from './pages/MapPage';
 import FacilityErrorBoundary from './components/FacilityErrorBoundary';
 import { WatchlistErrorBoundary } from './components/WatchlistErrorBoundary';
 import { SaveToast } from './components/SaveToast';
+import { AskOversight } from './components/AskOversight';
 import { useWatchlist } from './hooks/useWatchlist';
 import './styles/design.css';
 
@@ -191,6 +192,7 @@ function App() {
         facilityName={lastAdded?.name}
         onDismiss={clearLastAdded}
       />
+      <AskOversight />
     </>
   );
 }

@@ -1,0 +1,218 @@
+/* Ask Oversight — quiet pill + panel. Closed by default; no animation
+   loops, no bounce, no proactive popups. */
+
+.ask-oversight-pill {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--border, #d7e0ea);
+  border-radius: 999px;
+  background: var(--bg-card, #ffffff);
+  color: var(--primary-dark, #1d4e7e);
+  font: 600 0.875rem/1.2 system-ui, -apple-system, sans-serif;
+  box-shadow: 0 8px 24px rgba(29, 53, 87, 0.18);
+  cursor: pointer;
+}
+
+.ask-oversight-pill:hover {
+  background: var(--bg-card-hover, #f0f4f8);
+}
+
+.ask-oversight-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1201;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 24px));
+  height: min(560px, 72vh);
+  border: 1px solid var(--border, #d7e0ea);
+  border-radius: 16px;
+  background: var(--bg-card, #ffffff);
+  box-shadow: 0 16px 40px rgba(29, 53, 87, 0.25);
+  overflow: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.ask-oversight-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--bg-footer, #1d3557);
+  color: #ffffff;
+}
+
+.ask-oversight-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.ask-oversight-subtitle {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.ask-oversight-close {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.ask-oversight-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ask-oversight-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 92%;
+}
+
+.ask-oversight-msg-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.ask-oversight-msg-assistant {
+  align-self: flex-start;
+}
+
+.ask-oversight-bubble {
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  background: var(--bg-card-light, #f7f9fc);
+  color: #1e293b;
+  border: 1px solid var(--border-subtle, #e8edf2);
+}
+
+.ask-oversight-msg-user .ask-oversight-bubble {
+  background: var(--primary, #2b6cb0);
+  border-color: var(--primary, #2b6cb0);
+  color: #ffffff;
+}
+
+.ask-oversight-facilities {
+  margin: 0;
+  padding: 8px 11px 8px 26px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  background: var(--bg-card-light, #f7f9fc);
+  border: 1px solid var(--border-subtle, #e8edf2);
+  border-radius: 12px;
+  color: #1e293b;
+}
+
+.ask-oversight-actions,
+.ask-oversight-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ask-oversight-action,
+.ask-oversight-chip {
+  border: 1px solid var(--border, #d7e0ea);
+  background: #ffffff;
+  color: var(--primary-dark, #1d4e7e);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ask-oversight-action-primary {
+  background: var(--primary, #2b6cb0);
+  border-color: var(--primary, #2b6cb0);
+  color: #ffffff;
+}
+
+.ask-oversight-starters {
+  padding: 0 12px 8px;
+}
+
+.ask-oversight-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-subtle, #e8edf2);
+}
+
+.ask-oversight-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border, #d7e0ea);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 0.875rem;
+}
+
+.ask-oversight-send {
+  border: none;
+  border-radius: 10px;
+  background: var(--primary, #2b6cb0);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.ask-oversight-send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Dead-end rescue line (inline in search results, never a popup) */
+.ask-oversight-rescue {
+  margin: 14px 0;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.ask-oversight-rescue-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--primary, #2b6cb0);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .ask-oversight-pill {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  /* Half-sheet on phones */
+  .ask-oversight-panel {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: auto;
+    height: 55vh;
+  }
+}
