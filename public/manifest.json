@@ -4,8 +4,8 @@
   "description": "Search 14,713 nursing homes. See inspection citations, staffing levels, fines, and risk scores.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#11215D",
-  "theme_color": "#11215D",
+  "background_color": "#0A2456",
+  "theme_color": "#0A2456",
   "orientation": "portrait-primary",
   "icons": [
     {
