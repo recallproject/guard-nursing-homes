@@ -209,19 +209,111 @@ export function headlineFor(row, headlines) {
   };
 }
 
-export function parseSearchQuery(raw, index) {
-  const text = ` ${norm(raw)} `;
-  const parsed = { zip: null, state: null, city: null, harmFree: false, nameTokens: [] };
+const WORD_NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 
-  const zipMatch = text.match(/\b(\d{5})\b/);
+/**
+ * Intent/filter phrases are extracted from the query BEFORE tokenizing, so
+ * they act as filters instead of polluting the facility-name search. The
+ * previous version treated the whole sentence as search text — and matched
+ * state abbreviations as bare words, so the "in" in "Find nursing homes in
+ * Oakland with no serious harm citations" parsed as Indiana (IN), the city
+ * lookup came up empty, and the query returned zero results.
+ */
+const HARM_PHRASES = [
+  /\bwith no serious harm citations?\b/g,
+  /\bwithout (any )?serious harm citations?\b/g,
+  /\bno serious harm citations?\b/g,
+  /\bno harm citations?\b/g,
+  /\bwithout (any )?harm citations?\b/g,
+  /\bno serious harm\b/g,
+  /\bharm free\b/g,
+  /\bno (immediate )?jeopardy\b/g,
+  /\bwithout (any )?jeopardy\b/g,
+];
+
+const STAFFING_PHRASES = [
+  /\bgood staffing\b/g,
+  /\bbest staffing\b/g,
+  /\bgreat staffing\b/g,
+  /\bstrong staffing\b/g,
+  /\bhigh staffing\b/g,
+  /\bwell staffed\b/g,
+];
+
+export function parseSearchQuery(raw, index) {
+  let work = ` ${norm(raw)} `;
+  const parsed = {
+    zip: null, state: null, city: null,
+    harmFree: false, minStars: null, topRated: false,
+    unsupportedFilters: [], nameTokens: [],
+  };
+  const stripPhrases = (phrases) => {
+    let matched = false;
+    for (const re of phrases) {
+      if (re.test(work)) matched = true;
+      work = work.replace(re, ' ');
+    }
+    return matched;
+  };
+
+  // Serious-harm filter: explicit phrases, plus the generic pattern.
+  parsed.harmFree = stripPhrases(HARM_PHRASES)
+    || /\b(no|avoid|without|zero)\b[^.]{0,40}\b(harm|jeopardy)\b/.test(work);
+
+  // Staffing: the headline data (overall stars, harm, jeopardy) carries no
+  // staffing measure, so this filter is recorded as unsupported and the
+  // reply says so instead of silently returning nothing.
+  if (stripPhrases(STAFFING_PHRASES)) parsed.unsupportedFilters.push('staffing');
+
+  // Star filter: "5 star", "five star", "4 stars or better", …
+  const starMatch = work.match(/\b(one|two|three|four|five|\d)\s*stars?\b/);
+  if (starMatch) {
+    parsed.minStars = WORD_NUMBERS[starMatch[1]] ?? Number(starMatch[1]);
+    work = work.replace(starMatch[0], ' ');
+  }
+
+  // "Highest rated" / "top rated": an ordering, supported by overall stars.
+  if (/\b(highest|best|top) rated\b/.test(work)) {
+    parsed.topRated = true;
+    work = work.replace(/\b(highest|best|top) rated\b/g, ' ');
+  }
+
+  // Leading fillers carry no search meaning.
+  work = work.replace(
+    /\b(find|show me|search for|looking for|list|give me|get me|find me|i need|we need|i want|we want)\b/g,
+    ' ',
+  );
+
+  const zipMatch = work.match(/\b(\d{5})\b/);
   if (zipMatch) parsed.zip = zipMatch[1];
 
-  for (const [abbr, name] of Object.entries(STATE_NAMES)) {
-    if (text.includes(` ${name} `) || new RegExp(`\\b${abbr}\\b`, 'i').test(raw)) {
+  // State by full name first, longest names first so "west virginia" wins
+  // over "virginia".
+  const stateEntries = Object.entries(STATE_NAMES)
+    .sort((a, b) => b[1].length - a[1].length);
+  for (const [abbr, name] of stateEntries) {
+    if (work.includes(` ${name} `)) {
       parsed.state = abbr;
       break;
     }
   }
+  if (!parsed.state) {
+    // An abbreviation counts only in a location context: after a comma
+    // ("Oakland, CA") or typed in all caps ("homes in CA"). Bare lowercase
+    // words like "in", "or", "me" and "hi" are English, not states.
+    const candidates = [];
+    const commaMatch = String(raw || '').match(/,\s*([A-Za-z]{2})\b/);
+    if (commaMatch) candidates.push(commaMatch[1]);
+    for (const caps of String(raw || '').match(/\b[A-Z]{2}\b/g) || []) candidates.push(caps);
+    for (const candidate of candidates) {
+      const abbr = candidate.toUpperCase();
+      if (STATE_NAMES[abbr]) {
+        parsed.state = abbr;
+        break;
+      }
+    }
+  }
+  const text = work;
 
   if (index && Array.isArray(index.facilities)) {
     const cities = new Map();
@@ -237,9 +329,6 @@ export function parseSearchQuery(raw, index) {
     if (best) parsed.city = cities.get(best);
   }
 
-  parsed.harmFree = /\b(no|avoid|without|zero)\b[^.]{0,40}\b(harm|jeopardy)\b/.test(text)
-    || /\bharm free\b/.test(text);
-
   const stop = new Set([
     'find', 'show', 'me', 'homes', 'home', 'nursing', 'facilities', 'facility',
     'near', 'in', 'around', 'the', 'a', 'an', 'with', 'no', 'without', 'avoid',
@@ -247,10 +336,12 @@ export function parseSearchQuery(raw, index) {
     'any', 'some', 'good', 'best', 'top', 'rated', 'star', 'stars', 'harm',
     'serious', 'jeopardy', 'citations', 'citation', 'compare', 'take', 'to',
     'go', 'open', 'page', 'what', 'where', 'are', 'is', 'of', 'and', 'or',
+    'staffing', 'staffed', 'highest', 'immediate', 'zero', 'free', 'need',
+    'want', 'there', 'that', 'have', 'has', 'only',
   ]);
   const cityNorm = parsed.city ? norm(parsed.city) : '';
   const stateName = parsed.state ? STATE_NAMES[parsed.state] : '';
-  parsed.nameTokens = norm(raw)
+  parsed.nameTokens = work
     .split(' ')
     .filter((tok) => tok && !stop.has(tok)
       && tok !== (parsed.zip || '')
@@ -272,6 +363,19 @@ export function searchFacilities(index, headlines, parsed, limit = ASK_OVERSIGHT
     if (exact.length) pool = exact;
   }
 
+  // Hard filters from parsed intent phrases. The headline map covers every
+  // facility in the index, so a home whose record can't verify the filter
+  // (seriousHarm/stars unknown) never passes it.
+  if (parsed.harmFree) {
+    pool = pool.filter((r) => headlineFor(r, headlines).seriousHarm === false);
+  }
+  if (parsed.minStars != null) {
+    pool = pool.filter((r) => {
+      const stars = headlineFor(r, headlines).stars;
+      return stars != null && stars >= parsed.minStars;
+    });
+  }
+
   let scored = pool.map((row) => {
     const headline = headlineFor(row, headlines);
     let score = 0;
@@ -284,8 +388,6 @@ export function searchFacilities(index, headlines, parsed, limit = ASK_OVERSIGHT
       }
     }
     if (headline.stars != null) score += headline.stars;
-    if (parsed.harmFree && headline.seriousHarm === false) score += 6;
-    if (parsed.harmFree && headline.seriousHarm === true) score -= 12;
     return { row, headline, score, matchedTokens };
   });
 
@@ -296,7 +398,31 @@ export function searchFacilities(index, headlines, parsed, limit = ASK_OVERSIGHT
     const minMatched = parsed.nameTokens.length >= 3 ? 2 : 1;
     scored = scored.filter((s) => s.score >= 10 && s.matchedTokens >= minMatched);
   }
-  scored.sort((a, b) => b.score - a.score || a.headline.name.localeCompare(b.headline.name));
+
+  // Bare-city searches can span several states ("Oakland" is in CA, MD, IA,
+  // NE, NJ). Group results by state, the state with the most matching homes
+  // first (California, the launch market, wins ties), so an out-of-state
+  // home can't outrank the city the visitor almost certainly means.
+  const stateRank = new Map();
+  if (parsed.city && !parsed.state && scored.length) {
+    const counts = new Map();
+    for (const s of scored) counts.set(s.row.state, (counts.get(s.row.state) || 0) + 1);
+    [...counts.entries()]
+      .sort((a, b) => b[1] - a[1]
+        || (a[0] === 'CA' ? -1 : b[0] === 'CA' ? 1 : 0)
+        || a[0].localeCompare(b[0]))
+      .forEach(([state], i) => stateRank.set(state, i));
+  }
+
+  scored.sort((a, b) => {
+    const group = (stateRank.get(a.row.state) ?? 0) - (stateRank.get(b.row.state) ?? 0);
+    if (group) return group;
+    if (parsed.topRated) {
+      const byStars = (b.headline.stars ?? -1) - (a.headline.stars ?? -1);
+      if (byStars) return byStars;
+    }
+    return b.score - a.score || a.headline.name.localeCompare(b.headline.name);
+  });
   return scored.slice(0, limit).map((s) => s.headline);
 }
 
@@ -411,14 +537,34 @@ export function buildResponse({ message, ccns = [], index, headlines }) {
   const hasSearchSignal = parsed.zip || parsed.state || parsed.city || parsed.nameTokens.length >= 1;
   if (hasSearchSignal) {
     const results = searchFacilities(index, headlines, parsed);
+    const where = parsed.city ? ` in ${titleCase(parsed.city)}` : parsed.state ? ` in ${parsed.state}` : parsed.zip ? ` near ${parsed.zip}` : '';
     if (results.length) {
-      const where = parsed.city ? ` in ${titleCase(parsed.city)}` : parsed.state ? ` in ${parsed.state}` : parsed.zip ? ` near ${parsed.zip}` : '';
+      let reply = `Found ${results.length} home${results.length === 1 ? '' : 's'}${where}.`;
+      if (parsed.harmFree) reply += ' All have no serious-harm citation on record.';
+      if (parsed.minStars != null) reply += ` All are rated ${parsed.minStars} stars or higher overall.`;
+      reply += ' Headline facts only here — open a home for its full record, or compare them on the compare page.';
+      if (parsed.unsupportedFilters.includes('staffing')) {
+        reply += " I can't filter by staffing here — each home's page shows its staffing record.";
+      }
       return {
         category: 'search',
-        reply: `Found ${results.length} home${results.length === 1 ? '' : 's'}${where}. Headline facts only here — open a home for its full record, or compare them on the compare page.`,
+        reply,
         facilities: results,
         actions: facilityActions(results),
       };
+    }
+    if (parsed.harmFree || parsed.minStars != null) {
+      // Distinguish "no such place" from "the filter excluded everything":
+      // if the same search without the hard filters finds homes, say so.
+      const unfiltered = searchFacilities(index, headlines, { ...parsed, harmFree: false, minStars: null });
+      if (unfiltered.length) {
+        return {
+          category: 'search_empty',
+          reply: `I found homes${where}, but none that match that filter in the site's data. Try the city or ZIP on its own, then check each home's full record.`,
+          facilities: [],
+          actions: HELP_ACTIONS,
+        };
+      }
     }
     return {
       category: 'search_empty',
