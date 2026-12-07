@@ -11,7 +11,7 @@ import { AfterCareFacilityBlock } from '../components/afterCare/AfterCareFacilit
 import StaffingSection from '../components/StaffingSection';
 import { StaffingTrendChart } from '../components/StaffingTrendChart';
 import { useWatchlist } from '../hooks/useWatchlist';
-import { track } from '../utils/analytics';
+import { track, trackFunnel } from '../utils/analytics';
 
 import ExplainerBanners from '../components/facility/ExplainerBanners';
 import MetricTooltip from '../components/facility/MetricTooltip';
@@ -291,6 +291,7 @@ export function FacilityPage() {
     if (facility) {
       window.plausible && window.plausible('Facility-Page-View', {props: {facility: facility.name, ccn: facility.ccn, state: facility.state, stars: String(facility.stars || '')}});
       track('facility_viewed', { facility_name: facility.name, ccn: facility.ccn, state: facility.state, stars: String(facility.stars || '') });
+      trackFunnel('FacilityView', { facility_name: facility.name, ccn: facility.ccn, state: facility.state });
     }
   }, [facility?.ccn]);
 

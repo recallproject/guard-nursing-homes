@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Fuse from 'fuse.js';
@@ -11,6 +11,7 @@ import { HowToReadPanel } from '../components/HowToReadPanel';
 import { StickyFamilyActions } from '../components/StickyFamilyActions';
 import { AskOversightRescue } from '../components/AskOversightRescue';
 import { buildSettingSearchPath, parseWhere } from '../utils/parseWhere';
+import { trackFunnel } from '../utils/analytics';
 import { looksLikeCcn, looksLikeZip, sanitizeCcn, toTitleCase } from '../utils/postAcute';
 import '../styles/family-ia.css';
 
@@ -152,6 +153,18 @@ export default function SettingHomePage({ settingId = 'snf' }) {
     });
     return fuse.search(q).slice(0, 25).map((r) => r.item);
   }, [q, nameIndex]);
+
+  // Funnel step 2 (Search): name/ZIP/CCN searches land here with ?q=.
+  // Fire once per distinct term + result count for this setting,
+  // including zero-result searches (nameIndex loaded, no matches).
+  const searchTrackedRef = useRef('');
+  useEffect(() => {
+    if (!q || parseWhere(q).state || !nameIndex) return;
+    const key = `${settingId}|${q.toLowerCase()}|${nameMatches.length}`;
+    if (searchTrackedRef.current === key) return;
+    searchTrackedRef.current = key;
+    trackFunnel('Search', { query: q, resultsCount: nameMatches.length, setting: settingId, surface: 'setting-home' });
+  }, [q, nameIndex, nameMatches, settingId]);
 
   const total =
     settingId === 'snf'

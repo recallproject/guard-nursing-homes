@@ -99,7 +99,12 @@ export function PrivacyPage() {
             We use privacy-friendly analytics — Plausible and PostHog — to see which pages
             people use and where the site can improve. We also use the Meta Pixel to
             measure how our Facebook posts and ads perform, which lets Meta record page
-            visits on this site. We do not run third-party advertising on this site.
+            visits on this site. These tools also record funnel events — searches,
+            facility views, watchlist saves, compares, email sign-ups, checkout starts,
+            and completed purchases — so we can see where the path from a first search
+            to a finished report works and where it breaks. An email sign-up event
+            records that a sign-up happened, never the address itself. We do not run
+            third-party advertising on this site.
             If our tools change, this policy will be updated.
           </p>
         </div>

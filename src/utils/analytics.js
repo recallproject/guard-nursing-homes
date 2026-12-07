@@ -47,6 +47,253 @@ export function track(event, properties = {}, options) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Build 1: full funnel instrumentation                                */
+/*                                                                     */
+/* One helper for every funnel step in the level-up plan. PostHog      */
+/* receives the plan's step name verbatim (Search, FacilityView, ...), */
+/* so the PostHog funnel can be defined with the identical 8 steps.    */
+/* Meta Pixel receives the standard event where one exists             */
+/* (Search, ViewContent, Lead, InitiateCheckout, Purchase) and a       */
+/* custom event otherwise (WatchlistAdd, CompareView, Agent*).         */
+/* Step 1 (Visit) is not fired here: the Pixel snippet in index.html   */
+/* already fires PageView and PostHog autocapture records $pageview.   */
+/*                                                                     */
+/* Privacy rules: EmailCapture carries context only, never the email   */
+/* address. Agent events carry counts and destination types, never     */
+/* chat text. Purchase is fired only from trackPurchaseCompleted       */
+/* when the caller passes verified: true (server-confirmed Stripe      */
+/* payment) — never from a click.                                      */
+/* ------------------------------------------------------------------ */
+
+export const FUNNEL_STEPS = Object.freeze([
+  'Search',
+  'FacilityView',
+  'WatchlistAdd',
+  'CompareView',
+  'EmailCapture',
+  'InitiateCheckout',
+  'Purchase',
+  'AgentOpened',
+  'AgentSearch',
+  'AgentNavigate',
+]);
+
+const FUNNEL_STEP_SET = new Set(FUNNEL_STEPS);
+
+const PIXEL_STANDARD_EVENTS = Object.freeze({
+  Search: 'Search',
+  FacilityView: 'ViewContent',
+  EmailCapture: 'Lead',
+  InitiateCheckout: 'InitiateCheckout',
+  Purchase: 'Purchase',
+});
+
+function cleanString(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function finiteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function ccnList(value) {
+  if (Array.isArray(value)) return value.map((id) => String(id).trim()).filter(Boolean);
+  if (typeof value === 'string' && value.trim()) return value.split(',').map((id) => id.trim()).filter(Boolean);
+  return [];
+}
+
+/**
+ * PostHog properties for a funnel step. Pure and exported for tests.
+ * String fields are always present (possibly ''); numeric fields are
+ * included only when finite, matching checkoutStartedProperties style.
+ */
+export function funnelPostHogProperties(step, properties = {}) {
+  const props = properties && typeof properties === 'object' ? properties : {};
+  const base = { page_path: props.pagePath ?? currentPagePath() };
+  switch (step) {
+    case 'Search': {
+      const out = {
+        ...base,
+        query: cleanString(props.query).slice(0, 100),
+        setting: cleanString(props.setting),
+        surface: cleanString(props.surface),
+      };
+      const count = finiteNumber(props.resultsCount ?? props.results_count);
+      if (count !== undefined) out.results_count = count;
+      return out;
+    }
+    case 'FacilityView':
+      return {
+        ...base,
+        facility_name: cleanString(props.facility_name ?? props.facilityName),
+        ccn: cleanString(props.ccn),
+        state: cleanString(props.state),
+        setting: cleanString(props.setting) || 'snf',
+      };
+    case 'WatchlistAdd':
+      return {
+        ...base,
+        ccn: cleanString(props.ccn),
+        facility_name: cleanString(props.facility_name ?? props.facilityName),
+      };
+    case 'CompareView': {
+      const ccns = ccnList(props.ccns);
+      const out = { ...base, source: cleanString(props.source) };
+      const count = finiteNumber(props.homeCount ?? props.home_count) ?? (ccns.length || undefined);
+      if (count !== undefined) out.home_count = count;
+      if (ccns.length) out.ccns = ccns.join(',');
+      return out;
+    }
+    case 'EmailCapture':
+      return {
+        ...base,
+        source: cleanString(props.source),
+        product: cleanString(props.product),
+        placement: cleanString(props.placement),
+        ccn: cleanString(props.ccn),
+      };
+    case 'InitiateCheckout':
+      return checkoutStartedProperties(props);
+    case 'Purchase': {
+      const out = { ...base, product: cleanString(props.product) };
+      const price = finiteNumber(props.price);
+      if (price !== undefined) out.price = price;
+      const ccns = ccnList(props.ccns);
+      const count = finiteNumber(props.homeCount ?? props.home_count) ?? (ccns.length || undefined);
+      if (count !== undefined) out.home_count = count;
+      if (ccns.length) out.ccns = ccns.join(',');
+      return out;
+    }
+    case 'AgentOpened':
+      return { ...base };
+    case 'AgentSearch': {
+      const out = { ...base };
+      const count = finiteNumber(props.resultsCount ?? props.results_count);
+      if (count !== undefined) out.results_count = count;
+      return out;
+    }
+    case 'AgentNavigate':
+      return { ...base, destination_type: cleanString(props.destination_type ?? props.destinationType) };
+    default:
+      return { ...base };
+  }
+}
+
+/**
+ * Meta Pixel call for a funnel step: { method, event, params } or null
+ * when the step is unknown. Pure and exported for tests.
+ */
+export function funnelPixelCall(step, properties = {}) {
+  if (!FUNNEL_STEP_SET.has(step)) return null;
+  const props = properties && typeof properties === 'object' ? properties : {};
+  const standard = PIXEL_STANDARD_EVENTS[step];
+  const method = standard ? 'track' : 'trackCustom';
+  const event = standard || step;
+  const params = {};
+  switch (step) {
+    case 'Search': {
+      const query = cleanString(props.query).slice(0, 100);
+      if (query) params.search_string = query;
+      break;
+    }
+    case 'FacilityView': {
+      const name = cleanString(props.facility_name ?? props.facilityName);
+      if (name) params.content_name = name;
+      const ccn = cleanString(props.ccn);
+      if (ccn) params.content_ids = [ccn];
+      params.content_type = 'product';
+      break;
+    }
+    case 'WatchlistAdd': {
+      const ccn = cleanString(props.ccn);
+      if (ccn) params.ccn = ccn;
+      const name = cleanString(props.facility_name ?? props.facilityName);
+      if (name) params.facility_name = name;
+      break;
+    }
+    case 'CompareView': {
+      const count = finiteNumber(props.homeCount ?? props.home_count) ?? (ccnList(props.ccns).length || undefined);
+      if (count !== undefined) params.home_count = count;
+      const ccns = ccnList(props.ccns);
+      if (ccns.length) params.ccns = ccns.join(',');
+      break;
+    }
+    case 'EmailCapture': {
+      const name = cleanString(props.product) || cleanString(props.source);
+      if (name) params.content_name = name;
+      break;
+    }
+    case 'InitiateCheckout':
+    case 'Purchase': {
+      const product = cleanString(props.product);
+      if (product) params.content_name = product;
+      const ccns = ccnList(props.ccns);
+      if (ccns.length) {
+        params.content_ids = ccns;
+        params.content_type = 'product';
+      } else if (props.ccn) {
+        params.content_ids = [cleanString(props.ccn)];
+        params.content_type = 'product';
+      }
+      const count = finiteNumber(props.homeCount ?? props.home_count) ?? (ccns.length || undefined);
+      if (count !== undefined) params.num_items = count;
+      const price = finiteNumber(props.price);
+      if (price !== undefined) {
+        params.value = price;
+        params.currency = 'USD';
+      }
+      break;
+    }
+    case 'AgentOpened':
+      params.page_path = props.pagePath ?? currentPagePath();
+      break;
+    case 'AgentSearch': {
+      const count = finiteNumber(props.resultsCount ?? props.results_count);
+      if (count !== undefined) params.results_count = count;
+      break;
+    }
+    case 'AgentNavigate': {
+      const type = cleanString(props.destination_type ?? props.destinationType);
+      if (type) params.destination_type = type;
+      break;
+    }
+    default:
+      break;
+  }
+  return { method, event, params };
+}
+
+function sendPixelForStep(step, properties) {
+  const call = funnelPixelCall(step, properties);
+  if (!call) return;
+  const win = pageWindow();
+  if (!win || typeof win.fbq !== 'function') return;
+  try {
+    win.fbq(call.method, call.event, call.params);
+  } catch {
+    // Analytics must never break the page.
+  }
+}
+
+/**
+ * Fire one funnel step to PostHog (plan step name) and Meta Pixel
+ * (standard or custom event). No-ops safely when either network is
+ * blocked or absent. Returns a promise resolving true when the step
+ * is a known funnel step; with { beforeRedirect: true } the PostHog
+ * capture uses the sendBeacon flush path from trackBeforeRedirect.
+ */
+export function trackFunnel(step, properties = {}, options = {}) {
+  if (!FUNNEL_STEP_SET.has(step)) return Promise.resolve(false);
+  sendPixelForStep(step, properties);
+  const props = funnelPostHogProperties(step, properties);
+  if (options.beforeRedirect) {
+    return trackBeforeRedirect(step, props, options).then(() => true);
+  }
+  track(step, props, options.posthogOptions);
+  return Promise.resolve(true);
+}
+
 /**
  * Dual-write a file download.
  * PostHog event is always `pdf_downloaded`, with `report` set from the first argument.
@@ -200,9 +447,16 @@ export function checkoutStartedProperties({
   return properties;
 }
 
-/** checkout_started, flushed before the Stripe redirect. */
+/**
+ * checkout_started, flushed before the Stripe redirect.
+ * Also fires funnel step 7 (InitiateCheckout) to PostHog + Meta Pixel
+ * through the same before-redirect flush, so the funnel count and the
+ * legacy event can be cross-checked.
+ */
 export function trackCheckoutStarted(details) {
-  return trackBeforeRedirect('checkout_started', checkoutStartedProperties(details));
+  const legacy = trackBeforeRedirect('checkout_started', checkoutStartedProperties(details));
+  const funnel = trackFunnel('InitiateCheckout', details, { beforeRedirect: true });
+  return Promise.all([legacy, funnel]).then(() => undefined);
 }
 
 export function purchaseDedupeKey(product, sessionId) {
@@ -215,9 +469,16 @@ export function purchaseDedupeKey(product, sessionId) {
  * purchase_completed once per session_id (localStorage).
  * Visits with no session_id still emit has_session_id: false and are not deduped,
  * so scanners that omit the query param stay visible.
+ *
+ * Funnel step 8 (Purchase) fires only when the caller passes
+ * verified: true — i.e. the server has confirmed the Stripe payment
+ * (today: the /api/send-evidence success branch on /evidence-success).
+ * Unverified calls (no-session landings, the pre-verification
+ * subscription call on /success) keep the legacy PostHog event only,
+ * so the funnel never counts a click or a landing as a sale.
  * @returns {boolean} true when the event was sent
  */
-export function trackPurchaseCompleted({ product, sessionId, price, homeCount, ccns } = {}) {
+export function trackPurchaseCompleted({ product, sessionId, price, homeCount, ccns, verified = false } = {}) {
   const id = String(sessionId || '').trim();
   const properties = {
     product: product || '',
@@ -239,6 +500,9 @@ export function trackPurchaseCompleted({ product, sessionId, price, homeCount, c
     }
   }
   track('purchase_completed', properties, REDIRECT_CAPTURE);
+  if (verified) {
+    trackFunnel('Purchase', { product, price, homeCount, ccns }, { posthogOptions: REDIRECT_CAPTURE });
+  }
   return true;
 }
 

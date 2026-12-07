@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { trackFunnel } from '../utils/analytics';
 import '../styles/ask-oversight.css';
 
 /**
@@ -43,6 +44,15 @@ function startersForPath(pathname) {
 function facilityCcnsFromPath(pathname) {
   const match = pathname.match(/^\/facility\/(\d{6})\/?$/);
   return match ? [match[1]] : [];
+}
+
+/** Funnel AgentNavigate destination types (plan: facility / compare / pricing). */
+function destinationTypeForPath(pathname) {
+  if (pathname.startsWith('/facility/')) return 'facility';
+  if (pathname.startsWith('/watchlist')) return 'compare';
+  if (pathname.startsWith('/pricing')) return 'pricing';
+  if (/^\/(hospice|home-health|irf|ltach)(\/|$)/.test(pathname)) return 'setting';
+  return 'other';
 }
 
 function getSessionId() {
@@ -97,6 +107,16 @@ export function AskOversight() {
     }
   }, [location.pathname]);
 
+  // Funnel AgentOpened: once per closed -> open transition, however the
+  // panel was opened (pill tap, ?ask=1 deep link, search rescue).
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      trackFunnel('AgentOpened', {});
+    }
+    wasOpenRef.current = open;
+  }, [open ]);
+
   useEffect(() => {
     if (open && !greetedRef.current) {
       greetedRef.current = true;
@@ -119,6 +139,7 @@ export function AskOversight() {
       return;
     }
     if (action.path) {
+      trackFunnel('AgentNavigate', { destination_type: destinationTypeForPath(action.path) });
       setOpen(false);
       navigate(action.path);
     }
@@ -145,6 +166,10 @@ export function AskOversight() {
       const data = await res.json();
       if (!res.ok && !data.reply) throw new Error('request failed');
       const facilities = Array.isArray(data.facilities) ? data.facilities : [];
+      // Funnel AgentSearch: counts only, never the visitor's message.
+      if (data.category === 'search' || data.category === 'search_empty') {
+        trackFunnel('AgentSearch', { results_count: facilities.length });
+      }
       if (facilities.length) {
         setDiscussedCcns((prev) => [...new Set([...prev, ...facilities.map((f) => String(f.ccn))])].slice(0, 3));
       }

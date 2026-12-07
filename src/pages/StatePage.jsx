@@ -11,6 +11,7 @@ import { StickyFamilyActions } from '../components/StickyFamilyActions';
 import { AskOversightRescue } from '../components/AskOversightRescue';
 import { useCompareTray } from '../hooks/useCompareTray';
 import { loadStateData } from '../hooks/useFacilityData';
+import { trackFunnel } from '../utils/analytics';
 import USAMap from '../components/USAMap';
 import '../styles/family-ia.css';
 import '../styles/map.css';
@@ -118,6 +119,24 @@ export default function StatePage() {
     });
     return copy;
   }, [facilities, search, highRisk, sffOnly, sortCol]);
+
+  // Funnel step 2 (Search): fire once per distinct term + result count
+  // for this state, debounced so typing does not spam events. Zero-result
+  // searches fire too — the weekly readout needs them.
+  const searchTrackedRef = useRef('');
+  useEffect(() => {
+    const term = search.trim();
+    if (!term || loading || facilities.length === 0) return undefined;
+    const count = facilities.filter((f) => facilityMatchesQuery(f, term.toLowerCase())).length;
+    const key = `${stateCode}|${term.toLowerCase()}|${count}`;
+    if (searchTrackedRef.current === key) return undefined;
+    const timer = setTimeout(() => {
+      if (searchTrackedRef.current === key) return;
+      searchTrackedRef.current = key;
+      trackFunnel('Search', { query: term, resultsCount: count, setting: 'snf', surface: 'state' });
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [search, loading, facilities, stateCode]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
   const page = Math.min(currentPage, totalPages);
