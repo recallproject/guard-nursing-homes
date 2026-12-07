@@ -32,12 +32,12 @@ function startersForPath(pathname) {
     return ['Compare this home with others nearby', 'What is a Facility Brief?', 'See pricing'];
   }
   if (pathname.startsWith('/watchlist')) {
-    return ['What is a Compare Brief?', 'See pricing', 'Find homes in a city'];
+    return ['What is a Compare Brief?', 'See pricing', 'Find nursing homes in Oakland, CA'];
   }
   if (pathname.startsWith('/pricing')) {
-    return ['Which Brief do I need for 2 homes?', 'What is free on this site?', 'Find homes in a city'];
+    return ['Which Brief do I need for 2 homes?', 'What is free on this site?', 'Find nursing homes in Oakland, CA'];
   }
-  return ['Find homes in Oakland, CA', 'Find homes near 94608', 'What does a Facility Brief cost?'];
+  return ['Find nursing homes in Oakland with no serious harm citations', 'Find hospice near me', 'What does a Facility Brief cost?'];
 }
 
 function facilityCcnsFromPath(pathname) {
@@ -102,7 +102,7 @@ export function AskOversight() {
       greetedRef.current = true;
       setMessages((prev) => (prev.length ? prev : [{
         role: 'assistant',
-        text: 'I can help you find and compare homes. Where are you looking?',
+        text: 'I can help you find and compare care: nursing homes, inpatient rehab, hospice, home health, and long-term acute care. What are you looking for?',
         facilities: [],
         actions: [],
       }]));
@@ -232,7 +232,7 @@ export function AskOversight() {
             className="ask-oversight-input"
             value={input}
             onChange={(e) => setInput(e.target.value.slice(0, MAX_MESSAGE_CHARS))}
-            placeholder="City, ZIP, or facility name…"
+            placeholder="Ask a question, or name a city or home…"
             aria-label="Ask Oversight a question"
             maxLength={MAX_MESSAGE_CHARS}
           />

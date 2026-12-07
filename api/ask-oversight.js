@@ -152,6 +152,7 @@ export default async function handler(req, res) {
   const deterministicOnly = new Set([
     'prompt_reveal', 'role_change', 'free_compare', 'ranking_change',
     'medical', 'legal', 'personal_data', 'empty', 'search', 'search_empty', 'compare',
+    'setting_route',
   ]);
   if (deterministicOnly.has(deterministic.category)) {
     return res.status(200).json({ ...deterministic, mode: 'deterministic' });

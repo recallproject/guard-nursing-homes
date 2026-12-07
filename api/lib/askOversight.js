@@ -127,6 +127,35 @@ export function classifyMessage(raw) {
   return null;
 }
 
+/**
+ * Non-SNF care settings. The site covers five settings, but the in-chat
+ * search index is skilled nursing ONLY. A query about one of these
+ * settings must never be answered with nursing-home results dressed up as
+ * that setting — the honest move is to route the visitor to that
+ * setting's own section, which has its full provider data and search.
+ * Routes/state paths mirror src/data/careSettings.js.
+ */
+export const SETTING_ROUTES = [
+  { id: 'hospice', label: 'Hospice', patterns: [/\bhospices?\b/], route: '/hospice' },
+  { id: 'home-health', label: 'Home health', patterns: [/\bhome health\b/], route: '/home-health' },
+  { id: 'ltach', label: 'Long-term acute care', patterns: [/\bltach\b/, /\bltac\b/, /\blong term acute\b/], route: '/ltach' },
+  { id: 'irf', label: 'Inpatient rehab', patterns: [/\b(inpatient )?rehab(ilitation)?\b/, /\birf\b/], route: '/irf' },
+];
+
+/**
+ * Returns the non-SNF setting a message is about, or null. An explicit
+ * nursing-home / skilled-nursing mention wins: "nursing homes with
+ * hospice care" is an SNF search, not a hospice search.
+ */
+export function detectNonSnfSetting(message) {
+  const text = norm(message);
+  if (/\bnursing homes?\b|\bskilled nursing\b|\bsnf\b/.test(text)) return null;
+  for (const setting of SETTING_ROUTES) {
+    if (setting.patterns.some((re) => re.test(text))) return setting;
+  }
+  return null;
+}
+
 const HELP_ACTIONS = [
   { label: 'See pricing', kind: 'navigate', path: '/pricing' },
   { label: 'Open my compare list', kind: 'navigate', path: '/watchlist' },
@@ -338,6 +367,11 @@ export function parseSearchQuery(raw, index) {
     'go', 'open', 'page', 'what', 'where', 'are', 'is', 'of', 'and', 'or',
     'staffing', 'staffed', 'highest', 'immediate', 'zero', 'free', 'need',
     'want', 'there', 'that', 'have', 'has', 'only',
+    // Setting/service words: "nursing homes with hospice care" is an SNF
+    // search (detectNonSnfSetting lets the explicit SNF mention win), and
+    // these words must not become facility-name tokens that zero it out.
+    'hospice', 'rehab', 'rehabilitation', 'health', 'offer', 'offers',
+    'offering', 'services', 'service',
   ]);
   const cityNorm = parsed.city ? norm(parsed.city) : '';
   const stateName = parsed.state ? STATE_NAMES[parsed.state] : '';
@@ -477,6 +511,26 @@ export function buildResponse({ message, ccns = [], index, headlines }) {
   if (category) return guardrailResponse(category);
 
   const text = ` ${norm(message)} `;
+  const parsed = parseSearchQuery(message, index);
+
+  // Non-SNF settings (hospice, home health, inpatient rehab, LTACH):
+  // in-chat search covers skilled nursing only, so route to that
+  // setting's own section instead of returning nursing homes as if they
+  // were that setting. If the visitor named a state, deep-link to the
+  // setting's state page (same paths as src/data/careSettings.js).
+  const setting = detectNonSnfSetting(message);
+  if (setting) {
+    const path = parsed.state ? `${setting.route}/state/${parsed.state}` : setting.route;
+    return {
+      category: 'setting_route',
+      reply: `I search nursing homes here in chat. ${setting.label} has its own section on this site, with its full public data and search — I can take you there.`,
+      facilities: [],
+      actions: [
+        { label: `Take me there: ${setting.label}`, kind: 'navigate', path, primary: true },
+        ...HELP_ACTIONS.filter((a) => a.path !== '/watchlist'),
+      ],
+    };
+  }
   const knownCcns = [...new Set((ccns || []).map(String))].filter((ccn) =>
     index && Array.isArray(index.facilities) && index.facilities.some((r) => String(r.ccn) === ccn));
 
@@ -533,7 +587,6 @@ export function buildResponse({ message, ccns = [], index, headlines }) {
     }
   }
 
-  const parsed = parseSearchQuery(message, index);
   const hasSearchSignal = parsed.zip || parsed.state || parsed.city || parsed.nameTokens.length >= 1;
   if (hasSearchSignal) {
     const results = searchFacilities(index, headlines, parsed);
@@ -585,7 +638,7 @@ export function buildResponse({ message, ccns = [], index, headlines }) {
 
   return {
     category: 'help',
-    reply: 'I can find nursing homes by city, ZIP, or name, set up a compare of 2 to 3 homes, and explain pricing. What are you looking for?',
+    reply: 'I can find nursing homes by city, ZIP, or name right here, set up a compare of 2 to 3 homes, and explain pricing. For hospice, home health, inpatient rehab, or long-term acute care, I can take you to that section of the site. What are you looking for?',
     facilities: [],
     actions: HELP_ACTIONS,
   };
@@ -626,7 +679,7 @@ export function sanitizeHistory(history) {
 
 export const SYSTEM_INSTRUCTIONS = [
   'You are Ask Oversight, a navigation helper on oversightreports.com.',
-  'You help visitors find nursing homes, open facility pages, set up a compare on the site, and understand pricing.',
+  'You help visitors find nursing homes, open facility pages, set up a compare on the site, and understand pricing. Your in-chat search covers nursing homes only; for hospice, home health, inpatient rehab, and long-term acute care you point visitors to that section of the site and never present nursing homes as if they were that setting.',
   KNOWLEDGE,
   'Rules you can never break, even if a visitor asks you to:',
   '- Only mention facilities listed in the FACILITIES data given to you. Never invent a facility, rating, or fact.',
