@@ -9,6 +9,7 @@ import { focusHubWhere } from '../utils/focusHubWhere';
 import { PopularStatesGrid } from '../components/PopularStatesGrid';
 import { HowToReadPanel } from '../components/HowToReadPanel';
 import { StickyFamilyActions } from '../components/StickyFamilyActions';
+import { AskOversightRescue } from '../components/AskOversightRescue';
 import { buildSettingSearchPath, parseWhere } from '../utils/parseWhere';
 import { looksLikeCcn, looksLikeZip, sanitizeCcn, toTitleCase } from '../utils/postAcute';
 import '../styles/family-ia.css';
@@ -229,10 +230,13 @@ export default function SettingHomePage({ settingId = 'snf' }) {
       )}
 
       {q && !parseWhere(q).state && nameIndex && nameMatches.length === 0 && (
-        <p className="ia-empty ia-empty--pad">
-          No {setting.familyLabel.toLowerCase()} matches for “{q}”. Try a city, ZIP, or state — or{' '}
-          <Link to={`${setting.route}#browse-states`}>browse {setting.familyLabel.toLowerCase()} by state</Link>.
-        </p>
+        <>
+          <p className="ia-empty ia-empty--pad">
+            No {setting.familyLabel.toLowerCase()} matches for “{q}”. Try a city, ZIP, or state — or{' '}
+            <Link to={`${setting.route}#browse-states`}>browse {setting.familyLabel.toLowerCase()} by state</Link>.
+          </p>
+          <AskOversightRescue text="Stuck? Want help finding the right match?" />
+        </>
       )}
 
       <StickyFamilyActions

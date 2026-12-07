@@ -8,6 +8,7 @@ import { CompareTray } from '../components/CompareTray';
 import { hasSffFlag } from '../utils/facilityFlags';
 import { facilityMatchesQuery } from '../utils/sffStatus';
 import { StickyFamilyActions } from '../components/StickyFamilyActions';
+import { AskOversightRescue } from '../components/AskOversightRescue';
 import { useCompareTray } from '../hooks/useCompareTray';
 import { loadStateData } from '../hooks/useFacilityData';
 import USAMap from '../components/USAMap';
@@ -280,6 +281,9 @@ export default function StatePage() {
             <div className="ia-compare-inline">
               <CompareTray />
             </div>
+            {filtered.length > 50 && (
+              <AskOversightRescue text={`That's ${filtered.length} homes to sort through. Want help narrowing this down?`} />
+            )}
             {paginated.map((f) => (
               <FacilityResultCard
                 key={f.ccn}
@@ -291,7 +295,10 @@ export default function StatePage() {
               />
             ))}
             {paginated.length === 0 && (
-              <p className="ia-empty">No skilled nursing facilities match that filter. Try a city, ZIP, or a shorter name.</p>
+              <>
+                <p className="ia-empty">No skilled nursing facilities match that filter. Try a city, ZIP, or a shorter name.</p>
+                <AskOversightRescue text="Stuck? Want help finding the right home?" />
+              </>
             )}
             {totalPages > 1 && (
               <div className="ia-pagination">
