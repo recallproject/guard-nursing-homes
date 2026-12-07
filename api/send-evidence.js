@@ -28,7 +28,7 @@
 import crypto from 'crypto';
 import Stripe from 'stripe';
 import { assertPaidFacilityBriefSession, resolveFacilityCcn } from './lib/resolveFacilityCcn.js';
-import { assertCompareBriefPayment, resolveCompareCcns } from '../../src/utils/compareBriefOffer.js';
+import { assertCompareBriefPayment, resolveCompareCcns } from '../src/utils/compareBriefOffer.js';
 
 const EVIDENCE_SECRET = process.env.EVIDENCE_SECRET;
 const SITE_URL = process.env.SITE_URL || 'https://www.oversightreports.com';
