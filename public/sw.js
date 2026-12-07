@@ -1,6 +1,11 @@
-const CACHE_NAME = 'oversight-v1';
-const STATIC_CACHE = 'oversight-static-v1';
-const API_CACHE = 'oversight-api-v1';
+// Bump SW_VERSION whenever the precache list or fetch strategy changes.
+// Cache names derive from it, so a bump makes the activate handler delete
+// every older cache (including any stale precached files). Brand icons are
+// additionally served network-first below, so replacing an icon file lands
+// on the next visit even without a version bump.
+const SW_VERSION = 'v2';
+const STATIC_CACHE = `oversight-static-${SW_VERSION}`;
+const API_CACHE = `oversight-api-${SW_VERSION}`;
 
 const PRECACHE_URLS = [
   '/',
@@ -51,9 +56,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets (JS, CSS, images, fonts): cache-first
+  // Brand icons (favicons, app icons, header logo): network-first.
+  // These live at stable URLs, so cache-first would pin an old icon
+  // forever after a rebrand; the cache remains the offline fallback.
+  if (isBrandIcon(url.pathname)) {
+    event.respondWith(networkFirst(request, STATIC_CACHE));
+    return;
+  }
+
+  // Static assets (JS, CSS, images, fonts):
+  // - Vite build output under /assets/ has a content hash in its filename,
+  //   so it is immutable and safe to serve cache-first.
+  // - Other files keep stable URLs (everything else in public/), so serve
+  //   them stale-while-revalidate: instant from cache, refreshed in the
+  //   background, and a replaced file lands by the next load.
   if (isStaticAsset(url.pathname)) {
-    event.respondWith(cacheFirst(request, STATIC_CACHE));
+    event.respondWith(
+      url.pathname.startsWith('/assets/')
+        ? cacheFirst(request, STATIC_CACHE)
+        : staleWhileRevalidate(event, request, STATIC_CACHE)
+    );
     return;
   }
 
@@ -69,6 +91,28 @@ self.addEventListener('fetch', (event) => {
 
 function isStaticAsset(pathname) {
   return /\.(js|css|png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot)(\?.*)?$/.test(pathname);
+}
+
+function isBrandIcon(pathname) {
+  return /^\/(favicon[^/]*|icon-\d+\.png|apple-touch-icon\.png)$/.test(pathname);
+}
+
+async function staleWhileRevalidate(event, request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  const refresh = fetch(request)
+    .then((response) => {
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => null);
+  if (cached) {
+    // Keep the worker alive until the background refresh settles.
+    event.waitUntil(refresh);
+    return cached;
+  }
+  const response = await refresh;
+  return response || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
 }
 
 async function cacheFirst(request, cacheName) {
