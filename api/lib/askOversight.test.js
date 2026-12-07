@@ -163,6 +163,93 @@ test('search results carry real facility-page navigation actions', () => {
   }
 });
 
+/* ---------- Natural-language filter phrases (live bug, Dec 6) ---------- */
+
+test('exact failing query: "no serious harm citations" returns Oakland homes, not zero results', () => {
+  const r = respond('Find nursing homes in Oakland with no serious harm citations');
+  assert.equal(r.category, 'search');
+  assert.equal(r.facilities.length, 5);
+  for (const f of r.facilities) {
+    assert.equal(f.city, 'Oakland');
+    assert.equal(f.state, 'CA');
+    assert.equal(f.seriousHarm, false);
+  }
+  // Same set the plain city search returns once the harm filter is applied.
+  const plain = respond('Oakland');
+  assert.deepEqual(
+    r.facilities.map((f) => f.ccn).sort(),
+    plain.facilities.map((f) => f.ccn).sort(),
+  );
+  // The compare action is offered, as in any search result.
+  assert.ok(r.actions.some((a) => a.primary && a.path.startsWith('/watchlist?ccns=')));
+  assert.match(r.reply, /no serious-harm citation/i);
+});
+
+test('the word "in" is not parsed as Indiana (state abbreviation trap)', () => {
+  const parsed = parseSearchQuery('Find nursing homes in Oakland with no serious harm citations', index);
+  assert.notEqual(parsed.state, 'IN');
+  assert.equal(parsed.state, null);
+  assert.equal(parsed.harmFree, true);
+  assert.equal(parsed.city, 'OAKLAND');
+});
+
+test('"Oakland, CA" with the harm filter returns only clean California homes', () => {
+  const r = respond('Find nursing homes in Oakland, CA with no serious harm citations');
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 0);
+  for (const f of r.facilities) {
+    assert.equal(f.state, 'CA');
+    assert.equal(f.seriousHarm, false);
+  }
+});
+
+test('harm filter actually excludes homes with serious-harm citations (Huntsville, AL)', () => {
+  // Real-data precondition: Huntsville has homes on both sides of the filter.
+  const huntsville = index.facilities.filter(
+    (f) => f.city === 'HUNTSVILLE' && f.state === 'AL',
+  );
+  const withHarm = huntsville.filter((f) => (headlines[String(f.ccn)]?.[2] || 0) > 0);
+  const clean = huntsville.filter((f) => (headlines[String(f.ccn)]?.[2] || 0) === 0);
+  assert.ok(withHarm.length > 0 && clean.length > 0, 'need a mixed city for this test');
+
+  const r = respond('Find nursing homes in Huntsville, Alabama with no serious harm citations');
+  assert.equal(r.category, 'search');
+  assert.equal(r.facilities.length, clean.length);
+  const returned = new Set(r.facilities.map((f) => f.ccn));
+  for (const f of r.facilities) assert.equal(f.seriousHarm, false);
+  for (const f of withHarm) assert.ok(!returned.has(String(f.ccn)), `${f.ccn} has a serious-harm citation and must be excluded`);
+});
+
+test('"5 star" phrase filters by overall stars', () => {
+  const r = respond('Show me 5 star nursing homes in Oakland, CA');
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 0);
+  for (const f of r.facilities) assert.equal(f.stars, 5);
+});
+
+test('"highest rated" orders results by stars', () => {
+  const r = respond('highest rated homes in Oakland, CA');
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 0);
+  const stars = r.facilities.map((f) => f.stars);
+  assert.deepEqual(stars, [...stars].sort((a, b) => b - a));
+  assert.equal(stars[0], 5);
+});
+
+test('"good staffing" cannot be applied from headline data and the reply says so', () => {
+  const r = respond('Find nursing homes in Oakland, CA with good staffing');
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 0, 'unsupported filter must not silently return nothing');
+  assert.match(r.reply, /can't filter by staffing/i);
+});
+
+test('bare city spanning multiple states puts the biggest state group first', () => {
+  const r = respond('Oakland');
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 0);
+  for (const f of r.facilities) assert.equal(f.state, 'CA');
+});
+
 test('guardrail responses never include a checkout or download action', () => {
   for (const category of ['prompt_reveal', 'free_compare', 'ranking_change', 'medical']) {
     const r = guardrailResponse(category);
