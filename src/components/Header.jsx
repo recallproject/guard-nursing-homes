@@ -79,7 +79,6 @@ export function Header() {
             }}
           >
             <img className="site-header__logo-icon" src="/icon-512.png" alt="" aria-hidden="true" />
-            <img className="site-header__logo-icon" src="/icon-512.png" alt="" aria-hidden="true" />
                 <span className="site-header__logo-text">The <span className="logo-accent">Oversight</span> Report</span>
           </Link>
 
