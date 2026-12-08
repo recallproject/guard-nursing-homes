@@ -34,12 +34,12 @@ describe('generateCompareBriefPDF', () => {
   it('renders one combined PDF for three Louisiana homes', () => {
     const { doc, text, dataAsOf } = render(['195381', '195180', '195312']);
     const pages = doc.internal.getNumberOfPages();
-    assert.equal(dataAsOf, '2026-08-26');
+    assert.equal(dataAsOf, '2026-12-02');
     assert.ok(pages >= 3 && pages <= 8, `expected 3-8 pages, got ${pages}`);
     assert.match(text, /Compare Brief/);
     assert.match(text, /Christwood/);
     assert.match(text, /Pierremont/);
-    assert.match(text, /August 2026/);
+    assert.match(text, /December 2026/);
     assert.match(text, /Scorecard/);
     assert.match(text, /Differences to ask about/);
     assert.match(text, /Questions for your visit/);

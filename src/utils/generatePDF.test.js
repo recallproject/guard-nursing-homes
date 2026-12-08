@@ -31,7 +31,7 @@ describe('generatePDF Family Report', () => {
   it('renders a 1-page Family Report from live Avir JSON', () => {
     const { facility, dataAsOf } = loadAvir();
     assert.ok(facility, 'Avir 675408 should exist in TX.json');
-    assert.equal(dataAsOf, '2026-08-26');
+    assert.equal(dataAsOf, '2026-12-02');
 
     const doc = generatePDF(facility, {
       returnDoc: true,
@@ -44,7 +44,7 @@ describe('generatePDF Family Report', () => {
     assert.match(raw, /Family Report/);
     assert.match(raw, /FREE/);
     assert.match(raw, /Avir at Overton/);
-    assert.match(raw, /August 26, 2026/);
+    assert.match(raw, /December 2, 2026/);
     assert.match(raw, /September 15, 2026/);
     assert.match(raw, /Bottom line/i);
     assert.match(raw, /What this means/i);

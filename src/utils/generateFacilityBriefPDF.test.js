@@ -27,7 +27,7 @@ describe('generateFacilityBriefPDF', () => {
   it('renders a Facility Brief from live Avir JSON without a reportType picker', () => {
     const { facility, nearby, dataAsOf } = loadAvir();
     assert.ok(facility, 'Avir 675408 should exist in TX.json');
-    assert.equal(dataAsOf, '2026-08-26');
+    assert.equal(dataAsOf, '2026-12-02');
 
     const doc = generateFacilityBriefPDF(
       facility,
@@ -43,7 +43,7 @@ describe('generateFacilityBriefPDF', () => {
     const raw = doc.output();
     const text = decodeJsPdfContent(raw);
     assert.match(raw, /Facility Brief/);
-    assert.match(text, /August 2026/);
+    assert.match(text, /December 2026/);
     assert.match(text, /Avir at Overton/);
     assert.match(text, /Bottom line/i);
     assert.doesNotMatch(text, /FAMILY FACILITY REVIEW/);

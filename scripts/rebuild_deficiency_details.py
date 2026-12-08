@@ -20,7 +20,7 @@ from datetime import datetime
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 STATES_DIR = os.path.join(ROOT, 'public', 'data', 'states')
 OUT_DIR = os.path.join(ROOT, 'public', 'deficiency_details')
-DEFAULT_CSV = os.path.join(ROOT, 'data', 'cms_raw', 'NH_HealthCitations_Aug2026.csv')
+DEFAULT_CSV = os.path.join(ROOT, 'data', 'cms_raw', 'NH_HealthCitations_Nov2026.csv')
 
 SEVERITY = {
     'A': ('Potential for Minimal Harm', 'Isolated'),

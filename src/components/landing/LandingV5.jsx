@@ -5,7 +5,7 @@ import { track, trackDownload } from '../../utils/analytics';
 import '../../styles/landing-v5.css';
 
 // ISO 8601 timestamp of the most recent CMS data refresh. Update when new data is pulled.
-const LAST_REFRESH_ISO = '2026-09-15T17:00:00Z';
+const LAST_REFRESH_ISO = '2026-12-08T03:30:00Z';
 
 function formatRefreshAgo(iso) {
   const last = new Date(iso);
