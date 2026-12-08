@@ -71,7 +71,7 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
       let saved = false;
       try {
         const doc = generatePDF(facility, { nearbyFacilities, allFacilities, antipsychoticData, dataAsOf, returnDoc: true });
-        doc.save(familyReportFilename(facility.name, facility.ccn || ''));
+        doc.save(familyReportFilename(facility.name, startedCcn));
         saved = true;
       } catch (err) {
         console.error('Family Report PDF failed:', err);

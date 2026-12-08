@@ -44,17 +44,8 @@ export function createSendFreeReportHandler({
       return res.status(503).json({ error: 'Email delivery is temporarily unavailable' });
     }
 
-    const limited = await limit({
-      ip: clientIp(req),
-      email: validated.value.email,
-      ccn: validated.value.ccn,
-    });
-    if (!limited.ok) {
-      return res.status(limited.status || 429).json({
-        error: limited.error || 'Too many report emails. Please try again later.',
-      });
-    }
-
+    // Resolve the facility before spending quota. Unknown CCNs and
+    // unreadable state files must not count against the global cap.
     let loaded;
     try {
       loaded = await loadFacility(validated.value.ccn);
@@ -64,6 +55,17 @@ export function createSendFreeReportHandler({
     }
     if (!loaded?.ok) {
       return res.status(loaded?.status || 404).json({ error: loaded?.error || 'Unknown facility' });
+    }
+
+    const limited = await limit({
+      ip: clientIp(req),
+      email: validated.value.email,
+      ccn: validated.value.ccn,
+    });
+    if (!limited.ok) {
+      return res.status(limited.status || 429).json({
+        error: limited.error || 'Too many report emails. Please try again later.',
+      });
     }
 
     let pdfBase64;

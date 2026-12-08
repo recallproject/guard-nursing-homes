@@ -102,13 +102,25 @@ test('returns 429 when the rate limit blocks the send', async () => {
   assert.equal(rendered, false);
 });
 
-test('returns 404 for an unknown facility', async () => {
+test('returns 404 for an unknown facility without spending rate limit', async () => {
+  let limited = false;
+  let rendered = false;
   const handler = handlerWith({
     loadFacility: async () => ({ ok: false, status: 404, error: 'Unknown facility' }),
+    limit: async () => {
+      limited = true;
+      return { ok: true };
+    },
+    render: () => {
+      rendered = true;
+      return 'abc';
+    },
   });
   const res = mockRes();
   await handler(request, res);
   assert.equal(res.statusCode, 404);
+  assert.equal(limited, false);
+  assert.equal(rendered, false);
 });
 
 test('returns 400 for a bad CCN and 405 for GET and 413 for a huge body', async () => {
