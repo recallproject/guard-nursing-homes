@@ -135,7 +135,7 @@ test('compare of two discussed homes gives headlines only + compare navigation',
   for (const f of r.facilities) {
     assert.deepEqual(
       Object.keys(f).sort(),
-      ['ccn', 'city', 'name', 'seriousHarm', 'stars', 'state', 'zip'],
+      ['ccn', 'city', 'harmCount', 'jeopardyCount', 'name', 'seriousHarm', 'stars', 'state', 'zip'],
     );
   }
 });
@@ -304,4 +304,82 @@ test('guardrail responses never include a checkout or download action', () => {
       assert.ok(!/stripe|checkout|download/i.test(`${a.path || ''} ${a.href || ''} ${a.label}`));
     }
   }
+});
+
+/* ---------- Small talk (Dec 2026 fix) ---------- */
+
+test('"hi" gets a greeting, not a random facility search', () => {
+  const r = respond('Hi');
+  assert.equal(r.category, 'greeting');
+  assert.equal(r.facilities.length, 0);
+});
+
+test('thanks and farewell are answered as small talk', () => {
+  assert.equal(respond('Thank you').category, 'thanks');
+  assert.equal(respond('bye').category, 'farewell');
+  assert.equal(respond('Who are you?').category, 'identity');
+});
+
+test('a greeting attached to a real search still searches', () => {
+  const r = respond('Hi, find nursing homes in Oakland, CA');
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 0);
+});
+
+/* ---------- Facility insight (Dec 2026 fix) ---------- */
+
+const caData = JSON.parse(
+  await readFile(path.join(repoRoot, 'public', 'data', 'states', 'CA.json'), 'utf8'),
+);
+const caFacilities = Array.isArray(caData) ? caData : caData.facilities;
+const bayCrestRecord = caFacilities.find((f) => String(f.ccn) === '055559');
+
+test('"tell me about this brief" on a facility page interprets that facility', () => {
+  const r = buildResponse({
+    message: 'Tell me about this brief',
+    ccns: ['055559'],
+    index,
+    headlines,
+    recordsByCcn: { '055559': bayCrestRecord },
+  });
+  assert.equal(r.category, 'facility_insight');
+  assert.match(r.reply, /Bay Crest/i);
+  assert.match(r.reply, /1 of 5 stars/);
+  assert.match(r.reply, /immediate-jeopardy/);
+  assert.equal(r.facilities[0].ccn, '055559');
+});
+
+test('a named facility in an about-question gets the insight answer', () => {
+  const r = respond('Tell me about Bay Crest Care Center');
+  assert.equal(r.category, 'facility_insight');
+  assert.match(r.reply, /Bay Crest/i);
+});
+
+test('pricing still wins for a plain cost question', () => {
+  const r = respond('What does a Facility Brief cost?');
+  assert.equal(r.category, 'pricing');
+});
+
+test('"compare this home with others nearby" with one known home lists neighbors', () => {
+  const r = buildResponse({
+    message: 'Compare this home with others nearby',
+    ccns: ['055559'],
+    index,
+    headlines,
+  });
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 1);
+  assert.equal(r.facilities[0].ccn, '055559');
+});
+
+test('city search adds a pool-wide interpretation line', () => {
+  const r = respond('Find nursing homes in Torrance');
+  assert.equal(r.category, 'search');
+  assert.match(r.reply, /Across all \d+ homes in Torrance, \d+ have an immediate-jeopardy citation on record\./);
+});
+
+test('"what is free on this site" is answered directly', () => {
+  const r = respond('What is free on this site?');
+  assert.equal(r.category, 'free_info');
+  assert.match(r.reply, /\$29/);
 });
