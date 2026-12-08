@@ -37,7 +37,7 @@ describe('compare brief checkout url', () => {
   it('attaches the CCN list as client_reference_id', () => {
     const url = buildCompareBriefCheckoutUrl(LINK2, ['055559', '675408']);
     const parsed = new URL(url);
-    assert.equal(parsed.searchParams.get('client_reference_id'), '055559,675408');
+    assert.equal(parsed.searchParams.get('client_reference_id'), '055559-675408');
     assert.equal(buildCompareBriefCheckoutUrl('', ['055559', '675408']), '');
     assert.equal(buildCompareBriefCheckoutUrl(LINK2, ['675408']), '');
   });
@@ -121,6 +121,21 @@ describe('resolveCompareCcns', () => {
       '111111,222222',
     );
     assert.deepEqual(result, []);
+  });
+
+it('resolves the dash-separated list Stripe actually keeps on the session', () => {
+    // Stripe drops a comma-joined client_reference_id (invalid charset),
+    // which is why the Dec 7, 2026 test purchase reached the webhook with
+    // client_reference_id null and no delivery email was sent. The checkout
+    // URL now joins with dashes; the resolver must read that form back.
+    assert.deepEqual(
+      resolveCompareCcns({ client_reference_id: '055559-055215', metadata: {} }, ''),
+      ['055559', '055215'],
+    );
+    assert.deepEqual(
+      resolveCompareCcns({ client_reference_id: '055559-055215-675408', metadata: {} }, ''),
+      ['055559', '055215', '675408'],
+    );
   });
 
   it('uses metadata.ccns and then the client hint only when the session has no id', () => {

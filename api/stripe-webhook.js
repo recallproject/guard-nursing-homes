@@ -101,7 +101,7 @@ export default async function handler(req, res) {
       // send-evidence.js verifies the session directly with Stripe
       if (session.mode === 'payment') {
         const ref = session.client_reference_id || '';
-        const kind = String(ref).includes(',') ? 'compare-brief' : 'facility-brief';
+        const kind = String(ref).includes(',') || String(ref).includes('-') ? 'compare-brief' : 'facility-brief';
         console.log('One-time payment received:', session.id, kind, 'ref:', ref);
         // Email the buyer their download link so a closed tab loses nothing.
         // No-ops until RESEND_API_KEY is configured; never throws.
