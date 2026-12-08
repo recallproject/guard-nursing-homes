@@ -39,6 +39,10 @@ function cleanFilename(name) {
   return String(name || 'Facility').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50);
 }
 
+export function familyReportFilename(name, ccn = '') {
+  return `Family_Report_${cleanFilename(name)}${ccn ? `_${ccn}` : ''}.pdf`;
+}
+
 function fillStar(doc, cx, cy, r, color) {
   const pts = [];
   for (let i = 0; i < 5; i++) {
@@ -493,7 +497,7 @@ export function generatePDF(facility, options = {}) {
     { align: 'center' }
   );
 
-  const filename = `Family_Report_${cleanFilename(model.name)}${model.ccn ? `_${model.ccn}` : ''}.pdf`;
+  const filename = familyReportFilename(model.name, model.ccn);
   if (options.returnDoc) return doc;
   doc.save(filename);
   return filename;

@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { captureReportEmail, reportListEndpoint } from './reportEmailCapture.js';
+import { captureReportEmail, freeReportDeliveryNotice, reportListEndpoint, sendFreeReportCopy } from './reportEmailCapture.js';
 
 describe('reportListEndpoint', () => {
   it('builds the Formspree URL from VITE_FORMSPREE_LIST_ID', () => {
@@ -14,6 +14,51 @@ describe('reportListEndpoint', () => {
     assert.equal(reportListEndpoint({}), '');
     assert.equal(reportListEndpoint({ VITE_FORMSPREE_LIST_ID: '' }), '');
     assert.equal(reportListEndpoint({ VITE_FORMSPREE_LIST_ID: 'not a valid id!' }), '');
+  });
+});
+
+describe('sendFreeReportCopy', () => {
+  it('posts only the email and CCN', async () => {
+    let seen = null;
+    const result = await sendFreeReportCopy('family@example.com', { ccn: '235504' }, {
+      fetchImpl: async (url, options) => {
+        seen = { url, options };
+        return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      },
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.status, 200);
+    assert.equal(seen.url, '/api/send-free-report');
+    assert.deepEqual(JSON.parse(seen.options.body), { email: 'family@example.com', ccn: '235504' });
+  });
+
+  it('reports a rate limit or outage instead of success', async () => {
+    const limited = await sendFreeReportCopy('family@example.com', { ccn: '235504' }, {
+      fetchImpl: async () => ({ ok: false, status: 429, json: async () => ({ error: 'slow down' }) }),
+    });
+    assert.equal(limited.ok, false);
+    assert.equal(limited.status, 429);
+    assert.match(freeReportDeliveryNotice(limited, 'family@example.com'), /couldn't email another copy/);
+
+    const down = await sendFreeReportCopy('family@example.com', { ccn: '235504' }, {
+      fetchImpl: async () => ({ ok: false, status: 503, json: async () => ({ error: 'unavailable' }) }),
+    });
+    assert.match(freeReportDeliveryNotice(down, 'family@example.com'), /temporarily unavailable/);
+  });
+
+  it('does not call the network without a 6-digit CCN and never throws', async () => {
+    let called = false;
+    const skipped = await sendFreeReportCopy('family@example.com', { ccn: '12' }, {
+      fetchImpl: async () => { called = true; return { ok: true }; },
+    });
+    assert.equal(called, false);
+    assert.equal(skipped.ok, false);
+
+    const failed = await sendFreeReportCopy('family@example.com', { ccn: '235504' }, {
+      fetchImpl: async () => { throw new Error('network down'); },
+    });
+    assert.equal(failed.mode, 'error');
+    assert.match(freeReportDeliveryNotice(failed, 'family@example.com'), /couldn't email your copy/);
   });
 });
 

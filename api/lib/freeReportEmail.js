@@ -1,65 +1,65 @@
 /**
  * Free Family Report delivery email (Resend).
  *
- * The free download form promises "Email me my report" — this is the
- * send that makes that true. The browser generates the same PDF it
- * downloads and posts it here; this module validates that the payload
- * really is one of our Family Reports (PDF magic + the provenance
- * marker generatePDF stamps on every page) before relaying it as an
- * attachment, so the endpoint cannot be used to mail arbitrary files.
+ * The browser sends only an email address and a facility CCN. The
+ * handler looks the facility up, builds the PDF, and passes that name
+ * and file here. Nothing in the request body is interpolated into the
+ * message until it has been reduced to plain text and HTML-escaped.
  *
- * No-ops when RESEND_API_KEY is not configured.
+ * Returns { skipped: true } when RESEND_API_KEY is unset. The route
+ * turns that into 503 so the client does not treat it as a sent email.
  */
 
 const FROM = 'The Oversight Report <contact@oversightreports.com>';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const MAX_PDF_BYTES = 400 * 1024;
-const PROVENANCE_MARKER = 'dlc-prov-2026q2-9c4f5b3a';
+
+export function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[char]));
+}
+
+/** One line of plain text, safe to place in a subject or text body. */
+export function plainName(value) {
+  const flattened = Array.from(String(value || ''), (char) => {
+    const code = char.charCodeAt(0);
+    return code <= 31 || code === 127 ? ' ' : char;
+  }).join('');
+  const cleaned = flattened.replace(/\s+/g, ' ').trim().slice(0, 120);
+  return cleaned || 'this nursing home';
+}
 
 export function validateFreeReportRequest(body) {
   const email = String(body?.email || '').trim();
-  if (!EMAIL_RE.test(email)) return { ok: false, error: 'Invalid email address' };
+  if (!EMAIL_RE.test(email) || email.length > 254 || /[<>]/.test(email)) {
+    return { ok: false, error: 'Invalid email address' };
+  }
 
   const ccn = String(body?.ccn || '').trim();
   if (!/^\d{6}$/.test(ccn)) return { ok: false, error: 'Invalid CCN' };
 
-  const facilityName = String(body?.facilityName || '').trim().slice(0, 120);
-  if (!facilityName) return { ok: false, error: 'Missing facility name' };
-
-  const pdfBase64 = String(body?.pdfBase64 || '');
-  if (!pdfBase64 || pdfBase64.length > Math.ceil(MAX_PDF_BYTES * 1.4)) {
-    return { ok: false, error: 'Missing or oversized PDF' };
-  }
-  let pdf;
-  try {
-    pdf = Buffer.from(pdfBase64, 'base64');
-  } catch {
-    return { ok: false, error: 'Unreadable PDF payload' };
-  }
-  if (pdf.length === 0 || pdf.length > MAX_PDF_BYTES) {
-    return { ok: false, error: 'Missing or oversized PDF' };
-  }
-  if (pdf.subarray(0, 5).toString('latin1') !== '%PDF-') {
-    return { ok: false, error: 'Payload is not a PDF' };
-  }
-  if (!pdf.toString('latin1').includes(PROVENANCE_MARKER)) {
-    return { ok: false, error: 'Payload is not an Oversight Family Report' };
-  }
-  return { ok: true, value: { email, ccn, facilityName, pdfBase64 } };
+  return { ok: true, value: { email, ccn } };
 }
 
 export async function sendFreeReportEmail({ email, ccn, facilityName, pdfBase64 }, fetchImpl = fetch) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { skipped: true };
 
-  const pageUrl = `https://oversightreports.com/facility/${ccn}`;
-  const subject = `Your Family Report — ${facilityName}`;
+  const name = plainName(facilityName);
+  const safeName = escapeHtml(name);
+  const pageUrl = `https://www.oversightreports.com/facility/${ccn}`;
+  const safeUrl = escapeHtml(pageUrl);
+  const subject = `Your Family Report — ${name}`;
   const text = [
     'Thanks for using The Oversight Report.',
     '',
-    `Your free Family Report for ${facilityName} is attached to this email.`,
+    `Your free Family Report for ${name} is attached to this email.`,
     '',
-    `The full record for this home, including staffing, ownership, and every citation, lives here:`,
+    'The full record for this home, including staffing, ownership, and every citation, lives here:',
     pageUrl,
     '',
     'If anything looks wrong, just reply to this email and we will sort it out.',
@@ -69,8 +69,8 @@ export async function sendFreeReportEmail({ email, ccn, facilityName, pdfBase64 
   ].join('\n');
   const html = [
     '<p>Thanks for using The Oversight Report.</p>',
-    `<p>Your free Family Report for <strong>${facilityName}</strong> is attached to this email.</p>`,
-    `<p>The full record for this home, including staffing, ownership, and every citation, lives here:<br><a href="${pageUrl}">${pageUrl}</a></p>`,
+    `<p>Your free Family Report for <strong>${safeName}</strong> is attached to this email.</p>`,
+    `<p>The full record for this home, including staffing, ownership, and every citation, lives here:<br><a href="${safeUrl}">${safeUrl}</a></p>`,
     '<p>If anything looks wrong, just reply to this email and we will sort it out.</p>',
     '<p>Rob Benard, NP<br>The Oversight Report</p>',
   ].join('\n');

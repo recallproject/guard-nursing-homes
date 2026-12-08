@@ -4,7 +4,7 @@ import { generateComparisonPDF } from '../utils/generateComparisonPDF';
 import { checkoutCompareBrief } from '../utils/stripe';
 import { compareBriefOfferForCount } from '../utils/compareBriefOffer';
 import { track, trackDownload } from '../utils/analytics';
-import { captureReportEmail, reportListEndpoint } from '../utils/reportEmailCapture';
+import { captureReportEmail, freeReportDeliveryNotice, reportListEndpoint, sendFreeReportCopy } from '../utils/reportEmailCapture';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
 import ReportEmailStep from './ReportEmailStep';
 
@@ -53,10 +53,11 @@ function CompareFacilityCtas({ facility }) {
   const [reportEmail, setReportEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [emailSubmitting, setEmailSubmitting] = useState(false);
+  const [reportNotice, setReportNotice] = useState('');
   const emailCaptureEnabled = Boolean(reportListEndpoint());
   const ccn = facility?.ccn || '';
 
-  const downloadFamilyReport = () => {
+  const downloadFamilyReport = (emailForCopy = '') => {
     if (!facility || familyLoading) return;
     trackDownload('family', {
       ccn,
@@ -66,16 +67,28 @@ function CompareFacilityCtas({ facility }) {
       composite_score: String(facility.composite || ''),
     }, 'Free-PDF-Download');
     setFamilyLoading(true);
+    setReportNotice('');
     setTimeout(async () => {
+      let saved = false;
       try {
-        const { generatePDF } = await import('../utils/generatePDF');
-        generatePDF(facility);
+        const { familyReportFilename, generatePDF } = await import('../utils/generatePDF');
+        const doc = generatePDF(facility, { returnDoc: true });
+        doc.save(familyReportFilename(facility?.name, facility?.ccn || ''));
+        saved = true;
       } catch (err) {
         console.error('Family Report PDF failed:', err);
         alert('Failed to generate report. Please try again.');
-      } finally {
-        setFamilyLoading(false);
       }
+      if (saved && emailForCopy) {
+        const id = String(ccn || '').trim();
+        if (!/^\d{6}$/.test(id)) {
+          setReportNotice(freeReportDeliveryNotice({ ok: false, status: 400 }, emailForCopy));
+        } else {
+          const result = await sendFreeReportCopy(emailForCopy, { ccn: id });
+          setReportNotice(freeReportDeliveryNotice(result, emailForCopy));
+        }
+      }
+      setFamilyLoading(false);
     }, 100);
   };
 
@@ -112,7 +125,7 @@ function CompareFacilityCtas({ facility }) {
       setEmailSubmitting(false);
     }
     setEmailStepOpen(false);
-    downloadFamilyReport();
+    downloadFamilyReport(value);
   };
 
   return (
@@ -141,6 +154,9 @@ function CompareFacilityCtas({ facility }) {
           submitting={emailSubmitting}
         />
       )}
+      {reportNotice && !emailStepOpen ? (
+        <p className="watchlist-compare-ctas-line" role="status">{reportNotice}</p>
+      ) : null}
       <Link to={`/facility/${ccn}`} className="watchlist-compare-cta watchlist-compare-cta--link">
         View full report
       </Link>

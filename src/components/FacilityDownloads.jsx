@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { generatePDF } from '../utils/generatePDF';
+import { useEffect, useRef, useState } from 'react';
+import { familyReportFilename, generatePDF } from '../utils/generatePDF';
 import { checkoutSingleReport } from '../utils/stripe';
 import { trackDownload } from '../utils/analytics';
-import { captureReportEmail, reportListEndpoint, sendFreeReportCopy } from '../utils/reportEmailCapture';
+import { captureReportEmail, freeReportDeliveryNotice, reportListEndpoint, sendFreeReportCopy } from '../utils/reportEmailCapture';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '../data/contact';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
 import ReportEmailStep from './ReportEmailStep';
@@ -29,7 +29,7 @@ function facilityCcn(facility) {
 function useFacilityReportActions(facility, nearbyFacilities, allFacilities, antipsychoticData, placement, dataAsOf) {
   const [familyLoading, setFamilyLoading] = useState(false);
   const [emailStepOpen, setEmailStepOpen] = useState(false);
-  const [reportSentTo, setReportSentTo] = useState('');
+  const [reportNotice, setReportNotice] = useState('');
   const [reportEmail, setReportEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [emailSubmitting, setEmailSubmitting] = useState(false);
@@ -40,6 +40,14 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
   // The email step only appears when the list form is configured. Without
   // it, the download works exactly as before — no email collected nowhere.
   const emailCaptureEnabled = Boolean(reportListEndpoint());
+  const facilityRef = useRef(facility);
+  facilityRef.current = facility;
+
+  useEffect(() => {
+    setReportNotice('');
+    setEmailStepOpen(false);
+    setFamilyLoading(false);
+  }, [facility?.ccn, facility?.provider_number]);
 
   const trackEvent = (name, props) => {
     if (typeof window !== 'undefined' && window.plausible) {
@@ -56,34 +64,32 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
       placement,
       composite_score: String(facility.composite || ''),
     }, 'Free-PDF-Download');
+    const startedCcn = facilityCcn(facility);
     setFamilyLoading(true);
-    setTimeout(() => {
+    setReportNotice('');
+    setTimeout(async () => {
+      let saved = false;
       try {
         const doc = generatePDF(facility, { nearbyFacilities, allFacilities, antipsychoticData, dataAsOf, returnDoc: true });
-        const cleanName = String(facility.name || 'Facility').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50);
-        const ccn = facilityCcn(facility);
-        doc.save(`Family_Report_${cleanName}${ccn ? `_${ccn}` : ''}.pdf`);
-        if (emailForCopy) {
-          // The form promised "Email me my report" — send the same PDF
-          // to the address we just captured. Fire-and-forget.
-          const bytes = new Uint8Array(doc.output('arraybuffer'));
-          let binary = '';
-          const chunk = 0x8000;
-          for (let i = 0; i < bytes.length; i += chunk) {
-            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-          }
-          sendFreeReportCopy(emailForCopy, {
-            ccn,
-            facilityName: facility.name || '',
-            pdfBase64: btoa(binary),
-          });
-        }
+        doc.save(familyReportFilename(facility.name, facility.ccn || ''));
+        saved = true;
       } catch (err) {
         console.error('Family Report PDF failed:', err);
         alert('Failed to generate report. Please try again.');
-      } finally {
-        setFamilyLoading(false);
       }
+      const stillHere = facilityCcn(facilityRef.current) === startedCcn;
+      if (saved && emailForCopy && stillHere) {
+        const ccn = String(startedCcn || '').trim();
+        if (!/^\d{6}$/.test(ccn)) {
+          setReportNotice(freeReportDeliveryNotice({ ok: false, status: 400 }, emailForCopy));
+        } else {
+          const result = await sendFreeReportCopy(emailForCopy, { ccn });
+          if (facilityCcn(facilityRef.current) === startedCcn) {
+            setReportNotice(freeReportDeliveryNotice(result, emailForCopy));
+          }
+        }
+      }
+      if (facilityCcn(facilityRef.current) === startedCcn) setFamilyLoading(false);
     }, 100);
   };
 
@@ -122,13 +128,13 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
       setEmailSubmitting(false);
     }
     setEmailStepOpen(false);
-    setReportSentTo(value);
+    setReportNotice('');
     downloadFamilyReport(value);
   };
 
-  const reportConfirmation = reportSentTo && !emailStepOpen ? (
+  const reportConfirmation = reportNotice && !emailStepOpen ? (
     <p className="fd-sent-note" role="status">
-      Your report is on its way to {reportSentTo}. It is also downloading now.
+      {reportNotice}
     </p>
   ) : null;
 

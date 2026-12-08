@@ -26,6 +26,8 @@ describe('Favorites compare UX v2 wiring', () => {
   it('surfaces free comparison download and Compare Brief checkout without blocking the free path', () => {
     const view = readSrc('components/WatchlistCompareView.jsx');
     assert.match(view, /import\('\.\.\/utils\/generatePDF'\)/);
+    assert.match(view, /sendFreeReportCopy\(emailForCopy, \{ ccn: id \}\)/);
+    assert.doesNotMatch(view, /pdfBase64/);
     assert.match(view, /import \{ generateComparisonPDF \} from '\.\.\/utils\/generateComparisonPDF'/);
     assert.match(view, /import \{ checkoutCompareBrief \} from '\.\.\/utils\/stripe'/);
     assert.match(view, /FREE_VS_PAID_COPY/);

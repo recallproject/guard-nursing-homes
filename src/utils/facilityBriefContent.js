@@ -594,7 +594,7 @@ function storyTag(def, index, isPattern) {
   if (isPattern) return 'PATTERN · IMMEDIATE JEOPARDY / ABUSE';
   const date = def.survey_date
     ? new Date(`${def.survey_date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toUpperCase()
-    : 'CMS EXTRACT';
+    : 'CMS RECORD';
   const sev = letterOf(def);
   const ij = isImmediateJeopardy(def) ? ' (IJ)' : '';
   return `${date} · ${formatFtagDisplay(def.ftag)} · SCOPE ${sev || '—'}${ij}`;
@@ -653,7 +653,7 @@ function buildInspectionStories(facility, details, ctx) {
   }
   if (stories.length === 0) {
     stories.push({
-      tag: 'CMS EXTRACT',
+      tag: 'CMS RECORD',
       finding: 'No individual health-deficiency rows were loaded for this facility in the current CMS data.',
       why: 'The inspection star still comes from CMS surveys. Ask the facility for the last standard survey and any complaint investigations.',
       status: 'Confirm on medicare.gov Care Compare.',

@@ -6,6 +6,9 @@
   "functions": {
     "api/ask-oversight.js": {
       "includeFiles": "{public/data/search-index.json,public/data/states/*.json}"
+    },
+    "api/send-free-report.js": {
+      "includeFiles": "{public/data/search-index.json,public/data/states/*.json}"
     }
   },
   "headers": [
@@ -59,6 +62,12 @@
     },
     {
       "source": "/api/ask-oversight",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/api/send-free-report",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }
       ]

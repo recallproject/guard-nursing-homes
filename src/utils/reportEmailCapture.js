@@ -22,25 +22,53 @@ export function reportListEndpoint(env = import.meta.env) {
 }
 
 /**
- * Email the visitor the free Family Report they just downloaded, as the
- * download form promises ("Email me my report"). The browser posts the
- * PDF it generated to /api/send-free-report, which validates it and
- * relays it via Resend. Fire-and-forget: never throws, never blocks
- * the download.
+ * Ask the server to email the free Family Report for this CCN.
+ * The server looks up the facility and builds the PDF. This helper
+ * never throws, so a failed email cannot block the browser download.
  */
-export async function sendFreeReportCopy(email, { ccn = '', facilityName = '', pdfBase64 = '' } = {}, { fetchImpl = fetch } = {}) {
+export async function sendFreeReportCopy(email, { ccn = '' } = {}, { fetchImpl = fetch } = {}) {
   const to = String(email || '').trim();
-  if (!to || !pdfBase64) return { ok: false, mode: 'skipped' };
+  const id = String(ccn || '').trim();
+  if (!to || !/^\d{6}$/.test(id)) return { ok: false, mode: 'skipped', status: 0 };
   try {
     const response = await fetchImpl('/api/send-free-report', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ email: to, ccn, facilityName, pdfBase64 }),
+      body: JSON.stringify({ email: to, ccn: id }),
     });
-    return { ok: Boolean(response?.ok), mode: 'resend' };
+    let payload = {};
+    try {
+      payload = typeof response?.json === 'function' ? await response.json() : {};
+    } catch {
+      payload = {};
+    }
+    const ok = Boolean(response?.ok) && payload?.ok !== false && !payload?.skipped;
+    return {
+      ok,
+      mode: 'resend',
+      status: response?.status || 0,
+      error: typeof payload?.error === 'string' ? payload.error : '',
+    };
   } catch {
-    return { ok: false, mode: 'error' };
+    return { ok: false, mode: 'error', status: 0 };
   }
+}
+
+/** Short status line for the download form. The address is the visitor's own. */
+export function freeReportDeliveryNotice(result, email) {
+  const address = String(email || '').trim();
+  if (result?.ok) {
+    return address
+      ? `We've emailed a copy to ${address}. It is also downloading now.`
+      : "We've emailed a copy. It is also downloading now.";
+  }
+  if (result?.status === 429) {
+    return "We couldn't email another copy right now. Your report is downloading to this device.";
+  }
+  if (result?.status === 503) {
+    return 'Email delivery is temporarily unavailable. Your report is downloading now.';
+  }
+  return "We couldn't email your copy, but your download has started.";
 }
 
 export async function captureReportEmail(email, context = {}, { endpoint, fetchImpl = fetch } = {}) {

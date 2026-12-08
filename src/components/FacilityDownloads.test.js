@@ -32,11 +32,16 @@ describe('P0 facility Downloads conversion', () => {
 
   it('wires Free Family Report and $29 Brief to existing handlers', () => {
     const rail = readSrc('components/FacilityDownloads.jsx');
-    assert.match(rail, /import \{ generatePDF \} from '\.\.\/utils\/generatePDF'/);
+    assert.match(rail, /import \{ familyReportFilename, generatePDF \} from '\.\.\/utils\/generatePDF'/);
     assert.match(rail, /import \{ checkoutSingleReport \} from '\.\.\/utils\/stripe'/);
     assert.match(rail, /generatePDF\(facility/);
     assert.match(rail, /checkoutSingleReport\(ccn, \{ placement \}\)/);
     assert.match(rail, /Download Family Report \(Free\)/);
+    assert.match(rail, /sendFreeReportCopy\(emailForCopy, \{ ccn \}\)/);
+    assert.match(rail, /freeReportDeliveryNotice/);
+    assert.match(rail, /role="status"/);
+    assert.doesNotMatch(rail, /pdfBase64/);
+    assert.doesNotMatch(rail, /facilityName: facility\.name/);
     assert.match(rail, /Buy Facility Brief \(\$29\)/);
     assert.doesNotMatch(rail, /buy\.stripe\.com/);
     assert.doesNotMatch(rail, /attorney/i);
