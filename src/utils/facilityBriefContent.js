@@ -690,7 +690,7 @@ export function selectDecisionDefs(details) {
   // Every Immediate Jeopardy citation always prints — the Brief headlines
   // the IJ count, so the table must contain all of them. Other
   // decision-relevant rows fill the table up to 12 rows total.
-  return picked.slice(0, Math.max(12, ijDefs.length));
+  return picked.slice(0, Math.max(18, ijDefs.length));
 }
 
 function buildVisitQuestions(facility, details, ctx) {
