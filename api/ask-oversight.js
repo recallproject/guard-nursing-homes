@@ -57,19 +57,33 @@ async function loadIndex() {
   return indexCache;
 }
 
+const RECORD_FIELDS = [
+  'ccn', 'inspection_stars', 'staffing_stars', 'quality_stars',
+  'total_deficiencies', 'complaint_investigations', 'total_fines',
+  'total_hprd', 'rn_hprd', 'top_categories',
+];
+
 const stateCache = new Map();
-async function loadStateFacilities(state) {
+async function loadStateRecords(state) {
   if (stateCache.has(state)) return stateCache.get(state);
-  let facilities = [];
+  // Keep only the fields the insight answer uses, keyed by CCN, so a
+  // 5 MB state file does not stay resident whole in the function.
+  const records = new Map();
   try {
     const file = path.join(process.cwd(), 'public', 'data', 'states', `${state}.json`);
     const data = JSON.parse(await readFile(file, 'utf8'));
-    facilities = Array.isArray(data) ? data : data.facilities || [];
+    const facilities = Array.isArray(data) ? data : data.facilities || [];
+    for (const f of facilities) {
+      if (!f || !f.ccn) continue;
+      const slim = {};
+      for (const key of RECORD_FIELDS) slim[key] = f[key];
+      records.set(String(f.ccn), slim);
+    }
   } catch {
-    facilities = [];
+    // No state file bundled/readable: headline-level answers still work.
   }
-  stateCache.set(state, facilities);
-  return facilities;
+  stateCache.set(state, records);
+  return records;
 }
 
 /**
@@ -83,8 +97,8 @@ async function loadRecords(index, ccns) {
   for (const ccn of ccns) {
     const row = index.facilities.find((r) => String(r.ccn) === ccn);
     if (!row) continue;
-    const facilities = await loadStateFacilities(row.state);
-    const record = facilities.find((f) => String(f.ccn) === ccn);
+    const byCcn = await loadStateRecords(row.state);
+    const record = byCcn.get(ccn);
     if (record) records[ccn] = record;
   }
   return records;

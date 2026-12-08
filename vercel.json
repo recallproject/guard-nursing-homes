@@ -5,7 +5,7 @@
   "framework": "vite",
   "functions": {
     "api/ask-oversight.js": {
-      "includeFiles": "public/data/search-index.json"
+      "includeFiles": ["public/data/search-index.json", "public/data/states/*.json"]
     }
   },
   "headers": [

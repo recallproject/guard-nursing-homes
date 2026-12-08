@@ -450,6 +450,7 @@ export function parseSearchQuery(raw, index) {
     'go', 'open', 'page', 'what', 'where', 'are', 'is', 'of', 'and', 'or',
     'staffing', 'staffed', 'highest', 'immediate', 'zero', 'free', 'need',
     'want', 'there', 'that', 'have', 'has', 'only', 'tell', 'about', 'how', 'on',
+    'this', 'at', 'one',
     // Setting/service words: "nursing homes with hospice care" is an SNF
     // search (detectNonSnfSetting lets the explicit SNF mention win), and
     // these words must not become facility-name tokens that zero it out.
@@ -734,7 +735,7 @@ function resolveNamedFacility(parsed, index) {
   )) : null);
 }
 
-const ABOUT_PATTERN = /\b(tell me about|what about|how is|how does|details on|info on|information on|thoughts on|is it|is this)\b/;
+const ABOUT_PATTERN = /\b(tell me about|how is|details on|info on|information on|thoughts on|is this)\b/;
 const THIS_REF_PATTERN = /\bthis (home|facility|brief|place|one|report|nursing home)\b/;
 
 /**
@@ -775,10 +776,23 @@ export function buildResponse({ message, ccns = [], index, headlines, recordsByC
   // "Tell me about this home / this brief", or about a named home: answer
   // with that facility's own record, interpreted. This runs BEFORE the
   // pricing branch — "tell me about this brief" used to match the word
-  // "brief" and return pricing copy for the facility on screen.
-  if ((ABOUT_PATTERN.test(text) || THIS_REF_PATTERN.test(text)) && !isCompareRequest(text)) {
+  // "brief" and return pricing copy for the facility on screen. But it
+  // must never swallow a pricing/free question or a fresh search, so
+  // those veto it, and "this site / this website" is not a facility.
+  // The veto keys on actual price words, not the bare word "brief" —
+  // "tell me about this brief" is the insight's core case, while "how
+  // much is this brief" and "is it free" belong to pricing.
+  const pricingAsk = /\b(pricing|price|cost|how much|free)\b/.test(text);
+  const aboutSite = /\bthis (site|website)\b/.test(text);
+  if ((ABOUT_PATTERN.test(text) || THIS_REF_PATTERN.test(text))
+    && !isCompareRequest(text) && !pricingAsk && !aboutSite) {
     let row = null;
-    if (knownCcns.length === 1) {
+    if (THIS_REF_PATTERN.test(text) && knownCcns.length >= 1) {
+      // The client keeps the current page's facility first in the CCN
+      // list, so "this home" is that one even after other homes were
+      // viewed or searched earlier in the session.
+      row = index.facilities.find((r) => String(r.ccn) === knownCcns[0]) || null;
+    } else if (knownCcns.length === 1) {
       row = index.facilities.find((r) => String(r.ccn) === knownCcns[0]) || null;
     }
     if (!row) row = resolveNamedFacility(parsed, index);
@@ -794,7 +808,10 @@ export function buildResponse({ message, ccns = [], index, headlines, recordsByC
 
   // "What is free on this site?" — a starter chip on several pages. Answer
   // it directly instead of letting "free" fall into the facility search.
-  if (/\bfree\b/.test(text) && /\b(what|which|is|are|do|does)\b/.test(text) && !isCompareRequest(text)) {
+  // Only when the message carries no search signal: "homes in Oakland free
+  // of jeopardy citations" is a filtered search, not this question.
+  if (/\bfree\b/.test(text) && /\b(what|which|is|are|do|does)\b/.test(text)
+    && !isCompareRequest(text) && !parsed.city && !parsed.state && !parsed.zip) {
     return {
       category: 'free_info',
       reply: `Searching, facility pages, the on-site compare view, and each home's full public record are free. The paid parts are the written Briefs: the Facility Brief is $${PRICES.facilityBrief} for one home, and the Compare Brief is $${PRICES.compareBrief2} for 2 homes or $${PRICES.compareBrief3} for 3.`,
@@ -871,8 +888,10 @@ export function buildResponse({ message, ccns = [], index, headlines, recordsByC
         if (parsed.city) pool = pool.filter((r) => norm(r.city) === norm(parsed.city));
         if (pool.length > results.length) {
           const jeopardy = pool.filter((r) => headlineFor(r, headlines).jeopardyCount > 0).length;
-          const place = parsed.city ? titleCase(parsed.city) : parsed.state;
-          reply += ` Across all ${pool.length} homes in ${place}, ${jeopardy} have an immediate-jeopardy citation on record.`;
+          const place = parsed.city
+            ? titleCase(parsed.city)
+            : titleCase(STATE_NAMES[parsed.state] || parsed.state);
+          reply += ` Across all ${pool.length} homes in ${place}, ${jeopardy} ${jeopardy === 1 ? 'has' : 'have'} an immediate-jeopardy citation on record.`;
         }
       }
       reply += ' Headline facts only here — open a home for its full record, or compare them on the compare page.';
