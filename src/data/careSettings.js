@@ -5,8 +5,8 @@
 import { STATE_NAME, formatSettingCount } from './postAcuteCatalog.js';
 import { POST_ACUTE_CMS_COUNTS } from './postAcuteCounts.js';
 
-export const CMS_SNF_AS_OF_ISO = '2026-08-26';
-export const CMS_SNF_COUNT = 14690;
+export const CMS_SNF_AS_OF_ISO = '2026-12-02';
+export const CMS_SNF_COUNT = 14681;
 
 export const POPULAR_SNF_STATES = ['TX', 'CA', 'FL', 'OH', 'NY', 'IL', 'PA'];
 
