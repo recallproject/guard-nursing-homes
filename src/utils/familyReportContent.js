@@ -6,7 +6,6 @@
  */
 
 import {
-  BRIEF_PAGE_COUNT,
   fmtMoney,
   fmtNum,
   fmtPct,
@@ -383,7 +382,7 @@ export function buildFamilyReportModel(facility = {}, opts = {}) {
     ctaTitle: 'Want the deeper read?',
     ctaBody: 'The Facility Brief adds a scorecard, staffing & ownership detail, inspection story, F-tag table, visit checklist, and decision worksheet — same plain language, more pages.',
     ctaPrice: FAMILY_BRIEF_PRICE,
-    ctaPriceLabel: `Facility Brief\n${BRIEF_PAGE_COUNT} pages`,
+    ctaPriceLabel: 'Facility Brief',
     note: 'Source: CMS public Care Compare data · Not an HHS/CMS endorsement · For families — not medical or legal advice. Always verify on medicare.gov/care-compare.',
     footerLeft: 'Family Report · Free · oversightreports.com',
     sff: ctx.sff,
