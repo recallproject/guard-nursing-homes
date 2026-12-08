@@ -26,6 +26,13 @@ export function normalizeFacilityCcn(value) {
 /**
  * Parse a compare set. Returns [] for a single CCN, a bad id, duplicates, or 4+ homes.
  * Order is preserved (tray order), not sorted.
+ * Separators: commas (our own tokens/metadata), whitespace, and dashes.
+ * Dashes matter because Stripe's client_reference_id only allows
+ * alphanumerics, dashes, and underscores — a comma-joined list is
+ * silently dropped by Stripe and never reaches the session (found via
+ * the Dec 7, 2026 Compare Brief test purchase: payment and download
+ * worked, but the webhook saw client_reference_id null, so no delivery
+ * email was sent and the success page could not resolve on revisit).
  * @param {string|string[]|null|undefined} value
  * @returns {string[]}
  */
@@ -33,7 +40,7 @@ export function parseCompareCcnList(value) {
   const parts = Array.isArray(value)
     ? value.map(normalizeFacilityCcn).filter(Boolean)
     : String(value == null ? '' : value)
-      .split(/[,\s]+/)
+      .split(/[,\s_-]+/)
       .map((part) => part.trim())
       .filter(Boolean);
   if (parts.length < 2 || parts.length > 3) return [];
@@ -72,7 +79,10 @@ export function compareBriefPaymentLink(count, env) {
 
 /**
  * Stripe copies client_reference_id onto the Checkout Session.
- * Compare sessions use a comma-separated CCN list. A single 6-digit id stays the Facility Brief.
+ * Compare sessions carry the CCN list DASH-separated: Stripe only
+ * allows alphanumerics, dashes, and underscores in client_reference_id,
+ * so a comma-separated list is dropped before it reaches the session.
+ * parseCompareCcnList accepts both separators when reading it back.
  */
 export function buildCompareBriefCheckoutUrl(paymentLink, ccns) {
   const list = Array.isArray(ccns) ? parseCompareCcnList(ccns) : parseCompareCcnList(ccns);
@@ -84,7 +94,7 @@ export function buildCompareBriefCheckoutUrl(paymentLink, ccns) {
   } catch {
     return '';
   }
-  url.searchParams.set('client_reference_id', list.join(','));
+  url.searchParams.set('client_reference_id', list.join('-'));
   return url.toString();
 }
 
