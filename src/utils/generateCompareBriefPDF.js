@@ -274,46 +274,126 @@ export function generateCompareBriefPDF(facilities, options = {}) {
     y = top + h + 3;
   }
 
-  // Page 1 masthead: a navy band with the shield mark and the brand, so the
-  // document opens like a report, not a printout. Same brand language as the
-  // Facility Brief (navy, teal, the wordmark), drawn with PDF primitives.
-  const bandH = 17;
-  setFill(C.navy);
-  doc.rect(MX, y, W, bandH, 'F');
-  const sx = MX + 5;
-  const sy = y + 4.6;
-  setDraw(C.teal);
+
+
+  // Cover page, editorial style: white page, small mark, letterspaced
+  // wordmark, an Oxford rule (thick-thin pair), a serif title, and the
+  // homes set like a contents page. Restraint is the premium signal.
+  function coverPage() {
+    const serif = 'times';
+    setDraw(C.navy);
+    doc.setLineWidth(0.35);
+    doc.line(MX, 13, MX + W, 13);
+    const sx = MX;
+    const sy = 24;
+    setDraw(C.navy);
+    doc.setLineWidth(0.7);
+    doc.lines([[9.6, 0], [0, 5.1], [-4.8, 5.1], [-4.8, -5.1]], sx, sy, [1, 1], 'S', true);
+    doc.lines([[1.8, 2], [3.2, -3.5]], sx + 2.4, sy + 4.8, [1, 1], 'S', false);
+    setText(C.navy);
+    doc.setFont(FONT, 'bold');
+    doc.setFontSize(13);
+    doc.text('THE OVERSIGHT REPORT', MX + 14, sy + 5.4);
+    doc.setFont(FONT, 'normal');
+    doc.setFontSize(9);
+    setText(C.muted);
+    doc.text('oversightreports.com', MX + 14, sy + 10.4);
+    setDraw(C.navy);
+    doc.setLineWidth(1.1);
+    doc.line(MX, 52, MX + W, 52);
+    doc.setLineWidth(0.3);
+    doc.line(MX, 53.6, MX + W, 53.6);
+    setText(C.tealDeep);
+    doc.setFont(FONT, 'bold');
+    doc.setFontSize(10);
+    doc.text('COMPARE BRIEF', MX, 68);
+    setText(C.navy);
+    const coverTitle = wrap(`${model.count} nursing homes, side by side`, W - 12, 30, 'bold');
+    doc.setFont(serif, 'bold');
+    doc.setFontSize(30);
+    doc.text(coverTitle, MX, 82);
+    let cy = 82 + coverTitle.length * 12.7 + 8;
+    doc.setFont(FONT, 'normal');
+    doc.setFontSize(11);
+    setText(C.muted);
+    const coverLede = wrap('A guided comparison from public CMS records: the scorecard, a plain-English read of each home, and the questions to ask on your visit. This document does not pick a home.', W - 30, 11, 'normal');
+    doc.text(coverLede, MX, cy);
+    cy += coverLede.length * 5 + 12;
+    model.homes.forEach((home, index) => {
+      setDraw(C.line);
+      doc.setLineWidth(0.3);
+      doc.line(MX, cy - 6.5, MX + W, cy - 6.5);
+      setText(C.tealDeep);
+      doc.setFont(serif, 'bold');
+      doc.setFontSize(17);
+      doc.text(String(index + 1), MX, cy + 2);
+      setText(C.navy);
+      doc.setFont(FONT, 'bold');
+      doc.setFontSize(13);
+      doc.text(pdfSafeText(home.name), MX + 12, cy);
+      doc.setFont(FONT, 'normal');
+      doc.setFontSize(9.5);
+      setText(C.muted);
+      doc.text(pdfSafeText(`${home.place} - CCN ${home.ccn} - Overall ${home.starsLabel}`), MX + 12, cy + 5.4);
+      const guide = (model.homeGuides || []).find((entry) => entry.ccn === home.ccn);
+      if (guide && guide.bottomLine) {
+        setText(C.ink);
+        const lines = wrap(guide.bottomLine, W - 12, 11.5, 'normal');
+        doc.setFont(serif, 'italic');
+        doc.setFontSize(11.5);
+        doc.text(lines, MX + 12, cy + 12);
+        cy += lines.length * 5.2;
+      }
+      cy += 17;
+    });
+    setDraw(C.line);
+    doc.setLineWidth(0.3);
+    doc.line(MX, cy - 6.5, MX + W, cy - 6.5);
+    setText(C.muted);
+    doc.setFont(FONT, 'normal');
+    doc.setFontSize(9.5);
+    doc.text(pdfSafeText(`Report date ${model.reportDateLabel} - CMS data as of ${model.dataAsOfLabel}`), MX, PH - 24);
+    doc.setFontSize(8.5);
+    doc.text('Not affiliated with or endorsed by HHS/CMS. Facilities cannot pay to change this presentation.', MX, PH - 18.5);
+    doc.addPage();
+    y = 16;
+  }
+
+  coverPage();
+
+  // Interior masthead: white, the small mark and wordmark, one hairline.
+  const sx2 = MX;
+  const sy2 = y + 0.5;
+  setDraw(C.navy);
   doc.setLineWidth(0.55);
-  doc.lines([[6.4, 0], [0, 3.4], [-3.2, 3.4], [-3.2, -3.4]], sx, sy, [1, 1], 'S', true);
-  doc.lines([[1.2, 1.3], [2.1, -2.3]], sx + 1.6, sy + 3.2, [1, 1], 'S', false);
-  setText(C.white);
-  doc.setFont(FONT, 'bold');
-  doc.setFontSize(13);
-  doc.text('The Oversight Report', MX + 15, y + 7.6);
-  doc.setFont(FONT, 'normal');
-  doc.setFontSize(8.5);
-  setText(C.faint);
-  doc.text('oversightreports.com', MX + 15, y + 12.6);
-  setText(C.white);
-  doc.setFont(FONT, 'bold');
-  doc.setFontSize(10);
-  doc.text(PRODUCT_LABEL.toUpperCase(), MX + W - 5, y + 7.6, { align: 'right' });
-  doc.setFont(FONT, 'normal');
-  doc.setFontSize(8.5);
-  setText(C.faint);
-  doc.text(pdfSafeText(`CMS data as of ${model.dataAsOfLabel}`), MX + W - 5, y + 12.6, { align: 'right' });
-  y += bandH + 11;
+  doc.lines([[6.4, 0], [0, 3.4], [-3.2, 3.4], [-3.2, -3.4]], sx2, sy2, [1, 1], 'S', true);
+  doc.lines([[1.2, 1.3], [2.1, -2.3]], sx2 + 1.6, sy2 + 3.2, [1, 1], 'S', false);
   setText(C.navy);
   doc.setFont(FONT, 'bold');
-  doc.setFontSize(22);
-  const titleLines = wrap(`${model.count} nursing homes, side by side`, W, 22, 'bold');
-  doc.text(titleLines, MX, y);
-  y += titleLines.length * 8.4 + 1;
+  doc.setFontSize(11.5);
+  doc.text('The Oversight Report', MX + 10.5, y + 4.6);
+  doc.setFont(FONT, 'normal');
+  doc.setFontSize(8.5);
+  setText(C.muted);
+  doc.text('oversightreports.com', MX + 10.5, y + 8.6);
+  setText(C.navy);
+  doc.setFont(FONT, 'bold');
+  doc.setFontSize(9);
+  doc.text(PRODUCT_LABEL.toUpperCase(), MX + W, y + 4.6, { align: 'right' });
+  doc.setFont(FONT, 'normal');
+  doc.setFontSize(8.5);
+  setText(C.muted);
+  doc.text(pdfSafeText(`CMS data as of ${model.dataAsOfLabel}`), MX + W, y + 8.6, { align: 'right' });
+  y += 12.5;
+  setDraw(C.navy);
+  doc.setLineWidth(0.7);
+  doc.line(MX, y, MX + W, y);
+  y += 7;
   setText(C.muted);
   doc.setFont(FONT, 'normal');
   doc.setFontSize(10);
   const lede = wrap(
-    `Report date ${model.reportDateLabel}. A guided comparison from public CMS records: the scorecard, a plain-English read of each home, and the questions to ask on your visit. This document does not pick a home.`,
+    `A guided comparison from public CMS records: the scorecard, a plain-English read of each home, and the questions to ask on your visit. This document does not pick a home.`,
     W,
     10,
     'normal',
