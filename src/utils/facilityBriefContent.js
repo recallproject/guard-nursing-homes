@@ -858,7 +858,7 @@ export function buildFacilityBriefModel(facility, opts = {}) {
     bottomLine: buildBottomLine(facility, ctx),
     strengths: buildStrengths(facility, ctx),
     concerns: buildConcerns(facility, ctx, details),
-    nextAction: '1) Read the inspection story and F-tag table (pages 5–6). 2) Tour with the visit checklist and ask about weekend RN coverage, abuse policies, and SFF status. 3) Fill the visit checklist (page 8), then compare nearby options and use the decision worksheet before signing anything.',
+    nextAction: '1) Read the inspection story and F-tag table. 2) Tour with the visit checklist and ask about weekend RN coverage, abuse policies, and SFF status. 3) Fill the visit checklist, then compare nearby options and use the decision worksheet before signing anything.',
     inside: 'Scorecard · Staffing & ownership · Care fit · Inspection story · F-tag table · Penalties & safety · Visit checklist · Decision worksheet & sources',
     stars: {
       overall: starLine('Overall CMS', facility.stars),
