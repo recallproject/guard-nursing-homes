@@ -383,3 +383,67 @@ test('"what is free on this site" is answered directly', () => {
   assert.equal(r.category, 'free_info');
   assert.match(r.reply, /\$29/);
 });
+
+/* ---------- Review regressions (PR #163 automated review) ---------- */
+
+test('with a home in context, pricing questions still get the pricing answer', () => {
+  const r = buildResponse({
+    message: 'How does pricing work?',
+    ccns: ['055559'],
+    index,
+    headlines,
+    recordsByCcn: { '055559': bayCrestRecord },
+  });
+  assert.equal(r.category, 'pricing');
+});
+
+test('with a home in context, "is it free" gets the free answer, not the insight', () => {
+  const r = buildResponse({
+    message: 'Is it free?',
+    ccns: ['055559'],
+    index,
+    headlines,
+    recordsByCcn: { '055559': bayCrestRecord },
+  });
+  assert.equal(r.category, 'free_info');
+});
+
+test('"what about nursing homes in Reno" is a search, not an insight', () => {
+  const r = buildResponse({
+    message: 'What about nursing homes in Reno, NV?',
+    ccns: ['055559'],
+    index,
+    headlines,
+  });
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.every((f) => f.state === 'NV'));
+});
+
+test('"what is this site about" is not answered with a facility insight', () => {
+  const r = buildResponse({
+    message: 'What is this site about?',
+    ccns: ['055559'],
+    index,
+    headlines,
+  });
+  assert.notEqual(r.category, 'facility_insight');
+});
+
+test('"tell me about this home" still works after a second home enters context', () => {
+  const r = buildResponse({
+    message: 'Tell me about this home',
+    ccns: ['055559', '675408'],
+    index,
+    headlines,
+    recordsByCcn: { '055559': bayCrestRecord },
+  });
+  assert.equal(r.category, 'facility_insight');
+  assert.equal(r.facilities[0].ccn, '055559');
+});
+
+test('"homes in Oakland free of jeopardy" is a filtered search, not the free answer', () => {
+  const r = respond('Are there homes in Oakland free of jeopardy citations?');
+  assert.equal(r.category, 'search');
+  assert.ok(r.facilities.length > 0);
+  assert.ok(r.facilities.every((f) => f.jeopardyCount === 0));
+});
