@@ -502,47 +502,59 @@ export function generateFacilityBriefPDF(
   }
 
   // ───────────────────────── PAGE 1 ─────────────────────────
+  // Editorial masthead, same design language as the Compare Brief cover:
+  // small navy mark, wordmark, an Oxford thick-thin rule, serif title.
   paintBg();
   y = 12;
-  doc.setFont(FONT, 'bold');
-  doc.setFontSize(9);
-  setText(C.teal);
-  doc.text(PRODUCT_LABEL.toUpperCase(), MX, y);
-  y += 5.5;
-  doc.setFontSize(12);
+  setDraw(C.navy);
+  doc.setLineWidth(0.35);
+  doc.line(MX, y, MX + W, y);
+  const mSx = MX;
+  const mSy = 17;
+  doc.setLineWidth(0.6);
+  doc.lines([[7.7, 0], [0, 4.1], [-3.85, 4.1], [-3.85, -4.1]], mSx, mSy, [1, 1], 'S', true);
+  doc.lines([[1.45, 1.6], [2.55, -2.8]], mSx + 1.9, mSy + 3.85, [1, 1], 'S', false);
   setText(C.navy);
-  doc.text('The Oversight Report', MX, y);
-  const brandW = doc.getTextWidth('The Oversight Report');
+  doc.setFont(FONT, 'bold');
+  doc.setFontSize(12.5);
+  doc.text('THE OVERSIGHT REPORT', MX + 11.5, mSy + 4.4);
   doc.setFont(FONT, 'normal');
-  doc.setFontSize(10);
+  doc.setFontSize(9);
   setText(C.muted);
-  doc.text('  - oversightreports.com', MX + brandW + 1, y);
+  doc.text('oversightreports.com', MX + 11.5, mSy + 8.6);
 
   const rightX = PW - MX;
   doc.setFont(FONT, 'normal');
   doc.setFontSize(9);
   setText(C.muted);
-  doc.text('Report date:', rightX - 48, 12);
+  doc.text('Report date:', rightX - 48, 18.5);
   doc.setFont(FONT, 'bold');
   setText(C.ink);
-  doc.text(model.reportDateLabel, rightX, 12, { align: 'right' });
+  doc.text(model.reportDateLabel, rightX, 18.5, { align: 'right' });
   doc.setFont(FONT, 'normal');
   setText(C.muted);
-  doc.text('CMS data as of:', rightX - 48, 16.6);
+  doc.text('CMS data as of:', rightX - 48, 23.1);
   doc.setFont(FONT, 'bold');
   setText(C.ink);
-  doc.text(model.dataAsOfLabel, rightX, 16.6, { align: 'right' });
-
-  y = 21;
-  setDraw(C.navy);
-  doc.setLineWidth(0.7);
-  doc.line(MX, y, MX + W, y);
+  doc.text(model.dataAsOfLabel, rightX, 23.1, { align: 'right' });
 
   y = 30;
+  setDraw(C.navy);
+  doc.setLineWidth(1.1);
+  doc.line(MX, y, MX + W, y);
+  doc.setLineWidth(0.3);
+  doc.line(MX, y + 1.6, MX + W, y + 1.6);
+
+  y = 41;
+  setText(C.teal);
   doc.setFont(FONT, 'bold');
-  doc.setFontSize(24);
+  doc.setFontSize(9);
+  doc.text(PRODUCT_LABEL.toUpperCase(), MX, y);
+  y += 7;
   setText(C.navy);
-  const nameLines = wrap(model.name, W, 24, 'bold');
+  const nameLines = wrap(model.name, W - 8, 24, 'bold');
+  doc.setFont('times', 'bold');
+  doc.setFontSize(25);
   doc.text(nameLines, MX, y, { lineHeightFactor: 1.15 });
   y += nameLines.length * 9 + 2;
 
@@ -690,15 +702,15 @@ export function generateFacilityBriefPDF(
   doc.addPage();
   pageHead(4);
   sectionHead('Care fit - Who this profile speaks to');
-  y = textBlock(model.careFitIntro, MX, y, W, { size: 11.5 }) + 3;
-  y = metricGrid(model.careFitMetrics, MX, y, W) + 4;
+  y = textBlock(model.careFitIntro, MX, y, W, { size: 11.5 }) + 2;
+  y = metricGrid(model.careFitMetrics, MX, y, W) + 3;
 
   const fitFactor = 1.45;
   const fitSize = 9.5;
   const fitH = Math.max(
     paragraphCardHeight(model.longStayNote, colW - 8, fitSize, fitFactor, 11.5),
     paragraphCardHeight(model.shortStayNote, colW - 8, fitSize, fitFactor, 11.5),
-    28
+    26
   );
   card(MX, y, colW, fitH, 'soft');
   h3('Long-stay relevance', MX + 5, y + 6);
@@ -706,7 +718,7 @@ export function generateFacilityBriefPDF(
   card(MX + colW + 4, y, colW, fitH, 'neutral');
   h3('Short-stay note', MX + colW + 9, y + 6);
   textBlock(model.shortStayNote, MX + colW + 8, y + 11.5, colW - 8, { size: fitSize, color: C.muted, factor: fitFactor });
-  y += fitH + 5;
+  y += fitH + 3;
 
   y = h3('Selected quality measures (real values only)', MX, y);
   y = textBlock('Lower is generally better unless noted. These are rates CMS publishes. Measures marked as not used in the quality star are still shown on Care Compare.', MX, y, W, { size: 9.5, color: C.muted });
@@ -714,12 +726,12 @@ export function generateFacilityBriefPDF(
   if (model.careFitRows.length) {
     autoTable(doc, {
       startY: y,
-      margin: { left: MX, right: MX, bottom: 20 },
+      margin: { left: MX, right: MX, bottom: 26 },
       tableWidth: W,
       head: [['Measure', 'Facility rate', 'Reading tip']],
       body: model.careFitRows.map((r) => [r.name, r.rate, r.tip]),
       theme: 'plain',
-      styles: { font: FONT, fontSize: 9.5, textColor: C.ink, cellPadding: { top: 1.8, bottom: 1.8, left: 1.5, right: 1.5 }, overflow: 'linebreak', minCellHeight: 7 },
+      styles: { font: FONT, fontSize: 9.25, textColor: C.ink, cellPadding: { top: 1.25, bottom: 1.25, left: 1.5, right: 1.5 }, overflow: 'linebreak', minCellHeight: 6 },
       headStyles: { fontStyle: 'bold', fontSize: 8, textColor: C.muted, fillColor: C.bg, cellPadding: { top: 2, bottom: 2, left: 1.5, right: 1.5 } },
       columnStyles: { 0: { cellWidth: W * 0.42 }, 1: { cellWidth: W * 0.18, fontStyle: 'bold' }, 2: { cellWidth: W * 0.4 } },
       didParseCell: (data) => {
@@ -851,12 +863,12 @@ export function generateFacilityBriefPDF(
   if (model.ftagRows.length) {
     autoTable(doc, {
       startY: y,
-      margin: { left: MX, right: MX, bottom: 22 },
+      margin: { left: MX, right: MX, bottom: 26 },
       tableWidth: W,
       head: [['Date', 'F-tag', 'Plain label', 'Scope / severity', 'Status']],
       body: model.ftagRows.map((r) => [r.date, r.ftag, r.label, r.scope, r.status]),
       theme: 'plain',
-      styles: { font: FONT, fontSize: 9, textColor: C.ink, cellPadding: { top: 1.6, bottom: 1.6, left: 1.2, right: 1.2 }, overflow: 'linebreak' },
+      styles: { font: FONT, fontSize: 9, textColor: C.ink, cellPadding: { top: 1.35, bottom: 1.35, left: 1.2, right: 1.2 }, overflow: 'linebreak' },
       headStyles: { fontStyle: 'bold', fontSize: 7.5, textColor: C.muted, fillColor: C.bg },
       columnStyles: {
         0: { cellWidth: W * 0.14 },
@@ -890,7 +902,7 @@ export function generateFacilityBriefPDF(
   if (model.penaltyRows.length) {
     autoTable(doc, {
       startY: y,
-      margin: { left: MX, right: MX, bottom: 22 },
+      margin: { left: MX, right: MX, bottom: 26 },
       tableWidth: W,
       head: [['Date', 'Type', 'Detail']],
       body: model.penaltyRows.map((r) => [r.date, r.type, r.detail]),
@@ -1014,7 +1026,10 @@ export function generateFacilityBriefPDF(
     + wrappedHeight(worksheetIntro, W, 11.5, 1.45)
     + 8
     + 6.5
-    + (model.nearby.length ? 28 : 10);
+    + (model.nearby.length ? 28 : 10)
+    + 62
+    + 26
+    + 20;
   if (y + gapBeforeWorksheet + worksheetLeadMm > FLOOR) {
     briefPage += 1;
     startBriefPage(briefPage);
