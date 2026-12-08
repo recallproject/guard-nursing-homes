@@ -22,7 +22,7 @@ STATES_DIR = os.path.join(os.path.dirname(__file__), '..', 'public', 'data', 'st
 
 # The underlying CMS data snapshot date — update this each time you download fresh CMS data
 # This should reflect when the CMS data was published, not when we downloaded it
-CMS_DATA_DATE = "2026-08-26"  # NH_ProviderInfo_Aug2026.csv — CMS PDC released 2026-08-26
+CMS_DATA_DATE = "2026-12-02"  # NH_ProviderInfo_Nov2026.csv — CMS PDC released 2026-12-02
 
 
 def add_metadata():
