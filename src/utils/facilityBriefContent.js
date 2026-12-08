@@ -183,14 +183,14 @@ function letterOf(def) {
 export function formatScopeSeverity(def) {
   const letter = letterOf(def);
   const scope = def?.scope_label || SCOPE_WORD[letter] || '';
-  if (!letter) return def?.severity_label || 'See CMS extract';
+  if (!letter) return def?.severity_label || 'See CMS record';
   if (IJ_LETTERS.has(letter)) return `${letter} · IJ · ${scope || 'Immediate Jeopardy'}`;
   if ('GHI'.includes(letter)) return `${letter} · Actual harm · ${scope}`;
   return `${letter} · ${scope || 'Cited'}`;
 }
 
 export function formatCorrectionStatus(def) {
-  if (!def) return 'See extract';
+  if (!def) return 'See CMS record';
   if (def.corrected === false || def.corrected === 'false' || def.corrected === 'N') {
     return 'Not corrected*';
   }
@@ -198,7 +198,7 @@ export function formatCorrectionStatus(def) {
   if (def.corrected === true || def.corrected === 'true' || def.corrected === 'Y') {
     return 'Corrected';
   }
-  return 'See extract';
+  return 'See CMS record';
 }
 
 export function plainFtagLabel(def) {
@@ -281,7 +281,7 @@ function buildBottomLine(facility, ctx) {
   if (ctx.ijCount > 0) {
     parts.push(`inspectors have cited Immediate Jeopardy ${ctx.ijCount} time${ctx.ijCount === 1 ? '' : 's'}`);
   } else if ((facility.total_deficiencies || 0) > 0) {
-    parts.push(`${facility.total_deficiencies} health deficiencies are on the public extract`);
+    parts.push(`${facility.total_deficiencies} health deficiencies are on the public record`);
   }
   if ((facility.total_fines || 0) > 0) {
     parts.push(`reported fines total ${fmtMoney(facility.total_fines)}`);
@@ -314,7 +314,7 @@ function buildStrengths(facility, ctx) {
     })
     .filter(Boolean);
   if (zeroList.length >= 2) {
-    items.push('Several long-stay measures show low reported rates for catheters, UTIs, restraints, and/or depressive symptoms (0% in this extract).');
+    items.push('Several long-stay measures show low reported rates for catheters, UTIs, restraints, and/or depressive symptoms (0% in the current data).');
   }
 
   if (facility.beds && facility.avg_census != null && facility.avg_census < facility.beds * 0.7) {
@@ -322,7 +322,7 @@ function buildStrengths(facility, ctx) {
   }
 
   if ((facility.total_fines || 0) === 0 && ctx.ijCount === 0) {
-    items.push('No federal fines and no Immediate Jeopardy citations appear in this extract.');
+    items.push('No federal fines and no Immediate Jeopardy citations appear in the current CMS record.');
   }
 
   if (items.length === 0 && facility.stars >= 4) {
@@ -443,7 +443,7 @@ function buildStaffingContext(facility, details) {
     bullets.push(`Case-mix adjusted total HPRD: ${fmtNum(facility.adj_total_hprd) || 'n/a'} · adjusted RN: ${fmtNum(facility.adj_rn_hprd) || 'n/a'}`);
   }
   if (facility.total_turnover != null) {
-    const admin = facility.admin_turnover != null ? ` (admin turnover reported as ${facility.admin_turnover})` : '';
+    const admin = facility.admin_turnover ? ` (administrator turnover ${facility.admin_turnover})` : '';
     bullets.push(`Total nurse turnover: ${fmtPct(facility.total_turnover)}${admin}`);
   }
   const trend = facility.staffing_trend;
@@ -485,10 +485,10 @@ function buildOwnershipBullets(facility) {
     });
   }
   if (!facility.pe_owned && !facility.reit_owned) {
-    bullets.push({ label: null, value: 'No PE / REIT flags in this extract' });
+    bullets.push({ label: null, value: 'No private equity or REIT ownership flags on record' });
   } else {
-    if (facility.pe_owned) bullets.push({ label: 'PE', value: facility.pe_owner_name || 'Flagged in extract' });
-    if (facility.reit_owned) bullets.push({ label: 'REIT', value: facility.reit_owner_name || 'Flagged in extract' });
+    if (facility.pe_owned) bullets.push({ label: 'PE', value: facility.pe_owner_name || 'Flagged in CMS data' });
+    if (facility.reit_owned) bullets.push({ label: 'REIT', value: facility.reit_owner_name || 'Flagged in CMS data' });
   }
   return bullets;
 }
@@ -533,7 +533,7 @@ function buildCareFitContext(facility) {
     }
   }
   if (named.length) bits.push(named.slice(0, 3).join(' · '));
-  if (zeros.length) bits.push(`${zeros.join(', ')}: 0% in this extract`);
+  if (zeros.length) bits.push(`${zeros.join(', ')}: 0% in the current data`);
   return bits;
 }
 
@@ -561,7 +561,7 @@ function whyFor(def) {
   if (isImmediateJeopardy(def)) {
     return 'Immediate Jeopardy means inspectors judged residents at risk of serious harm, impairment, or death if the problem is not fixed.';
   }
-  return 'This citation is on the public extract — ask what changed, who owns the fix, and how recurrence is monitored.';
+  return 'This citation is on the public record — ask what changed, who owns the fix, and how recurrence is monitored.';
 }
 
 function askFor(def, facility) {
@@ -609,11 +609,11 @@ function buildInspectionStories(facility, details, ctx) {
     const latest = sortDefs(f600)[0];
     stories.push({
       tag: 'PATTERN · IMMEDIATE JEOPARDY / ABUSE',
-      finding: `Multiple ${formatFtagDisplay('F600')} “protect from abuse” citations${years.length ? ` in ${years.join(' and ')}` : ''}${uncorrected.length ? ' — plus at least one item not marked corrected in this extract' : ''}.`,
+      finding: `Multiple ${formatFtagDisplay('F600')} “protect from abuse” citations${years.length ? ` in ${years.join(' and ')}` : ''}${uncorrected.length ? ' — plus at least one item not marked corrected in the CMS record' : ''}.`,
       why: WHY_IT_MATTERS.F600,
       status: uncorrected.length
-        ? 'Newer complaint items need verbal confirmation on your visit; older IJ items may show correction dates in the extract.'
-        : `Several items show correction dates in the extract; confirm live status on Care Compare and during your visit. Latest row: ${formatCorrectionStatus(latest)}.`,
+        ? 'Newer complaint items need verbal confirmation on your visit; older IJ items may show correction dates in the record.'
+        : `Several items show correction dates in the record; confirm live status on Care Compare and during your visit. Latest row: ${formatCorrectionStatus(latest)}.`,
       ask: askFor({ ftag: 'F600' }, facility),
     });
   }
@@ -634,9 +634,9 @@ function buildInspectionStories(facility, details, ctx) {
         ? def.description.replace(/\s+/g, ' ').trim()
         : plainFtagLabel(def),
       why: whyFor(def),
-      status: formatCorrectionStatus(def) === 'See extract'
-        ? 'Status not listed for this row in the extract.'
-        : `${formatCorrectionStatus(def)} per CMS extract.`,
+      status: formatCorrectionStatus(def) === 'See CMS record'
+        ? 'Status not listed for this row in the record.'
+        : `${formatCorrectionStatus(def)} per CMS record.`,
       ask: askFor(def, facility),
     });
   }
@@ -654,7 +654,7 @@ function buildInspectionStories(facility, details, ctx) {
   if (stories.length === 0) {
     stories.push({
       tag: 'CMS EXTRACT',
-      finding: 'No individual health-deficiency rows were loaded for this facility in the current extract.',
+      finding: 'No individual health-deficiency rows were loaded for this facility in the current CMS data.',
       why: 'The inspection star still comes from CMS surveys. Ask the facility for the last standard survey and any complaint investigations.',
       status: 'Confirm on medicare.gov Care Compare.',
       ask: 'May I see the most recent survey results and plan of correction?',
@@ -714,7 +714,7 @@ function buildVisitQuestions(facility, details, ctx) {
   }
   if (facility.rn_gap_pct > 25) {
     qs.push(
-      `This extract stores an RN staffing gap of roughly ${fmtPct(facility.rn_gap_pct, 0)}. CMS staffing ratings use audited Payroll-Based Journal hours. Which hours are on the floor this weekend?`
+      `The CMS record shows an RN staffing gap of roughly ${fmtPct(facility.rn_gap_pct, 0)}. CMS staffing ratings use audited Payroll-Based Journal hours. Which hours are on the floor this weekend?`
     );
   }
   const f689 = details.find((d) => normalizeFtag(d.ftag) === 'F689' && isImmediateJeopardy(d))
@@ -858,7 +858,7 @@ export function buildFacilityBriefModel(facility, opts = {}) {
     bottomLine: buildBottomLine(facility, ctx),
     strengths: buildStrengths(facility, ctx),
     concerns: buildConcerns(facility, ctx, details),
-    nextAction: '1) Read the inspection story and F-tag table (pages 5–6). 2) Tour with the visit checklist and ask about weekend RN coverage, abuse policies, and SFF status. 3) Fill the visit checklist (page 8), then compare nearby options and use the decision worksheet before signing anything.',
+    nextAction: '1) Read the inspection story and F-tag table. 2) Tour with the visit checklist and ask about weekend RN coverage, abuse policies, and SFF status. 3) Fill the visit checklist, then compare nearby options and use the decision worksheet before signing anything.',
     inside: 'Scorecard · Staffing & ownership · Care fit · Inspection story · F-tag table · Penalties & safety · Visit checklist · Decision worksheet & sources',
     stars: {
       overall: starLine('Overall CMS', facility.stars),
@@ -899,19 +899,21 @@ export function buildFacilityBriefModel(facility, opts = {}) {
         note: 'Share of days with no registered nurse hours in recent PBJ data.',
       },
       {
-        title: 'Stored RN gap',
+        title: 'Reported vs audited RN gap',
         value: facility.rn_gap_pct != null ? `${Math.round(facility.rn_gap_pct)}% gap` : 'n/a',
         tone: facility.rn_gap_pct > 30 ? 'warn' : 'neutral',
         note: facility.self_report_rn != null
-          ? `Stored self-reported figure about ${fmtNum(facility.self_report_rn)} RN HPRD. CMS staffing ratings use audited PBJ hours, and this percentage is not recalculated against the latest hours above.`
+          ? `The home self-reported about ${fmtNum(facility.self_report_rn)} RN HPRD. CMS staffing ratings use audited PBJ hours, and this percentage is not recalculated against the latest hours above.`
           : 'CMS staffing ratings use audited Payroll-Based Journal hours.',
       },
     ],
     staffingContext: buildStaffingContext(facility, details),
     ownership: buildOwnershipBullets(facility),
-    staffingWhy: 'Thin RN coverage and many zero-RN days affect clinical oversight nights and weekends. Ownership changes and large multi-facility portfolios can shift priorities — ask who is accountable on-site today and how any improvement plan is funded.',
+    staffingWhy: facility.zero_rn_pct > 10
+      ? 'Thin RN coverage and many zero-RN days affect clinical oversight nights and weekends. Ownership changes and large multi-facility portfolios can shift priorities — ask who is accountable on-site today and how any improvement plan is funded.'
+      : 'Thin RN coverage affects clinical oversight nights and weekends. Ownership changes and large multi-facility portfolios can shift priorities — ask who is accountable on-site today and how any improvement plan is funded.',
     careFitIntro: hasLongStay && !hasShortStay
-      ? 'Use this page to match the home’s published profile to your family member’s needs. Short-stay (rehab) and long-stay (custodial) experiences can differ — this extract has long-stay quality measures primarily.'
+      ? 'Use this page to match the home’s published profile to your family member’s needs. Short-stay (rehab) and long-stay (custodial) experiences can differ — the record here is mostly long-stay quality measures.'
       : 'Use this page to match the home’s published profile to your family member’s needs. Short-stay (rehab) and long-stay (custodial) experiences can differ.',
     careFitMetrics: [
       { v: facility.beds != null ? String(facility.beds) : '—', l: 'Certified beds' },
@@ -920,10 +922,10 @@ export function buildFacilityBriefModel(facility, opts = {}) {
     ],
     longStayNote: hasLongStay
       ? 'Most published quality measures here are long-stay. If your loved one may remain months or longer, these indicators matter more than a short rehab stay. Still verify therapies, physician visits, and activities on tour.'
-      : 'Long-stay quality-measure values are limited in this extract. Ask admissions for current outcomes.',
+      : 'Long-stay quality-measure values are limited in the current data. Ask admissions for current outcomes.',
     shortStayNote: hasShortStay
-      ? 'Short-stay measures appear in this extract — still ask admissions about therapy staffing and discharge outcomes.'
-      : 'No short-stay quality-measure values appear in this extract (beyond vaccine rates, if any). If the stay is for post-hospital rehab, ask the admissions team for their short-stay outcomes and therapy staffing directly — don’t rely on long-stay QM stars alone.',
+      ? 'Short-stay measures appear in the current data — still ask admissions about therapy staffing and discharge outcomes.'
+      : 'No short-stay quality-measure values appear in the current data (beyond vaccine rates, if any). If the stay is for post-hospital rehab, ask the admissions team for their short-stay outcomes and therapy staffing directly — don’t rely on long-stay QM stars alone.',
     careFitRows: buildCareFitMeasures(facility),
     careFitContext: buildCareFitContext(facility),
     fitChecklist: [
@@ -947,21 +949,23 @@ export function buildFacilityBriefModel(facility, opts = {}) {
     ],
     stories,
     alsoOnRecord: alsoOnRecordNote(details),
-    ftagIntro: `Most serious and recent health deficiencies from the public extract${ctx.ijCount ? ' (prioritizing Immediate Jeopardy)' : ''}. Plain labels paraphrase official CMS text; F-tag codes stay official. Full CMS record may contain more rows.`,
+    ftagIntro: `Most serious and recent health deficiencies from the public record${ctx.ijCount ? ' (prioritizing Immediate Jeopardy)' : ''}. Plain labels paraphrase official CMS text; F-tag codes stay official. Full CMS record may contain more rows.`,
     ftagRows: tableDefs,
-    ftagNote: `* “Not corrected” reflects the correction flag in the public extract as of the report build — confirm live status on Care Compare and with the facility. IJ = Immediate Jeopardy.${ijTotal > 0 && ijShown >= ijTotal ? ` All ${ijTotal} Immediate Jeopardy citation${ijTotal === 1 ? '' : 's'} on record ${ijTotal === 1 ? 'is' : 'are'} shown in this table.` : ''} This table is a curated subset of ${facility.total_deficiencies || details.length || 0} health deficiencies on record; complaint-driven surveys are common in this file.`,
+    ftagNote: `* “Not corrected” reflects the correction flag in the public record as of the report date — confirm live status on Care Compare and with the facility. IJ = Immediate Jeopardy.${ijTotal > 0 && ijShown >= ijTotal ? ` All ${ijTotal} Immediate Jeopardy citation${ijTotal === 1 ? '' : 's'} on record ${ijTotal === 1 ? 'is' : 'are'} shown in this table.` : ''} This table is a curated subset of ${facility.total_deficiencies || details.length || 0} health deficiencies on record; complaint-driven surveys are common in this file.`,
     penaltyIntro: 'Federal money penalties and payment denials are separate from star ratings. They show CMS used enforcement tools — amounts and dates below come from the public penalty timeline.',
     penaltyChips: [
       (facility.total_fines || 0) > 0 ? {
         label: 'Total fines',
         value: `${fmtMoney(facility.total_fines)}${facility.fine_count ? ` · ${facility.fine_count} fine${facility.fine_count === 1 ? '' : 's'}` : ''}`,
         tone: 'warn',
-      } : { label: 'Total fines', value: 'None in extract', tone: 'neutral' },
+      } : { label: 'Total fines', value: 'None on record', tone: 'neutral' },
       {
         label: 'Payment denials',
         value: facility.denial_count
-          ? `${facility.denial_count} · ${facility.denial_days || '?'} days`
-          : 'None in extract',
+          ? (facility.denial_days
+            ? `${facility.denial_count} · ${facility.denial_days} days`
+            : `${facility.denial_count} on record`)
+          : 'None on record',
         tone: 'neutral',
       },
       (ctx.sff || ctx.abuse) ? {
@@ -975,7 +979,7 @@ export function buildFacilityBriefModel(facility, opts = {}) {
       type: p.type || (p.amount ? 'Fine' : 'Action'),
       detail: p.amount
         ? fmtMoney(p.amount)
-        : [p.start_date ? `Started ${p.start_date}` : null, p.days ? `${p.days} days` : null].filter(Boolean).join(' · ') || 'See extract',
+        : [p.start_date ? `Started ${p.start_date}` : null, p.days ? `${p.days} days` : null].filter(Boolean).join(' · ') || 'See CMS record',
     })),
     sffCard: ctx.sff
       ? 'CMS has placed this home on the Special Focus Facility list for persistent quality problems. SFF homes receive more frequent oversight. Ask for the current SFF action plan, recent revisit results, and whether CMS has moved them toward graduation or deeper enforcement.'
@@ -985,14 +989,14 @@ export function buildFacilityBriefModel(facility, opts = {}) {
       : null,
     fireCard: (facility.fire_deficiency_count || fire.length)
       ? [
-        `${facility.fire_deficiency_count || fire.length} fire-safety deficiencies on record${facility.fire_safety_score != null ? ` · fire safety score ${facility.fire_safety_score}` : ''}${facility.fire_jeopardy_count ? ` · ${facility.fire_jeopardy_count} fire Immediate Jeopardy count in extract` : ''}`,
+        `${facility.fire_deficiency_count || fire.length} fire-safety deficiencies on record${facility.fire_safety_score != null ? ` · fire safety score ${facility.fire_safety_score}` : ''}${facility.fire_jeopardy_count ? ` · ${facility.fire_jeopardy_count} fire Immediate Jeopardy citations on record` : ''}`,
         fireExample
-          ? `Example (${fireExample.survey_date || 'date n/a'}, tag ${fireExample.tag_number || 'n/a'}, scope ${fireExample.scope_severity || 'n/a'}): ${(fireExample.description || '').replace(/\s+/g, ' ')}${fireExample.corrected === false ? ' — not marked corrected in extract' : ''}`
+          ? `Example (${fireExample.survey_date || 'date n/a'}, tag ${fireExample.tag_number || 'n/a'}, scope ${fireExample.scope_severity || 'n/a'}): ${(fireExample.description || '').replace(/\s+/g, ' ')}${fireExample.corrected === false ? ' — not marked corrected in the record' : ''}`
           : null,
         'Ask facilities staff to show recent fire-drill logs and any open Life Safety Code plans of correction',
       ].filter(Boolean)
       : null,
-    penaltyNote: 'Fine totals on marketing pages sometimes round differently than the detailed timeline. This brief uses the facility total_fines field from the CMS extract.',
+    penaltyNote: 'Amounts come from the CMS public record. A home’s own marketing may quote different totals; CMS records what was actually imposed.',
     visitIntro: 'Bring this page on the tour. Every question links to a real flag in the CMS record. Write who answered you. Nearby facilities to compare are on the decision worksheet.',
     questions: buildVisitQuestions(facility, details, ctx),
     visitTip: 'Tip: photograph any written policy they hand you, and note the staff member’s name on each line above before you leave.',

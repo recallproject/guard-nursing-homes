@@ -1,5 +1,4 @@
 import jsPDFModule from 'jspdf';
-import { BRIEF_PAGE_COUNT } from './facilityBriefContent.js';
 import { buildFamilyReportModel, FAMILY_REPORT_PAGE_COUNT } from './familyReportContent.js';
 
 const jsPDF = jsPDFModule.jsPDF || jsPDFModule;
@@ -245,7 +244,7 @@ export function generatePDF(facility, options = {}) {
     doc.text(String(item.value), cx + 3.4, cy + 8.8);
     cx += cw + chipGap;
   });
-  y = cy + chipH + 3;
+  y = model.chips.length ? cy + chipH + 3 : cy;
 
   // Bottom line
   const blLines = wrap(model.bottomLine, W - 10, 12.5);
@@ -262,7 +261,7 @@ export function generatePDF(facility, options = {}) {
   doc.setFontSize(12.5);
   setText(C.ink);
   doc.text(blLines, MX + 5, y + 11.8, { lineHeightFactor: 1.38 });
-  y += blH + 3.8;
+  y += blH + 6.4;
 
   // What this means
   doc.setFont('helvetica', 'bold');
@@ -309,7 +308,7 @@ export function generatePDF(facility, options = {}) {
   const leftW = W * 0.52;
   const rightW = W - leftW - colGap;
   const listSize = 10;
-  const listLh = 3.95;
+  const listLh = 4.55;
 
   function measureLabeled(items, width) {
     let h = 0;
@@ -382,7 +381,7 @@ export function generatePDF(facility, options = {}) {
       doc.setFontSize(11);
       const pw = doc.getTextWidth(prefix);
       const lines = wrap(q, width - 6 - pw, 11);
-      h += Math.max(1, lines.length) * 4.4 + 1.3;
+      h += Math.max(1, lines.length) * 5.15 + 1.8;
     });
     return h;
   }
@@ -398,13 +397,13 @@ export function generatePDF(facility, options = {}) {
       const lines = wrap(q, width - 6 - pw, 11);
       doc.text(prefix, x + 3.2, cy + 1.6);
       doc.text(lines, x + 3.2 + pw, cy + 1.6, { lineHeightFactor: 1.32 });
-      cy += Math.max(1, lines.length) * 4.4 + 1.3;
+      cy += Math.max(1, lines.length) * 5.15 + 1.8;
     });
     return cy;
   }
 
-  const leftInnerH = 11 + measureLabeled(model.watchFors, leftW);
-  const rightInnerH = 11 + measureQuestions(model.questions, rightW);
+  const leftInnerH = 11 + measureLabeled(model.watchFors, leftW - 6) + 3.5;
+  const rightInnerH = 11 + measureQuestions(model.questions, rightW - 5) + 4;
   const colH = Math.max(leftInnerH, rightInnerH, 42);
 
   setFill([255, 250, 250]);
@@ -464,8 +463,7 @@ export function generatePDF(facility, options = {}) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.4);
   setText(C.muted);
-  doc.text(`Facility Brief`, priceX + priceW / 2, priceY + 12.2, { align: 'center' });
-  doc.text(`${BRIEF_PAGE_COUNT} pages`, priceX + priceW / 2, priceY + 15.6, { align: 'center' });
+  doc.text(`Facility Brief`, priceX + priceW / 2, priceY + 13.8, { align: 'center' });
   y += ctaH + 3.2;
 
   doc.setFont('helvetica', 'normal');

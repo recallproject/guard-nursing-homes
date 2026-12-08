@@ -685,7 +685,7 @@ export function generateFacilityBriefPDF(
   });
   y += threeH + 4;
 
-  const ctxItems = model.staffingContext.length ? model.staffingContext : ['No extra staffing context in this extract.'];
+  const ctxItems = model.staffingContext.length ? model.staffingContext : ['No extra staffing context on record.'];
   const ownItems = model.ownership.map((b) => (b.label ? `${b.label}: ${b.value}` : b.value));
   y = drawBulletPair(y, {
     title: 'More staffing context',
@@ -743,12 +743,12 @@ export function generateFacilityBriefPDF(
     });
     y = doc.lastAutoTable.finalY + 4;
   } else {
-    y = textBlock('No long-stay quality-measure rates appear in this extract.', MX, y, W, { size: 10.5, color: C.muted }) + 3;
+    y = textBlock('No long-stay quality-measure rates appear in the current CMS data.', MX, y, W, { size: 10.5, color: C.muted }) + 3;
   }
 
   const ctxBits = model.careFitContext.length
     ? model.careFitContext
-    : ['No additional quality-measure context in this extract.'];
+    : ['No additional quality-measure context on record.'];
   const cH = Math.max(
     bulletCardHeight(ctxBits, colW - 8, 10),
     bulletCardHeight(model.fitChecklist, colW - 8, 10),
@@ -919,7 +919,7 @@ export function generateFacilityBriefPDF(
     });
     y = doc.lastAutoTable.finalY + 5;
   } else {
-    y = textBlock('No penalty timeline rows appear in this extract.', MX, y, W, { size: 11, color: C.muted }) + 4;
+    y = textBlock('No federal fines or payment denials on record for this home.', MX, y, W, { size: 11, color: C.muted }) + 4;
   }
 
   if (model.sffCard || model.abuseCard) {
@@ -1067,12 +1067,19 @@ export function generateFacilityBriefPDF(
     });
     y = doc.lastAutoTable.finalY + 5;
   } else {
-    y = textBlock('No lower-composite nearby homes were available to list in this extract.', MX, y, W, { size: 10, color: C.muted }) + 2;
+    y = textBlock('No lower-composite nearby homes were available to list in the current data.', MX, y, W, { size: 10, color: C.muted }) + 2;
   }
   y = textBlock(model.nearbyNote, MX, y, W, { size: 9, color: C.muted }) + 3;
 
   const boxW = (W - 3) / 2;
   const boxH = 28;
+  // The four worksheet boxes are drawn at fixed offsets with no internal
+  // page-break logic — keep the whole block above the footer floor or
+  // move it to a fresh page, so boxes never strike through the footer.
+  if (y + boxH * 2 + 3 > FLOOR) {
+    briefPage += 1;
+    startBriefPage(briefPage, 'Decision worksheet & sources - continued');
+  }
   const boxes = [
     { title: 'Must-haves', hint: model.mustHavesHint },
     { title: 'Tradeoffs we can accept', hint: 'Imperfect but workable for your situation' },

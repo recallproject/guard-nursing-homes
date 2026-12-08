@@ -6,7 +6,6 @@
  */
 
 import {
-  BRIEF_PAGE_COUNT,
   fmtMoney,
   fmtNum,
   fmtPct,
@@ -265,7 +264,7 @@ function buildWatchFors(facility, ctx) {
   if (facility.rn_gap_pct != null && facility.rn_gap_pct > 25) {
     items.push({
       label: 'Staffing gap',
-      text: `This extract includes a stored RN staffing gap (~${Math.round(facility.rn_gap_pct)}% gap). CMS staffing ratings use audited payroll hours.`,
+      text: `The CMS record shows an RN staffing gap (~${Math.round(facility.rn_gap_pct)}% gap). CMS staffing ratings use audited payroll hours.`,
     });
   } else if (thinRn(facility) && facility.zero_rn_pct > 10) {
     items.push({
@@ -302,7 +301,7 @@ function buildVisitQuestions(facility, ctx) {
     qs.push('How do you prevent and respond to abuse or neglect allegations?');
   }
   if (!ctx.sff && facility.rn_gap_pct != null && facility.rn_gap_pct > 25) {
-    qs.push('This extract shows a stored RN staffing gap. Which hours are on the floor this weekend?');
+    qs.push('The record shows an RN staffing gap. Which hours are on the floor this weekend?');
   }
   if (!ctx.ijCount && (facility.total_fines || 0) > 50000) {
     qs.push('What changed after the CMS fines — and how do you show it is still working?');
@@ -325,9 +324,6 @@ function buildChips(facility, ctx) {
       value: fmtMoney(facility.total_fines),
       tone: 'warn',
     } : null,
-    !ctx.ijCount && !ctx.sff && !ctx.abuse && !(facility.total_fines > 0) && facility.stars != null
-      ? { label: 'CMS overall', value: `${facility.stars} of 5`, tone: facility.stars <= 2 ? 'urgent' : 'neutral' }
-      : null,
   ].filter(Boolean);
 }
 
@@ -386,7 +382,7 @@ export function buildFamilyReportModel(facility = {}, opts = {}) {
     ctaTitle: 'Want the deeper read?',
     ctaBody: 'The Facility Brief adds a scorecard, staffing & ownership detail, inspection story, F-tag table, visit checklist, and decision worksheet — same plain language, more pages.',
     ctaPrice: FAMILY_BRIEF_PRICE,
-    ctaPriceLabel: `Facility Brief\n${BRIEF_PAGE_COUNT} pages`,
+    ctaPriceLabel: 'Facility Brief',
     note: 'Source: CMS public Care Compare data · Not an HHS/CMS endorsement · For families — not medical or legal advice. Always verify on medicare.gov/care-compare.',
     footerLeft: 'Family Report · Free · oversightreports.com',
     sff: ctx.sff,

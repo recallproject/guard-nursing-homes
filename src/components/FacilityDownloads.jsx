@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { generatePDF } from '../utils/generatePDF';
 import { checkoutSingleReport } from '../utils/stripe';
 import { trackDownload } from '../utils/analytics';
-import { captureReportEmail, reportListEndpoint } from '../utils/reportEmailCapture';
+import { captureReportEmail, reportListEndpoint, sendFreeReportCopy } from '../utils/reportEmailCapture';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '../data/contact';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
 import ReportEmailStep from './ReportEmailStep';
@@ -46,7 +46,7 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     }
   };
 
-  const downloadFamilyReport = () => {
+  const downloadFamilyReport = (emailForCopy = '') => {
     if (!facility || familyLoading) return;
     trackDownload('family', {
       ccn: facilityCcn(facility),
@@ -58,7 +58,25 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     setFamilyLoading(true);
     setTimeout(() => {
       try {
-        generatePDF(facility, { nearbyFacilities, allFacilities, antipsychoticData, dataAsOf });
+        const doc = generatePDF(facility, { nearbyFacilities, allFacilities, antipsychoticData, dataAsOf, returnDoc: true });
+        const cleanName = String(facility.name || 'Facility').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50);
+        const ccn = facilityCcn(facility);
+        doc.save(`Family_Report_${cleanName}${ccn ? `_${ccn}` : ''}.pdf`);
+        if (emailForCopy) {
+          // The form promised "Email me my report" — send the same PDF
+          // to the address we just captured. Fire-and-forget.
+          const bytes = new Uint8Array(doc.output('arraybuffer'));
+          let binary = '';
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          sendFreeReportCopy(emailForCopy, {
+            ccn,
+            facilityName: facility.name || '',
+            pdfBase64: btoa(binary),
+          });
+        }
       } catch (err) {
         console.error('Family Report PDF failed:', err);
         alert('Failed to generate report. Please try again.');
@@ -103,7 +121,7 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
       setEmailSubmitting(false);
     }
     setEmailStepOpen(false);
-    downloadFamilyReport();
+    downloadFamilyReport(value);
   };
 
   const emailStep = emailStepOpen ? (

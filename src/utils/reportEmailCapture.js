@@ -21,6 +21,28 @@ export function reportListEndpoint(env = import.meta.env) {
   return `https://formspree.io/f/${id}`;
 }
 
+/**
+ * Email the visitor the free Family Report they just downloaded, as the
+ * download form promises ("Email me my report"). The browser posts the
+ * PDF it generated to /api/send-free-report, which validates it and
+ * relays it via Resend. Fire-and-forget: never throws, never blocks
+ * the download.
+ */
+export async function sendFreeReportCopy(email, { ccn = '', facilityName = '', pdfBase64 = '' } = {}, { fetchImpl = fetch } = {}) {
+  const to = String(email || '').trim();
+  if (!to || !pdfBase64) return { ok: false, mode: 'skipped' };
+  try {
+    const response = await fetchImpl('/api/send-free-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ email: to, ccn, facilityName, pdfBase64 }),
+    });
+    return { ok: Boolean(response?.ok), mode: 'resend' };
+  } catch {
+    return { ok: false, mode: 'error' };
+  }
+}
+
 export async function captureReportEmail(email, context = {}, { endpoint, fetchImpl = fetch } = {}) {
   const target = endpoint !== undefined ? endpoint : reportListEndpoint();
   if (!target) return { ok: false, mode: 'unconfigured' };
