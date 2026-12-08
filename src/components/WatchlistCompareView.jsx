@@ -4,7 +4,13 @@ import { generateComparisonPDF } from '../utils/generateComparisonPDF';
 import { checkoutCompareBrief } from '../utils/stripe';
 import { compareBriefOfferForCount } from '../utils/compareBriefOffer';
 import { track, trackDownload } from '../utils/analytics';
-import { captureReportEmail, reportListEndpoint } from '../utils/reportEmailCapture';
+import {
+  FREE_REPORT_SIGNUP_BUTTON,
+  FREE_REPORT_SIGNUP_LABEL,
+  FREE_REPORT_SIGNUP_MISSED,
+  captureReportEmail,
+  reportListEndpoint,
+} from '../utils/reportEmailCapture';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
 import ReportEmailStep from './ReportEmailStep';
 
@@ -49,6 +55,11 @@ function MetricSheet({ row, onClose }) {
 
 function CompareFacilityCtas({ facility }) {
   const [familyLoading, setFamilyLoading] = useState(false);
+  const [familyStepOpen, setFamilyStepOpen] = useState(false);
+  const [reportEmail, setReportEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [emailSubmitting, setEmailSubmitting] = useState(false);
+  const [reportNotice, setReportNotice] = useState('');
   const ccn = facility?.ccn || '';
 
   const downloadFamilyReport = () => {
@@ -74,6 +85,42 @@ function CompareFacilityCtas({ facility }) {
     }, 100);
   };
 
+  const requestFamilyReport = () => {
+    if (!facility || familyLoading) return;
+    setReportNotice('');
+    setFamilyStepOpen(true);
+  };
+
+  const submitReportEmail = async (e) => {
+    e.preventDefault();
+    const value = reportEmail.trim();
+    if (!EMAIL_RE.test(value)) {
+      setEmailError('Please enter a valid email address.');
+      return;
+    }
+    setEmailError('');
+    setEmailSubmitting(true);
+    let saved = false;
+    try {
+      const result = await captureReportEmail(value, {
+        subject: 'Family Report download — Oversight updates signup',
+        source: 'family-report-download',
+        ccn,
+        facility: facility?.name || '',
+        state: facility?.state || '',
+        placement: 'watchlist-compare',
+      });
+      saved = Boolean(result?.ok);
+    } catch {
+      saved = false;
+    } finally {
+      setEmailSubmitting(false);
+    }
+    setFamilyStepOpen(false);
+    setReportNotice(saved ? '' : FREE_REPORT_SIGNUP_MISSED);
+    downloadFamilyReport();
+  };
+
   return (
     <div className="watchlist-compare-ctas">
       <p className="watchlist-compare-ctas-line">
@@ -85,12 +132,27 @@ function CompareFacilityCtas({ facility }) {
       <button
         type="button"
         className="watchlist-compare-cta watchlist-compare-cta--free"
-        onClick={downloadFamilyReport}
+        onClick={requestFamilyReport}
         disabled={familyLoading}
         aria-label={`Download Family Report (Free) for ${facility.name}`}
       >
         {familyLoading ? 'Generating…' : 'Download Family Report (Free)'}
       </button>
+      {familyStepOpen && (
+        <ReportEmailStep
+          email={reportEmail}
+          onEmailChange={setReportEmail}
+          error={emailError}
+          onSubmit={submitReportEmail}
+          submitting={emailSubmitting}
+          label={FREE_REPORT_SIGNUP_LABEL}
+          submitLabel={FREE_REPORT_SIGNUP_BUTTON}
+          submittingLabel="Downloading…"
+        />
+      )}
+      {reportNotice && !familyStepOpen ? (
+        <p className="watchlist-compare-ctas-line" role="status">{reportNotice}</p>
+      ) : null}
       <Link to={`/facility/${ccn}`} className="watchlist-compare-cta watchlist-compare-cta--link">
         View full report
       </Link>

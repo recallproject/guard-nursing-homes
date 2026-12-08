@@ -1,14 +1,12 @@
 /**
- * Optional list signup before paid checkout.
+ * List signup for the free Family Report and for paid checkout.
  *
- * Posts to a dedicated Formspree form when VITE_FORMSPREE_LIST_ID is set,
- * using the same endpoint pattern as formspreeEndpoint (care-at-home).
- * Formspree notifies the form owner by email. This is not a silent store,
- * and the free Family Report does not use it.
+ * Posts to a Formspree form when VITE_FORMSPREE_LIST_ID is set. That post
+ * does not send mail from contact@oversightreports.com. When the id is
+ * missing or the post fails, this helper returns a result and never throws.
+ * Callers still hand the family the free report.
  *
- * Capture is fire-and-forget by design: when the env var is unset or the post
- * fails, callers must still hand the family their free report. This helper
- * never throws.
+ * The free-report label must not promise an emailed copy of the PDF.
  *
  * Funnel step 6 (EmailCapture) fires here — the one choke point every
  * capture form (free download + pre-checkout, facility page + compare)
@@ -16,6 +14,10 @@
  * carries context (source, product, placement, ccn), never the address.
  */
 import { trackFunnel } from './analytics.js';
+
+export const FREE_REPORT_SIGNUP_LABEL = 'Your email signs you up for Oversight updates and unlocks this free report. The PDF downloads to this device.';
+export const FREE_REPORT_SIGNUP_BUTTON = 'Download';
+export const FREE_REPORT_SIGNUP_MISSED = "We couldn't save your email for updates. Your report is downloading to this device.";
 
 export function reportListEndpoint(env = import.meta.env) {
   const id = String(env?.VITE_FORMSPREE_LIST_ID || '').trim();

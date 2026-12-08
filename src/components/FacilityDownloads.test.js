@@ -37,7 +37,9 @@ describe('P0 facility Downloads conversion', () => {
     assert.match(rail, /generatePDF\(facility/);
     assert.match(rail, /checkoutSingleReport\(ccn, \{ placement \}\)/);
     assert.match(rail, /Download Family Report \(Free\)/);
-    assert.match(rail, /requestFamilyReport = \(\) => \{\s*downloadFamilyReport\(\);\s*\}/);
+    assert.match(rail, /FREE_REPORT_SIGNUP_LABEL/);
+    assert.match(rail, /source: 'family-report-download'/);
+    assert.match(rail, /downloadFamilyReport\(\)/);
     assert.doesNotMatch(rail, /sendFreeReportCopy/);
     assert.doesNotMatch(rail, /send-free-report/);
     assert.doesNotMatch(rail, /pdfBase64/);

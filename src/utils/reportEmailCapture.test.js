@@ -1,6 +1,22 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { captureReportEmail, reportListEndpoint } from './reportEmailCapture.js';
+import {
+  FREE_REPORT_SIGNUP_BUTTON,
+  FREE_REPORT_SIGNUP_LABEL,
+  FREE_REPORT_SIGNUP_MISSED,
+  captureReportEmail,
+  reportListEndpoint,
+} from './reportEmailCapture.js';
+
+describe('free report signup copy', () => {
+  it('signs the visitor up for updates and does not promise an emailed PDF', () => {
+    assert.match(FREE_REPORT_SIGNUP_LABEL, /Oversight updates/);
+    assert.match(FREE_REPORT_SIGNUP_LABEL, /downloads to this device/);
+    assert.equal(FREE_REPORT_SIGNUP_BUTTON, 'Download');
+    assert.match(FREE_REPORT_SIGNUP_MISSED, /downloading to this device/);
+    assert.doesNotMatch(`${FREE_REPORT_SIGNUP_LABEL} ${FREE_REPORT_SIGNUP_BUTTON} ${FREE_REPORT_SIGNUP_MISSED}`, /on its way|Send & download|emailed a copy/i);
+  });
+});
 
 describe('reportListEndpoint', () => {
   it('builds the Formspree URL from VITE_FORMSPREE_LIST_ID', () => {
