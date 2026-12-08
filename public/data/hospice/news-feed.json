@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-12-06T21:14:28.954Z",
+  "generated_at": "2026-12-08T02:55:37.899Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-04T18:59:54.000Z",
+      "last_pubdate": "2026-12-07T22:08:08.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-05T10:00:00.000Z",
+      "last_pubdate": "2026-12-07T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-05T10:00:00.000Z",
+      "last_pubdate": "2026-12-07T11:00:00.000Z",
       "error": null
     }
   ],
@@ -32,6 +32,28 @@
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-oipkjp",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-07T22:08:08.000Z",
+      "headline": "5 Significant 2026 Hospice M&A Transactions",
+      "summary": "The hospice merger and acquisitions market was frothy in 2026, predominantly taking place in smaller to middle market scale. Nevertheless, a handful of larger transactions occurred that could have a significant impact on the end-of-life care space. This year marked a period of...",
+      "url": "https://hospicenews.com/2026/12/07/5-significant-2026-hospice-ma-transactions/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-1plui5",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-07T13:19:06.000Z",
+      "headline": "Understanding DEA Rule for Telehealth Opioid Prescribing",
+      "summary": "The Drug Enforcement Administration (DEA) has finalized a rule establishing a permanent framework for prescribing controlled substances through telehealth, allowing qualified practitioners to prescribe certain medications without first conducting an in-person medical evaluation....",
+      "url": "https://hospicenews.com/2026/12/07/understanding-dea-rule-for-telehealth-opioid-prescribing/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-abog3c",
       "source": "Hospice News",
@@ -123,28 +145,6 @@
       "headline": "Chapters Health Affiliate Launches New PACE Program",
       "summary": "The Chapters Health System affiliate HPH Hospice is expanding access to coordinated care for older adults through a new Program of All-Inclusive Care for the Elderly (PACE) center, scheduled to launch Tuesday. The new center, operating under Chapters Health’s Hope PACE...",
       "url": "https://hospicenews.com/2026/12/01/chapters-health-affiliate-launches-new-pace-program/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-uv2bqu",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-11-30T19:55:50.000Z",
-      "headline": "How Palliative Care Can Help Patients Navigate Uncertainty",
-      "summary": "Patients with serious illnesses often experience uncertainties and fears that can result in unmet emotional needs. Palliative care professionals need strong goal-concordant communication to identify and help manage these issues. This is according to Dr. Arif Kamal, chief...",
-      "url": "https://hospicenews.com/2026/11/30/how-palliative-care-can-help-patients-navigate-uncertainty/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-qhv916",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-11-30T13:39:38.000Z",
-      "headline": "Hospice M&A Remains Active; Moratorium Complicates Smaller Deals",
-      "summary": "The hospice mergers and acquisitions market remains active, with buyers continuing to pursue consolidation opportunities even as the U.S. Centers for Medicare & Medicaid Services' (CMS) enrollment moratorium adds complexity to certain transactions, particularly those involving...",
-      "url": "https://hospicenews.com/2026/11/30/hospice-ma-remains-active-moratorium-complicates-smaller-deals/",
       "matched_ccns": [],
       "match_confidence": "none"
     }
