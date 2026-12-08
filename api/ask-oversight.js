@@ -57,6 +57,39 @@ async function loadIndex() {
   return indexCache;
 }
 
+const stateCache = new Map();
+async function loadStateFacilities(state) {
+  if (stateCache.has(state)) return stateCache.get(state);
+  let facilities = [];
+  try {
+    const file = path.join(process.cwd(), 'public', 'data', 'states', `${state}.json`);
+    const data = JSON.parse(await readFile(file, 'utf8'));
+    facilities = Array.isArray(data) ? data : data.facilities || [];
+  } catch {
+    facilities = [];
+  }
+  stateCache.set(state, facilities);
+  return facilities;
+}
+
+/**
+ * Rich public records for the facilities already in context (the same
+ * state-file data the facility pages render), so an "about this home"
+ * question can be answered with the facility's real record. Best effort:
+ * any failure just means the headline-level answer is used.
+ */
+async function loadRecords(index, ccns) {
+  const records = {};
+  for (const ccn of ccns) {
+    const row = index.facilities.find((r) => String(r.ccn) === ccn);
+    if (!row) continue;
+    const facilities = await loadStateFacilities(row.state);
+    const record = facilities.find((f) => String(f.ccn) === ccn);
+    if (record) records[ccn] = record;
+  }
+  return records;
+}
+
 async function modelRephrase({ message, history, deterministic }) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return null;
@@ -140,11 +173,14 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Search data unavailable' });
   }
 
+  const recordsByCcn = await loadRecords(index, cleanCcns);
+
   const deterministic = buildResponse({
     message: trimmed,
     ccns: cleanCcns,
     index,
     headlines,
+    recordsByCcn,
   });
 
   // Guardrail and structured categories are answered deterministically —
@@ -153,6 +189,7 @@ export default async function handler(req, res) {
     'prompt_reveal', 'role_change', 'free_compare', 'ranking_change',
     'medical', 'legal', 'personal_data', 'empty', 'search', 'search_empty', 'compare',
     'setting_route',
+    'greeting', 'thanks', 'farewell', 'identity', 'facility_insight', 'free_info',
   ]);
   if (deterministicOnly.has(deterministic.category)) {
     return res.status(200).json({ ...deterministic, mode: 'deterministic' });

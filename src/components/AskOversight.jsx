@@ -30,15 +30,15 @@ function pillLabelForPath(pathname) {
 
 function startersForPath(pathname) {
   if (pathname.startsWith('/facility/')) {
-    return ['Compare this home with others nearby', 'What is a Facility Brief?', 'See pricing'];
+    return ['Tell me about this home', 'Compare this home with others nearby', 'What does a Facility Brief cost?'];
   }
   if (pathname.startsWith('/watchlist')) {
-    return ['What is a Compare Brief?', 'See pricing', 'Find nursing homes in Oakland, CA'];
+    return ['What is a Compare Brief?', 'See pricing', 'What is free on this site?'];
   }
   if (pathname.startsWith('/pricing')) {
-    return ['Which Brief do I need for 2 homes?', 'What is free on this site?', 'Find nursing homes in Oakland, CA'];
+    return ['Which Brief do I need for 2 homes?', 'What is free on this site?', 'What does a Facility Brief cost?'];
   }
-  return ['Find nursing homes in Oakland with no serious harm citations', 'Find hospice near me', 'What does a Facility Brief cost?'];
+  return ['What does a Facility Brief cost?', 'Find hospice near me', 'What is free on this site?'];
 }
 
 function facilityCcnsFromPath(pathname) {
@@ -197,7 +197,9 @@ export function AskOversight() {
   const facilityLine = (f) => {
     const bits = [`${f.name} — ${f.city}, ${f.state}`];
     if (f.stars != null) bits.push(`${f.stars}★ overall`);
-    if (f.seriousHarm != null) bits.push(f.seriousHarm ? 'serious-harm citation on record' : 'no serious-harm citation on record');
+    if (f.jeopardyCount > 0) bits.push(`${f.jeopardyCount} immediate-jeopardy citation${f.jeopardyCount === 1 ? '' : 's'}`);
+    else if (f.harmCount > 0) bits.push(`${f.harmCount} actual-harm citation${f.harmCount === 1 ? '' : 's'}`);
+    else if (f.seriousHarm != null) bits.push('no serious-harm citation on record');
     return bits.join(' · ');
   };
 
