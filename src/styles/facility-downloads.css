@@ -118,6 +118,14 @@
   z-index: 1;
 }
 
+/* Post-submit confirmation for the free report email step */
+.fd-sent-note {
+  font-size: 13.5px;
+  color: var(--teal-dark, #0f766e);
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
 /* Description */
 .fd-desc {
   font-size: 15px;

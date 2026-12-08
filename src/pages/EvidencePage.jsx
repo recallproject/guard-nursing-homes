@@ -199,7 +199,7 @@ export function EvidencePage({ tokenVerified = false, ccnOverride = null }) {
         </div>
         <div className="ev-purchase-gate">
           <h2>Facility Brief — {facility.name}</h2>
-          <p>A 9-page printable brief with a decision snapshot, inspection story, staffing hours, visit checklist, and nearby comparison — built from public CMS records.</p>
+          <p>A printable brief with a decision snapshot, inspection story, staffing hours, visit checklist, and nearby comparison — built from public CMS records.</p>
           <p className="ev-value-line">Same public facts as the facility page, packaged to take on a tour. Not an attorney evidence report.</p>
           <div className="ev-purchase-options">
             <button className="ev-buy-btn" onClick={() => checkoutSingleReport(ccn, { placement: 'evidence-page' })}>
