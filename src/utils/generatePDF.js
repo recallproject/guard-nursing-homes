@@ -1,5 +1,4 @@
 import jsPDFModule from 'jspdf';
-import { BRIEF_PAGE_COUNT } from './facilityBriefContent.js';
 import { buildFamilyReportModel, FAMILY_REPORT_PAGE_COUNT } from './familyReportContent.js';
 
 const jsPDF = jsPDFModule.jsPDF || jsPDFModule;
@@ -464,8 +463,7 @@ export function generatePDF(facility, options = {}) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.4);
   setText(C.muted);
-  doc.text(`Facility Brief`, priceX + priceW / 2, priceY + 12.2, { align: 'center' });
-  doc.text(`${BRIEF_PAGE_COUNT} pages`, priceX + priceW / 2, priceY + 15.6, { align: 'center' });
+  doc.text(`Facility Brief`, priceX + priceW / 2, priceY + 13.8, { align: 'center' });
   y += ctaH + 3.2;
 
   doc.setFont('helvetica', 'normal');
