@@ -29,6 +29,7 @@ function facilityCcn(facility) {
 function useFacilityReportActions(facility, nearbyFacilities, allFacilities, antipsychoticData, placement, dataAsOf) {
   const [familyLoading, setFamilyLoading] = useState(false);
   const [emailStepOpen, setEmailStepOpen] = useState(false);
+  const [reportSentTo, setReportSentTo] = useState('');
   const [reportEmail, setReportEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [emailSubmitting, setEmailSubmitting] = useState(false);
@@ -121,8 +122,15 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
       setEmailSubmitting(false);
     }
     setEmailStepOpen(false);
+    setReportSentTo(value);
     downloadFamilyReport(value);
   };
+
+  const reportConfirmation = reportSentTo && !emailStepOpen ? (
+    <p className="fd-sent-note" role="status">
+      Your report is on its way to {reportSentTo}. It is also downloading now.
+    </p>
+  ) : null;
 
   const emailStep = emailStepOpen ? (
     <ReportEmailStep
@@ -209,6 +217,7 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     buyFacilityBrief,
     requestFamilyReport,
     emailStep,
+    reportConfirmation,
     requestFacilityBrief,
     briefEmailStep,
   };
@@ -228,6 +237,7 @@ export function FacilityCtaRail({
     familyLoading,
     requestFamilyReport,
     emailStep,
+    reportConfirmation,
     requestFacilityBrief,
     briefEmailStep,
   } = useFacilityReportActions(
@@ -269,12 +279,13 @@ export function FacilityCtaRail({
               )}
             </button>
             {emailStep}
+            {reportConfirmation}
           </div>
 
           <div className="fp-cta-item fp-cta-item--paid">
             <div className="fp-cta-item-kicker">2 · Facility Brief · $29</div>
             <ul className="fp-cta-item-bullets">
-              <li>Scannable 9-page brief (not a text wall)</li>
+              <li>Scannable brief (not a text wall)</li>
               <li>Inspection story · visit checklist · worksheet</li>
               <li>Same public facts — packaged to share</li>
             </ul>
@@ -315,6 +326,7 @@ export default function FacilityDownloads({
     familyLoading,
     requestFamilyReport,
     emailStep,
+    reportConfirmation,
     requestFacilityBrief,
     briefEmailStep,
   } = useFacilityReportActions(
@@ -368,6 +380,7 @@ export default function FacilityDownloads({
             )}
           </button>
           {emailStep}
+          {reportConfirmation}
         </div>
 
         <div className="fd-card fd-card--brief">
@@ -381,7 +394,7 @@ export default function FacilityDownloads({
           </div>
           <div className="fd-title">Facility Brief</div>
           <div className="fd-audience">$29 · printable · for families</div>
-          <p className="fd-desc">A 9-page printable brief of this facility’s public record — decision snapshot, inspection story, staffing hours, and a visit checklist with answer lines.</p>
+          <p className="fd-desc">A printable brief of this facility’s public record — decision snapshot, inspection story, staffing hours, and a visit checklist with answer lines.</p>
           <ul className="fd-bullets">
             <li>Decision snapshot and inspection story</li>
             <li>Staffing hours per resident day (HPRD)</li>
