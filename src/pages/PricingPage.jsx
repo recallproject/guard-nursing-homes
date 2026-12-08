@@ -34,7 +34,7 @@ const tiers = [
     description: 'The full decision packet for one facility',
     features: [
       'Everything in the free Family Report, in depth',
-      'Full 9-page PDF on the facility you choose',
+      'Full PDF brief on the facility you choose',
       'Inspection history, staffing, fines, and quality measures',
       'Plain-language explanation of what the record means',
       'Secure checkout through Stripe',
