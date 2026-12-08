@@ -360,6 +360,7 @@ export function useWatchlistFacilities(ccns) {
     [wantedKey]
   );
   const [byCcn, setByCcn] = useState(() => new Map());
+  const [stateFacilities, setStateFacilities] = useState([]);
   const [loading, setLoading] = useState(wanted.length > 0);
   const [error, setError] = useState(null);
 
@@ -388,6 +389,7 @@ export function useWatchlistFacilities(ccns) {
         );
         if (cancelled) return;
 
+        setStateFacilities(loaded.flatMap((stateData) => extractFacilities(stateData)));
         const map = new Map();
         for (const stateData of loaded) {
           for (const facility of extractFacilities(stateData)) {
@@ -425,5 +427,5 @@ export function useWatchlistFacilities(ccns) {
     return null;
   }, [byCcn]);
 
-  return { getFacility, loading, error };
+  return { getFacility, stateFacilities, loading, error };
 }

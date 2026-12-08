@@ -232,6 +232,214 @@ function facilityQuestions(facility) {
   return questions.slice(0, 4);
 }
 
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+function monthYear(isoDate) {
+  const match = String(isoDate || '').match(/^(\d{4})-(\d{2})-/);
+  if (!match) return '';
+  const month = MONTH_NAMES[Number(match[2]) - 1];
+  return month ? `${month} ${match[1]}` : '';
+}
+
+/**
+ * State context for one home, computed from every facility record in the
+ * same state extract when the caller supplies them (options.stateFacilities).
+ * Mirrors the plain context the Ask Oversight chat gives: how this home's
+ * rating sits in its state, how common jeopardy citations are, the typical
+ * citation count, and the average RN hours. Returns null without peers.
+ */
+export function stateContextFor(facility, peers) {
+  if (!Array.isArray(peers) || peers.length < 20) return null;
+  const state = String(facility?.state || '');
+  const sameState = peers.filter((peer) => String(peer?.state || '') === state);
+  if (sameState.length < 20) return null;
+  const context = { state, peerCount: sameState.length };
+  const stars = num(facility?.stars);
+  const rated = sameState
+    .map((peer) => num(peer?.stars))
+    .filter((value) => value != null && value > 0);
+  if (stars != null && stars > 0 && rated.length >= 20) {
+    const lower = rated.filter((value) => value < stars).length;
+    context.percentRatedLower = Math.round((lower / rated.length) * 100);
+  }
+  const withJeopardy = sameState.filter((peer) => (num(peer?.jeopardy_count) || 0) > 0).length;
+  context.percentWithJeopardy = Math.round((withJeopardy / sameState.length) * 100);
+  const defs = sameState
+    .map((peer) => num(peer?.total_deficiencies))
+    .filter((value) => value != null)
+    .sort((a, b) => a - b);
+  if (defs.length) context.medianDeficiencies = defs[Math.floor(defs.length / 2)];
+  const rns = sameState
+    .map((peer) => num(peer?.rn_hprd))
+    .filter((value) => value != null);
+  if (rns.length) {
+    context.avgRnHprd = rns.reduce((sum, value) => sum + value, 0) / rns.length;
+  }
+  return context;
+}
+
+function penaltySummary(facility) {
+  const timeline = Array.isArray(facility?.penalty_timeline) ? facility.penalty_timeline : [];
+  const fines = timeline
+    .filter((item) => item?.type === 'Fine' && num(item?.amount) != null)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const denials = timeline.filter((item) => item?.type === 'Payment Denial');
+  const denialDays = denials.reduce((sum, item) => sum + (num(item?.denial_days) || 0), 0);
+  return { fines, denials, denialDays };
+}
+
+/**
+ * The guidance layer: a plain-English read of one home's record, written
+ * for a family deciding where to visit first and what to press on.
+ * Describes the record and what to verify; it does not rank the homes
+ * or pick one, which stays the family's call.
+ */
+function homeGuide(facility, context) {
+  const sentences = [];
+  const stars = num(facility?.stars);
+  const inspection = num(facility?.inspection_stars);
+  const staffing = num(facility?.staffing_stars);
+  const quality = num(facility?.quality_stars);
+  const ij = num(facility?.jeopardy_count) || 0;
+  const harm = num(facility?.harm_count) || 0;
+  const complaints = num(facility?.complaint_investigations);
+  const finesTotal = num(facility?.total_fines) || 0;
+  const rn = num(facility?.rn_hprd);
+  const weekendRn = num(facility?.weekend_rn_hprd);
+  const sff = hasSffFlag(facility);
+  const abuse = hasAbuseFlag(facility);
+  const state = String(facility?.state || '');
+
+  if (stars != null && stars > 0) {
+    const parts = [];
+    if (inspection != null) parts.push(`inspection ${inspection} of 5`);
+    if (staffing != null) parts.push(`staffing ${staffing} of 5`);
+    if (quality != null) parts.push(`quality ${quality} of 5`);
+    let line = `Rated ${stars} of 5 overall${parts.length ? ` (${parts.join(', ')})` : ''}.`;
+    if (context?.percentRatedLower != null) {
+      if (context.percentRatedLower === 0) {
+        line += ` No rated ${state} home in this extract scores lower.`;
+      } else if (context.percentRatedLower <= 40) {
+        line += ` Only ${context.percentRatedLower}% of rated ${state} homes score lower.`;
+      } else if (context.percentRatedLower >= 60) {
+        line += ` ${context.percentRatedLower}% of rated ${state} homes score lower, which puts it in the top part of the state.`;
+      } else {
+        line += ` ${context.percentRatedLower}% of rated ${state} homes score lower.`;
+      }
+    }
+    sentences.push(line);
+  }
+
+  if (sff) {
+    sentences.push('CMS lists this home as a Special Focus Facility, the program for homes with a history of serious problems that have not stayed fixed.');
+  }
+  if (ij > 0) {
+    sentences.push(`${ij} Immediate Jeopardy citation${ij === 1 ? '' : 's'} in this extract. Immediate Jeopardy is the most serious finding type, a situation that put residents at risk of serious harm${context ? `; ${context.percentWithJeopardy}% of ${state} homes have one` : ''}.`);
+  }
+  if (harm > 0 && ij === 0) {
+    sentences.push(`${harm} citation${harm === 1 ? '' : 's'} involved actual harm to a resident.`);
+  }
+  if (abuse) {
+    sentences.push('Care Compare shows an abuse icon for this home, which marks a cited abuse or neglect finding.');
+  }
+
+  if (complaints != null) {
+    if (complaints >= 25) {
+      sentences.push(`${complaints} complaint investigations in this extract, a high count. These are visits triggered by someone reporting a problem.`);
+    } else if (complaints <= 5) {
+      sentences.push(`Only ${complaints} complaint investigations in this extract.`);
+    } else {
+      sentences.push(`${complaints} complaint investigations in this extract.`);
+    }
+  }
+  const categories = Array.isArray(facility?.top_categories) ? facility.top_categories : [];
+  if (categories.length >= 2) {
+    sentences.push(`Citations cluster in ${categories[0][0]} (${categories[0][1]}) and ${categories[1][0]} (${categories[1][1]}).`);
+  } else if (categories.length === 1) {
+    sentences.push(`Citations cluster in ${categories[0][0]} (${categories[0][1]}).`);
+  }
+  const deficiencies = num(facility?.total_deficiencies);
+  if (deficiencies != null && context?.medianDeficiencies != null) {
+    sentences.push(`The typical ${state} home in this extract has ${context.medianDeficiencies} citations; this home has ${deficiencies}.`);
+  }
+
+  const penalties = penaltySummary(facility);
+  if (finesTotal > 0 || penalties.denials.length) {
+    const bits = [];
+    if (finesTotal > 0) {
+      bits.push(`fines total ${money(finesTotal)}`);
+      const latest = penalties.fines[0];
+      if (latest && monthYear(latest.date)) {
+        bits.push(`the most recent was ${money(num(latest.amount))} in ${monthYear(latest.date)}`);
+      }
+    }
+    if (penalties.denials.length) {
+      bits.push(`${penalties.denials.length} payment denial${penalties.denials.length === 1 ? '' : 's'}${penalties.denialDays ? ` covering ${penalties.denialDays} days` : ''}, when Medicare withheld payment for new admissions`);
+    }
+    sentences.push(`Penalties: ${bits.join('; ')}.`);
+  } else {
+    sentences.push('No fines or payment denials in this extract.');
+  }
+
+  if (rn != null) {
+    let line = `Reports ${rn.toFixed(2)} RN hours per resident day`;
+    if (context?.avgRnHprd != null) {
+      line += `, against a ${state} average of ${context.avgRnHprd.toFixed(2)}`;
+    }
+    if (weekendRn != null) {
+      line += `. Weekend RN hours are ${weekendRn.toFixed(2)}`;
+    }
+    sentences.push(`${line}.`);
+  }
+
+  const watch = [];
+  if (sff) watch.push('Ask for the Special Focus Facility improvement plan and the result of the most recent survey.');
+  if (ij > 0) watch.push('Ask what the Immediate Jeopardy citations were, and what is different on the unit now.');
+  if (complaints != null && complaints >= 25) watch.push('With this many complaint investigations, ask how complaints are logged, answered, and tracked over time.');
+  if (rn != null && context?.avgRnHprd != null && rn < context.avgRnHprd * 0.75) {
+    watch.push('RN coverage is well under the state average. Ask who is in the building at night and on weekends.');
+  } else if (rn != null && rn < 0.4) {
+    watch.push('RN coverage is thin. Ask which shifts have a registered nurse in the building.');
+  }
+  if (finesTotal >= 20000) watch.push('Ask which penalties are still open and what was corrected after them.');
+  if (facility?.ownership_changed_recently) watch.push('Ownership changed recently. Ask who is in charge day to day since the change.');
+  const weight = qmPercent(facility, 'ls', '404');
+  if (weight != null && weight >= 8) watch.push('Weight loss runs high here. Ask how meals, dining help, and weight checks work.');
+
+  const strengths = [];
+  if (stars != null && stars >= 4) strengths.push(`Overall rating of ${stars} of 5.`);
+  if (ij === 0 && harm === 0) strengths.push('No Immediate Jeopardy or actual-harm citations in this extract.');
+  if (finesTotal === 0 && !penalties.denials.length) strengths.push('No fines or payment denials in this extract.');
+  if (quality != null && quality >= 4) strengths.push(`Quality measures are a strength at ${quality} of 5.`);
+  if (complaints != null && complaints <= 5) strengths.push(`Very few complaint investigations (${complaints}).`);
+  if (rn != null && context?.avgRnHprd != null && rn >= context.avgRnHprd) {
+    strengths.push(`RN hours at or above the ${state} average.`);
+  }
+  const falls = qmPercent(facility, 'ls', '410');
+  if (falls != null && falls === 0) strengths.push('No falls with major injury reported for long-stay residents.');
+
+  let bottomLine;
+  if (sff || ij > 0) {
+    bottomLine = 'The serious citations are the story here. Get answers on those before anything else.';
+  } else if (stars != null && stars <= 2) {
+    bottomLine = 'A weak record overall. Go in asking what has changed, and check the answers against what you see on the unit.';
+  } else if (stars != null && stars >= 4 && finesTotal === 0) {
+    bottomLine = 'A strong record on paper. The visit is about confirming the building matches it.';
+  } else {
+    bottomLine = 'A middle record. The details below, and what you see on the visit, carry the decision.';
+  }
+
+  return {
+    bottomLine,
+    summary: sentences.join(' '),
+    watchItems: watch.slice(0, 3),
+    strengths: strengths.slice(0, 4),
+  };
+}
+
 function shortNames(facilities) {
   const labels = facilities.map((facility) => displayName(facility?.name) || `CCN ${facility?.ccn || ''}`.trim());
   const counts = new Map();
@@ -476,6 +684,21 @@ export function buildCompareBriefModel(facilities, options = {}) {
         'Ask how call lights and fall huddles work at night.',
       ),
     },
+    {
+      id: 'complaints',
+      label: 'complaint investigations',
+      required: false,
+      minGap: 10,
+      read: (facility) => num(facility?.complaint_investigations),
+      narrate: (rows, values) => narrateSpread(
+        rows,
+        values,
+        (value) => String(Math.round(value)),
+        'complaint investigations',
+        false,
+        'Ask how complaints are logged, answered, and what changed after them.',
+      ),
+    },
   ];
 
   const differences = [
@@ -533,6 +756,11 @@ export function buildCompareBriefModel(facilities, options = {}) {
     noMaterialDifference: materialCount
       ? ''
       : 'Not enough comparable information to describe a material difference across the CMS fields checked. A small gap is left off this page instead of being described as equal.',
+    homeGuides: homes.map((home) => ({
+      ccn: home.ccn,
+      name: home.tableName || home.shortName,
+      ...homeGuide(home.facility, stateContextFor(home.facility, options.stateFacilities)),
+    })),
     sharedQuestions: SHARED_TOUR_QUESTIONS,
     facilityQuestions: homes.map((home) => ({
       ccn: home.ccn,
