@@ -37,9 +37,13 @@ describe('P0 facility Downloads conversion', () => {
     assert.match(rail, /generatePDF\(facility/);
     assert.match(rail, /checkoutSingleReport\(ccn, \{ placement \}\)/);
     assert.match(rail, /Download Family Report \(Free\)/);
-    assert.match(rail, /Email delivery is temporarily unavailable/);
+    assert.match(rail, /requestFamilyReport = \(\) => \{\s*downloadFamilyReport\(\);\s*\}/);
     assert.doesNotMatch(rail, /sendFreeReportCopy/);
+    assert.doesNotMatch(rail, /send-free-report/);
     assert.doesNotMatch(rail, /pdfBase64/);
+    assert.doesNotMatch(rail, /on its way/);
+    assert.doesNotMatch(rail, /Send & download/);
+    assert.doesNotMatch(rail, /Email me my report/);
     assert.match(rail, /Buy Facility Brief \(\$29\)/);
     assert.doesNotMatch(rail, /buy\.stripe\.com/);
     assert.doesNotMatch(rail, /attorney/i);

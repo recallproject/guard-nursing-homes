@@ -12,8 +12,8 @@ export default function ReportEmailStep({
   error,
   onSubmit,
   submitting = false,
-  label = 'Email me my report and occasional Oversight updates.',
-  submitLabel = 'Send & download',
+  label = 'Email me occasional Oversight updates.',
+  submitLabel = 'Continue',
 }) {
   const inputId = useId();
   return (

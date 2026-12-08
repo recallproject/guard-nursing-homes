@@ -1,8 +1,10 @@
 /**
- * Email capture for the free Family Report download.
+ * Optional list signup before paid checkout.
  *
  * Posts to a dedicated Formspree form when VITE_FORMSPREE_LIST_ID is set,
  * using the same endpoint pattern as formspreeEndpoint (care-at-home).
+ * Formspree notifies the form owner by email. This is not a silent store,
+ * and the free Family Report does not use it.
  *
  * Capture is fire-and-forget by design: when the env var is unset or the post
  * fails, callers must still hand the family their free report. This helper
@@ -19,21 +21,6 @@ export function reportListEndpoint(env = import.meta.env) {
   const id = String(env?.VITE_FORMSPREE_LIST_ID || '').trim();
   if (!/^[a-z0-9]+$/i.test(id)) return '';
   return `https://formspree.io/f/${id}`;
-}
-
-/**
- * Free-report email delivery is temporarily disabled. This helper does
- * not call /api/send-free-report and never throws, so a download can
- * still finish. Callers should tell the family that email delivery is
- * unavailable and that the file is downloading on this device.
- */
-export async function sendFreeReportCopy() {
-  return {
-    ok: false,
-    mode: 'disabled',
-    status: 503,
-    error: 'Email delivery is temporarily unavailable',
-  };
 }
 
 export async function captureReportEmail(email, context = {}, { endpoint, fetchImpl = fetch } = {}) {

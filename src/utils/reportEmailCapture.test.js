@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { captureReportEmail, reportListEndpoint, sendFreeReportCopy } from './reportEmailCapture.js';
+import { captureReportEmail, reportListEndpoint } from './reportEmailCapture.js';
 
 describe('reportListEndpoint', () => {
   it('builds the Formspree URL from VITE_FORMSPREE_LIST_ID', () => {
@@ -14,23 +14,6 @@ describe('reportListEndpoint', () => {
     assert.equal(reportListEndpoint({}), '');
     assert.equal(reportListEndpoint({ VITE_FORMSPREE_LIST_ID: '' }), '');
     assert.equal(reportListEndpoint({ VITE_FORMSPREE_LIST_ID: 'not a valid id!' }), '');
-  });
-});
-
-describe('sendFreeReportCopy', () => {
-  it('does not call the network while email delivery is disabled', async () => {
-    let called = false;
-    const result = await sendFreeReportCopy('family@example.com', {
-      ccn: '235504',
-      facilityName: '<script>',
-      pdfBase64: 'abc',
-    }, {
-      fetchImpl: async () => { called = true; return { ok: true }; },
-    });
-    assert.equal(called, false);
-    assert.equal(result.ok, false);
-    assert.equal(result.mode, 'disabled');
-    assert.equal(result.status, 503);
   });
 });
 

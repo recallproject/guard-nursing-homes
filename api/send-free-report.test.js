@@ -21,7 +21,7 @@ function mockRes() {
   };
 }
 
-test('POST is disabled and does not accept a mail payload', async () => {
+test('POST refuses to send a free report and does not report success', async () => {
   const res = mockRes();
   await handler({
     method: 'POST',
@@ -32,9 +32,9 @@ test('POST is disabled and does not accept a mail payload', async () => {
       pdfBase64: 'JVBERi0=',
     },
   }, res);
-  assert.equal(res.statusCode, 503);
+  assert.equal(res.statusCode, 410);
   assert.equal(res.headers['Cache-Control'], 'no-store');
-  assert.match(res.body.error, /temporarily unavailable/i);
+  assert.match(res.body.error, /removed/i);
   assert.equal(res.body.ok, undefined);
   assert.equal(res.body.skipped, undefined);
 });

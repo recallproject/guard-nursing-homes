@@ -28,11 +28,6 @@ function facilityCcn(facility) {
 
 function useFacilityReportActions(facility, nearbyFacilities, allFacilities, antipsychoticData, placement, dataAsOf) {
   const [familyLoading, setFamilyLoading] = useState(false);
-  const [emailStepOpen, setEmailStepOpen] = useState(false);
-  const [reportSentTo, setReportSentTo] = useState('');
-  const [reportEmail, setReportEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
-  const [emailSubmitting, setEmailSubmitting] = useState(false);
   const [briefStepOpen, setBriefStepOpen] = useState(false);
   const [briefEmail, setBriefEmail] = useState('');
   const [briefEmailError, setBriefEmailError] = useState('');
@@ -72,62 +67,11 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     }, 100);
   };
 
-  // First click on the free download opens the email step (when the list
-  // form is configured). Submitting posts the email fire-and-forget and then
-  // downloads either way — a failed or unconfigured post never blocks
-  // a family from the free report.
+  // The free Family Report downloads in the browser. It does not collect
+  // an address and it does not send email.
   const requestFamilyReport = () => {
-    if (!facility || familyLoading) return;
-    if (!emailCaptureEnabled) {
-      downloadFamilyReport();
-      return;
-    }
-    setEmailStepOpen(true);
-  };
-
-  const submitReportEmail = async (e) => {
-    e.preventDefault();
-    const value = reportEmail.trim();
-    if (!EMAIL_RE.test(value)) {
-      setEmailError('Please enter a valid email address.');
-      return;
-    }
-    setEmailError('');
-    setEmailSubmitting(true);
-    try {
-      await captureReportEmail(value, {
-        ccn: facilityCcn(facility),
-        facility: facility?.name || '',
-        state: facility?.state || '',
-        placement,
-      });
-    } catch {
-      // Capture is fire-and-forget — the download proceeds either way.
-    } finally {
-      setEmailSubmitting(false);
-    }
-    setEmailStepOpen(false);
-    setReportSentTo(value);
     downloadFamilyReport();
   };
-
-  const reportConfirmation = reportSentTo && !emailStepOpen ? (
-    <p className="fd-sent-note" role="status">
-      Email delivery is temporarily unavailable. Your report is downloading now.
-    </p>
-  ) : null;
-
-  const emailStep = emailStepOpen ? (
-    <ReportEmailStep
-      email={reportEmail}
-      onEmailChange={setReportEmail}
-      error={emailError}
-      onSubmit={submitReportEmail}
-      submitting={emailSubmitting}
-      label="Save my email for occasional Oversight updates. The report downloads to this device."
-      submitLabel="Download"
-    />
-  ) : null;
 
   const buyFacilityBrief = () => {
     if (!facility) return;
@@ -203,8 +147,6 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     downloadFamilyReport,
     buyFacilityBrief,
     requestFamilyReport,
-    emailStep,
-    reportConfirmation,
     requestFacilityBrief,
     briefEmailStep,
   };
@@ -223,8 +165,6 @@ export function FacilityCtaRail({
   const {
     familyLoading,
     requestFamilyReport,
-    emailStep,
-    reportConfirmation,
     requestFacilityBrief,
     briefEmailStep,
   } = useFacilityReportActions(
@@ -265,8 +205,6 @@ export function FacilityCtaRail({
                 </>
               )}
             </button>
-            {emailStep}
-            {reportConfirmation}
           </div>
 
           <div className="fp-cta-item fp-cta-item--paid">
@@ -312,8 +250,6 @@ export default function FacilityDownloads({
   const {
     familyLoading,
     requestFamilyReport,
-    emailStep,
-    reportConfirmation,
     requestFacilityBrief,
     briefEmailStep,
   } = useFacilityReportActions(
@@ -366,8 +302,6 @@ export default function FacilityDownloads({
               </>
             )}
           </button>
-          {emailStep}
-          {reportConfirmation}
         </div>
 
         <div className="fd-card fd-card--brief">
