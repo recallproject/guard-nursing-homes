@@ -274,26 +274,46 @@ export function generateCompareBriefPDF(facilities, options = {}) {
     y = top + h + 3;
   }
 
-  // Page 1: homes, then the scorecard. No cover essay.
-  setText(C.tealDeep);
+  // Page 1 masthead: a navy band with the shield mark and the brand, so the
+  // document opens like a report, not a printout. Same brand language as the
+  // Facility Brief (navy, teal, the wordmark), drawn with PDF primitives.
+  const bandH = 17;
+  setFill(C.navy);
+  doc.rect(MX, y, W, bandH, 'F');
+  const sx = MX + 5;
+  const sy = y + 4.6;
+  setDraw(C.teal);
+  doc.setLineWidth(0.55);
+  doc.lines([[6.4, 0], [0, 3.4], [-3.2, 3.4], [-3.2, -3.4]], sx, sy, [1, 1], 'S', true);
+  doc.lines([[1.2, 1.3], [2.1, -2.3]], sx + 1.6, sy + 3.2, [1, 1], 'S', false);
+  setText(C.white);
   doc.setFont(FONT, 'bold');
-  doc.setFontSize(8.5);
-  doc.text(PRODUCT_LABEL.toUpperCase(), MX, y);
-  setText(C.muted);
+  doc.setFontSize(13);
+  doc.text('The Oversight Report', MX + 15, y + 7.6);
   doc.setFont(FONT, 'normal');
   doc.setFontSize(8.5);
-  doc.text(pdfSafeText(`CMS data as of ${model.dataAsOfLabel}`), MX + W, y, { align: 'right' });
-  y += 8;
+  setText(C.faint);
+  doc.text('oversightreports.com', MX + 15, y + 12.6);
+  setText(C.white);
+  doc.setFont(FONT, 'bold');
+  doc.setFontSize(10);
+  doc.text(PRODUCT_LABEL.toUpperCase(), MX + W - 5, y + 7.6, { align: 'right' });
+  doc.setFont(FONT, 'normal');
+  doc.setFontSize(8.5);
+  setText(C.faint);
+  doc.text(pdfSafeText(`CMS data as of ${model.dataAsOfLabel}`), MX + W - 5, y + 12.6, { align: 'right' });
+  y += bandH + 11;
   setText(C.navy);
   doc.setFont(FONT, 'bold');
   doc.setFontSize(22);
-  doc.text(pdfSafeText(`${model.count} nursing homes`), MX, y);
-  y += 6;
+  const titleLines = wrap(`${model.count} nursing homes, side by side`, W, 22, 'bold');
+  doc.text(titleLines, MX, y);
+  y += titleLines.length * 8.4 + 1;
   setText(C.muted);
   doc.setFont(FONT, 'normal');
   doc.setFontSize(10);
   const lede = wrap(
-    `Generated ${model.reportDateLabel}. A scorecard and visit questions. This document does not pick a home.`,
+    `Report date ${model.reportDateLabel}. A guided comparison from public CMS records: the scorecard, a plain-English read of each home, and the questions to ask on your visit. This document does not pick a home.`,
     W,
     10,
     'normal',
