@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { generatePDF } from '../utils/generatePDF';
 import { checkoutSingleReport } from '../utils/stripe';
 import { trackDownload } from '../utils/analytics';
-import { captureReportEmail, reportListEndpoint, sendFreeReportCopy } from '../utils/reportEmailCapture';
+import { captureReportEmail, reportListEndpoint } from '../utils/reportEmailCapture';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '../data/contact';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
 import ReportEmailStep from './ReportEmailStep';
@@ -47,7 +47,7 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     }
   };
 
-  const downloadFamilyReport = (emailForCopy = '') => {
+  const downloadFamilyReport = () => {
     if (!facility || familyLoading) return;
     trackDownload('family', {
       ccn: facilityCcn(facility),
@@ -63,21 +63,6 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
         const cleanName = String(facility.name || 'Facility').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50);
         const ccn = facilityCcn(facility);
         doc.save(`Family_Report_${cleanName}${ccn ? `_${ccn}` : ''}.pdf`);
-        if (emailForCopy) {
-          // The form promised "Email me my report" — send the same PDF
-          // to the address we just captured. Fire-and-forget.
-          const bytes = new Uint8Array(doc.output('arraybuffer'));
-          let binary = '';
-          const chunk = 0x8000;
-          for (let i = 0; i < bytes.length; i += chunk) {
-            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-          }
-          sendFreeReportCopy(emailForCopy, {
-            ccn,
-            facilityName: facility.name || '',
-            pdfBase64: btoa(binary),
-          });
-        }
       } catch (err) {
         console.error('Family Report PDF failed:', err);
         alert('Failed to generate report. Please try again.');
@@ -123,12 +108,12 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     }
     setEmailStepOpen(false);
     setReportSentTo(value);
-    downloadFamilyReport(value);
+    downloadFamilyReport();
   };
 
   const reportConfirmation = reportSentTo && !emailStepOpen ? (
     <p className="fd-sent-note" role="status">
-      Your report is on its way to {reportSentTo}. It is also downloading now.
+      Email delivery is temporarily unavailable. Your report is downloading now.
     </p>
   ) : null;
 
@@ -139,6 +124,8 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
       error={emailError}
       onSubmit={submitReportEmail}
       submitting={emailSubmitting}
+      label="Save my email for occasional Oversight updates. The report downloads to this device."
+      submitLabel="Download"
     />
   ) : null;
 

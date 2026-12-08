@@ -22,25 +22,18 @@ export function reportListEndpoint(env = import.meta.env) {
 }
 
 /**
- * Email the visitor the free Family Report they just downloaded, as the
- * download form promises ("Email me my report"). The browser posts the
- * PDF it generated to /api/send-free-report, which validates it and
- * relays it via Resend. Fire-and-forget: never throws, never blocks
- * the download.
+ * Free-report email delivery is temporarily disabled. This helper does
+ * not call /api/send-free-report and never throws, so a download can
+ * still finish. Callers should tell the family that email delivery is
+ * unavailable and that the file is downloading on this device.
  */
-export async function sendFreeReportCopy(email, { ccn = '', facilityName = '', pdfBase64 = '' } = {}, { fetchImpl = fetch } = {}) {
-  const to = String(email || '').trim();
-  if (!to || !pdfBase64) return { ok: false, mode: 'skipped' };
-  try {
-    const response = await fetchImpl('/api/send-free-report', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ email: to, ccn, facilityName, pdfBase64 }),
-    });
-    return { ok: Boolean(response?.ok), mode: 'resend' };
-  } catch {
-    return { ok: false, mode: 'error' };
-  }
+export async function sendFreeReportCopy() {
+  return {
+    ok: false,
+    mode: 'disabled',
+    status: 503,
+    error: 'Email delivery is temporarily unavailable',
+  };
 }
 
 export async function captureReportEmail(email, context = {}, { endpoint, fetchImpl = fetch } = {}) {

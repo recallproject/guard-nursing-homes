@@ -139,6 +139,8 @@ function CompareFacilityCtas({ facility }) {
           error={emailError}
           onSubmit={submitReportEmail}
           submitting={emailSubmitting}
+          label="Save my email for occasional Oversight updates. The report downloads to this device."
+          submitLabel="Download"
         />
       )}
       <Link to={`/facility/${ccn}`} className="watchlist-compare-cta watchlist-compare-cta--link">
