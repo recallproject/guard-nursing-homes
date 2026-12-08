@@ -4,7 +4,13 @@ import { generateComparisonPDF } from '../utils/generateComparisonPDF';
 import { checkoutCompareBrief } from '../utils/stripe';
 import { compareBriefOfferForCount } from '../utils/compareBriefOffer';
 import { track, trackDownload } from '../utils/analytics';
-import { captureReportEmail, reportListEndpoint } from '../utils/reportEmailCapture';
+import {
+  FREE_REPORT_SIGNUP_BUTTON,
+  FREE_REPORT_SIGNUP_LABEL,
+  FREE_REPORT_SIGNUP_MISSED,
+  captureReportEmail,
+  reportListEndpoint,
+} from '../utils/reportEmailCapture';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
 import ReportEmailStep from './ReportEmailStep';
 
@@ -49,11 +55,11 @@ function MetricSheet({ row, onClose }) {
 
 function CompareFacilityCtas({ facility }) {
   const [familyLoading, setFamilyLoading] = useState(false);
-  const [emailStepOpen, setEmailStepOpen] = useState(false);
+  const [familyStepOpen, setFamilyStepOpen] = useState(false);
   const [reportEmail, setReportEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [emailSubmitting, setEmailSubmitting] = useState(false);
-  const emailCaptureEnabled = Boolean(reportListEndpoint());
+  const [reportNotice, setReportNotice] = useState('');
   const ccn = facility?.ccn || '';
 
   const downloadFamilyReport = () => {
@@ -79,15 +85,10 @@ function CompareFacilityCtas({ facility }) {
     }, 100);
   };
 
-  // Same email step as the facility page: capture is fire-and-forget and the
-  // download proceeds whether the post succeeds, fails, or is unconfigured.
   const requestFamilyReport = () => {
     if (!facility || familyLoading) return;
-    if (!emailCaptureEnabled) {
-      downloadFamilyReport();
-      return;
-    }
-    setEmailStepOpen(true);
+    setReportNotice('');
+    setFamilyStepOpen(true);
   };
 
   const submitReportEmail = async (e) => {
@@ -99,19 +100,24 @@ function CompareFacilityCtas({ facility }) {
     }
     setEmailError('');
     setEmailSubmitting(true);
+    let saved = false;
     try {
-      await captureReportEmail(value, {
+      const result = await captureReportEmail(value, {
+        subject: 'Family Report download — Oversight updates signup',
+        source: 'family-report-download',
         ccn,
         facility: facility?.name || '',
         state: facility?.state || '',
         placement: 'watchlist-compare',
       });
+      saved = Boolean(result?.ok);
     } catch {
-      // Capture is fire-and-forget — the download proceeds either way.
+      saved = false;
     } finally {
       setEmailSubmitting(false);
     }
-    setEmailStepOpen(false);
+    setFamilyStepOpen(false);
+    setReportNotice(saved ? '' : FREE_REPORT_SIGNUP_MISSED);
     downloadFamilyReport();
   };
 
@@ -132,15 +138,21 @@ function CompareFacilityCtas({ facility }) {
       >
         {familyLoading ? 'Generating…' : 'Download Family Report (Free)'}
       </button>
-      {emailStepOpen && (
+      {familyStepOpen && (
         <ReportEmailStep
           email={reportEmail}
           onEmailChange={setReportEmail}
           error={emailError}
           onSubmit={submitReportEmail}
           submitting={emailSubmitting}
+          label={FREE_REPORT_SIGNUP_LABEL}
+          submitLabel={FREE_REPORT_SIGNUP_BUTTON}
+          submittingLabel="Downloading…"
         />
       )}
+      {reportNotice && !familyStepOpen ? (
+        <p className="watchlist-compare-ctas-line" role="status">{reportNotice}</p>
+      ) : null}
       <Link to={`/facility/${ccn}`} className="watchlist-compare-cta watchlist-compare-cta--link">
         View full report
       </Link>

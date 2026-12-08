@@ -31,6 +31,13 @@ describe('Favorites compare UX v2 wiring', () => {
     assert.match(view, /FREE_VS_PAID_COPY/);
     assert.match(view, /Download free comparison/);
     assert.match(view, /Download Family Report \(Free\)/);
+    assert.match(view, /FREE_REPORT_SIGNUP_LABEL/);
+    assert.match(view, /source: 'family-report-download'/);
+    assert.match(view, /placement: 'watchlist-compare'/);
+    assert.doesNotMatch(view, /send-free-report/);
+    assert.doesNotMatch(view, /on its way/);
+    assert.doesNotMatch(view, /Send & download/);
+    assert.doesNotMatch(view, /Email me my report/);
     assert.match(view, /Get Compare Brief/);
     assert.match(view, /\$49 for 2 homes or \$69 for 3 homes/);
     assert.match(view, /See sample/);

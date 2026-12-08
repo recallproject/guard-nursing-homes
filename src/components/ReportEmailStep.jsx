@@ -2,9 +2,7 @@ import { useId } from 'react';
 import '../styles/report-email-step.css';
 
 /**
- * Small email step shown before a free Family Report download starts.
- * The parent owns the email state and the submit handler; the handler
- * posts fire-and-forget and always proceeds to the download afterwards.
+ * Small email step. The parent owns the address and the submit handler.
  */
 export default function ReportEmailStep({
   email,
@@ -12,8 +10,9 @@ export default function ReportEmailStep({
   error,
   onSubmit,
   submitting = false,
-  label = 'Email me my report and occasional Oversight updates.',
-  submitLabel = 'Send & download',
+  label = 'Email me occasional Oversight updates.',
+  submitLabel = 'Continue',
+  submittingLabel = 'Sending…',
 }) {
   const inputId = useId();
   return (
@@ -33,7 +32,7 @@ export default function ReportEmailStep({
           onChange={(e) => onEmailChange(e.target.value)}
         />
         <button type="submit" className="res-submit" disabled={submitting}>
-          {submitting ? 'Sending…' : submitLabel}
+          {submitting ? submittingLabel : submitLabel}
         </button>
       </div>
       {error && <p className="res-error" role="alert">{error}</p>}

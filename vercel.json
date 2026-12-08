@@ -64,6 +64,12 @@
       ]
     },
     {
+      "source": "/api/send-free-report",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
       "source": "/deficiency_details/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=3600" },

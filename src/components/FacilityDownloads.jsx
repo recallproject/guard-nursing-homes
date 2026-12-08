@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { generatePDF } from '../utils/generatePDF';
 import { checkoutSingleReport } from '../utils/stripe';
 import { trackDownload } from '../utils/analytics';
-import { captureReportEmail, reportListEndpoint, sendFreeReportCopy } from '../utils/reportEmailCapture';
+import {
+  FREE_REPORT_SIGNUP_BUTTON,
+  FREE_REPORT_SIGNUP_LABEL,
+  FREE_REPORT_SIGNUP_MISSED,
+  captureReportEmail,
+  reportListEndpoint,
+} from '../utils/reportEmailCapture';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '../data/contact';
 import { FREE_VS_PAID_COPY } from './facilityReportCopy';
 import ReportEmailStep from './ReportEmailStep';
@@ -28,11 +34,11 @@ function facilityCcn(facility) {
 
 function useFacilityReportActions(facility, nearbyFacilities, allFacilities, antipsychoticData, placement, dataAsOf) {
   const [familyLoading, setFamilyLoading] = useState(false);
-  const [emailStepOpen, setEmailStepOpen] = useState(false);
-  const [reportSentTo, setReportSentTo] = useState('');
+  const [familyStepOpen, setFamilyStepOpen] = useState(false);
   const [reportEmail, setReportEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [emailSubmitting, setEmailSubmitting] = useState(false);
+  const [reportNotice, setReportNotice] = useState('');
   const [briefStepOpen, setBriefStepOpen] = useState(false);
   const [briefEmail, setBriefEmail] = useState('');
   const [briefEmailError, setBriefEmailError] = useState('');
@@ -47,7 +53,7 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     }
   };
 
-  const downloadFamilyReport = (emailForCopy = '') => {
+  const downloadFamilyReport = () => {
     if (!facility || familyLoading) return;
     trackDownload('family', {
       ccn: facilityCcn(facility),
@@ -63,21 +69,6 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
         const cleanName = String(facility.name || 'Facility').replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50);
         const ccn = facilityCcn(facility);
         doc.save(`Family_Report_${cleanName}${ccn ? `_${ccn}` : ''}.pdf`);
-        if (emailForCopy) {
-          // The form promised "Email me my report" — send the same PDF
-          // to the address we just captured. Fire-and-forget.
-          const bytes = new Uint8Array(doc.output('arraybuffer'));
-          let binary = '';
-          const chunk = 0x8000;
-          for (let i = 0; i < bytes.length; i += chunk) {
-            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-          }
-          sendFreeReportCopy(emailForCopy, {
-            ccn,
-            facilityName: facility.name || '',
-            pdfBase64: btoa(binary),
-          });
-        }
       } catch (err) {
         console.error('Family Report PDF failed:', err);
         alert('Failed to generate report. Please try again.');
@@ -87,17 +78,13 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     }, 100);
   };
 
-  // First click on the free download opens the email step (when the list
-  // form is configured). Submitting posts the email fire-and-forget and then
-  // downloads either way — a failed or unconfigured post never blocks
-  // a family from the free report.
+  // One address, then the PDF downloads on this device. A missing list
+  // form or a failed post does not block the download and does not
+  // promise an emailed copy.
   const requestFamilyReport = () => {
     if (!facility || familyLoading) return;
-    if (!emailCaptureEnabled) {
-      downloadFamilyReport();
-      return;
-    }
-    setEmailStepOpen(true);
+    setReportNotice('');
+    setFamilyStepOpen(true);
   };
 
   const submitReportEmail = async (e) => {
@@ -109,37 +96,42 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     }
     setEmailError('');
     setEmailSubmitting(true);
+    let saved = false;
     try {
-      await captureReportEmail(value, {
+      const result = await captureReportEmail(value, {
+        subject: 'Family Report download — Oversight updates signup',
+        source: 'family-report-download',
         ccn: facilityCcn(facility),
         facility: facility?.name || '',
         state: facility?.state || '',
         placement,
       });
+      saved = Boolean(result?.ok);
     } catch {
-      // Capture is fire-and-forget — the download proceeds either way.
+      saved = false;
     } finally {
       setEmailSubmitting(false);
     }
-    setEmailStepOpen(false);
-    setReportSentTo(value);
-    downloadFamilyReport(value);
+    setFamilyStepOpen(false);
+    setReportNotice(saved ? '' : FREE_REPORT_SIGNUP_MISSED);
+    downloadFamilyReport();
   };
 
-  const reportConfirmation = reportSentTo && !emailStepOpen ? (
-    <p className="fd-sent-note" role="status">
-      Your report is on its way to {reportSentTo}. It is also downloading now.
-    </p>
-  ) : null;
-
-  const emailStep = emailStepOpen ? (
+  const familyEmailStep = familyStepOpen ? (
     <ReportEmailStep
       email={reportEmail}
       onEmailChange={setReportEmail}
       error={emailError}
       onSubmit={submitReportEmail}
       submitting={emailSubmitting}
+      label={FREE_REPORT_SIGNUP_LABEL}
+      submitLabel={FREE_REPORT_SIGNUP_BUTTON}
+      submittingLabel="Downloading…"
     />
+  ) : null;
+
+  const familyNotice = reportNotice && !familyStepOpen ? (
+    <p className="fd-sent-note" role="status">{reportNotice}</p>
   ) : null;
 
   const buyFacilityBrief = () => {
@@ -216,8 +208,8 @@ function useFacilityReportActions(facility, nearbyFacilities, allFacilities, ant
     downloadFamilyReport,
     buyFacilityBrief,
     requestFamilyReport,
-    emailStep,
-    reportConfirmation,
+    familyEmailStep,
+    familyNotice,
     requestFacilityBrief,
     briefEmailStep,
   };
@@ -236,8 +228,8 @@ export function FacilityCtaRail({
   const {
     familyLoading,
     requestFamilyReport,
-    emailStep,
-    reportConfirmation,
+    familyEmailStep,
+    familyNotice,
     requestFacilityBrief,
     briefEmailStep,
   } = useFacilityReportActions(
@@ -278,8 +270,8 @@ export function FacilityCtaRail({
                 </>
               )}
             </button>
-            {emailStep}
-            {reportConfirmation}
+            {familyEmailStep}
+            {familyNotice}
           </div>
 
           <div className="fp-cta-item fp-cta-item--paid">
@@ -325,8 +317,8 @@ export default function FacilityDownloads({
   const {
     familyLoading,
     requestFamilyReport,
-    emailStep,
-    reportConfirmation,
+    familyEmailStep,
+    familyNotice,
     requestFacilityBrief,
     briefEmailStep,
   } = useFacilityReportActions(
@@ -379,8 +371,8 @@ export default function FacilityDownloads({
               </>
             )}
           </button>
-          {emailStep}
-          {reportConfirmation}
+          {familyEmailStep}
+          {familyNotice}
         </div>
 
         <div className="fd-card fd-card--brief">

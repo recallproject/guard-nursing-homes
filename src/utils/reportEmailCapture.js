@@ -1,12 +1,12 @@
 /**
- * Email capture for the free Family Report download.
+ * List signup for the free Family Report and for paid checkout.
  *
- * Posts to a dedicated Formspree form when VITE_FORMSPREE_LIST_ID is set,
- * using the same endpoint pattern as formspreeEndpoint (care-at-home).
+ * Posts to a Formspree form when VITE_FORMSPREE_LIST_ID is set. That post
+ * does not send mail from contact@oversightreports.com. When the id is
+ * missing or the post fails, this helper returns a result and never throws.
+ * Callers still hand the family the free report.
  *
- * Capture is fire-and-forget by design: when the env var is unset or the post
- * fails, callers must still hand the family their free report. This helper
- * never throws.
+ * The free-report label must not promise an emailed copy of the PDF.
  *
  * Funnel step 6 (EmailCapture) fires here — the one choke point every
  * capture form (free download + pre-checkout, facility page + compare)
@@ -15,32 +15,14 @@
  */
 import { trackFunnel } from './analytics.js';
 
+export const FREE_REPORT_SIGNUP_LABEL = 'Your email signs you up for Oversight updates and unlocks this free report. The PDF downloads to this device.';
+export const FREE_REPORT_SIGNUP_BUTTON = 'Download';
+export const FREE_REPORT_SIGNUP_MISSED = "We couldn't save your email for updates. Your report is downloading to this device.";
+
 export function reportListEndpoint(env = import.meta.env) {
   const id = String(env?.VITE_FORMSPREE_LIST_ID || '').trim();
   if (!/^[a-z0-9]+$/i.test(id)) return '';
   return `https://formspree.io/f/${id}`;
-}
-
-/**
- * Email the visitor the free Family Report they just downloaded, as the
- * download form promises ("Email me my report"). The browser posts the
- * PDF it generated to /api/send-free-report, which validates it and
- * relays it via Resend. Fire-and-forget: never throws, never blocks
- * the download.
- */
-export async function sendFreeReportCopy(email, { ccn = '', facilityName = '', pdfBase64 = '' } = {}, { fetchImpl = fetch } = {}) {
-  const to = String(email || '').trim();
-  if (!to || !pdfBase64) return { ok: false, mode: 'skipped' };
-  try {
-    const response = await fetchImpl('/api/send-free-report', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ email: to, ccn, facilityName, pdfBase64 }),
-    });
-    return { ok: Boolean(response?.ok), mode: 'resend' };
-  } catch {
-    return { ok: false, mode: 'error' };
-  }
 }
 
 export async function captureReportEmail(email, context = {}, { endpoint, fetchImpl = fetch } = {}) {
