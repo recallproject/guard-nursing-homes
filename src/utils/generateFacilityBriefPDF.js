@@ -502,47 +502,59 @@ export function generateFacilityBriefPDF(
   }
 
   // ───────────────────────── PAGE 1 ─────────────────────────
+  // Editorial masthead, same design language as the Compare Brief cover:
+  // small navy mark, wordmark, an Oxford thick-thin rule, serif title.
   paintBg();
   y = 12;
-  doc.setFont(FONT, 'bold');
-  doc.setFontSize(9);
-  setText(C.teal);
-  doc.text(PRODUCT_LABEL.toUpperCase(), MX, y);
-  y += 5.5;
-  doc.setFontSize(12);
+  setDraw(C.navy);
+  doc.setLineWidth(0.35);
+  doc.line(MX, y, MX + W, y);
+  const mSx = MX;
+  const mSy = 17;
+  doc.setLineWidth(0.6);
+  doc.lines([[7.7, 0], [0, 4.1], [-3.85, 4.1], [-3.85, -4.1]], mSx, mSy, [1, 1], 'S', true);
+  doc.lines([[1.45, 1.6], [2.55, -2.8]], mSx + 1.9, mSy + 3.85, [1, 1], 'S', false);
   setText(C.navy);
-  doc.text('The Oversight Report', MX, y);
-  const brandW = doc.getTextWidth('The Oversight Report');
+  doc.setFont(FONT, 'bold');
+  doc.setFontSize(12.5);
+  doc.text('THE OVERSIGHT REPORT', MX + 11.5, mSy + 4.4);
   doc.setFont(FONT, 'normal');
-  doc.setFontSize(10);
+  doc.setFontSize(9);
   setText(C.muted);
-  doc.text('  - oversightreports.com', MX + brandW + 1, y);
+  doc.text('oversightreports.com', MX + 11.5, mSy + 8.6);
 
   const rightX = PW - MX;
   doc.setFont(FONT, 'normal');
   doc.setFontSize(9);
   setText(C.muted);
-  doc.text('Report date:', rightX - 48, 12);
+  doc.text('Report date:', rightX - 48, 18.5);
   doc.setFont(FONT, 'bold');
   setText(C.ink);
-  doc.text(model.reportDateLabel, rightX, 12, { align: 'right' });
+  doc.text(model.reportDateLabel, rightX, 18.5, { align: 'right' });
   doc.setFont(FONT, 'normal');
   setText(C.muted);
-  doc.text('CMS data as of:', rightX - 48, 16.6);
+  doc.text('CMS data as of:', rightX - 48, 23.1);
   doc.setFont(FONT, 'bold');
   setText(C.ink);
-  doc.text(model.dataAsOfLabel, rightX, 16.6, { align: 'right' });
-
-  y = 21;
-  setDraw(C.navy);
-  doc.setLineWidth(0.7);
-  doc.line(MX, y, MX + W, y);
+  doc.text(model.dataAsOfLabel, rightX, 23.1, { align: 'right' });
 
   y = 30;
+  setDraw(C.navy);
+  doc.setLineWidth(1.1);
+  doc.line(MX, y, MX + W, y);
+  doc.setLineWidth(0.3);
+  doc.line(MX, y + 1.6, MX + W, y + 1.6);
+
+  y = 41;
+  setText(C.teal);
   doc.setFont(FONT, 'bold');
-  doc.setFontSize(24);
+  doc.setFontSize(9);
+  doc.text(PRODUCT_LABEL.toUpperCase(), MX, y);
+  y += 7;
   setText(C.navy);
-  const nameLines = wrap(model.name, W, 24, 'bold');
+  const nameLines = wrap(model.name, W - 8, 24, 'bold');
+  doc.setFont('times', 'bold');
+  doc.setFontSize(25);
   doc.text(nameLines, MX, y, { lineHeightFactor: 1.15 });
   y += nameLines.length * 9 + 2;
 
