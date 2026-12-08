@@ -101,6 +101,41 @@ export function CompareBriefDocument({
         ) : null}
       </section>
 
+      {model.homeGuides?.length ? (
+        <section className="cb-section" aria-labelledby="cb-guides">
+          <h2 id="cb-guides">What this means, home by home</h2>
+          <div className="cb-followups">
+            {model.homeGuides.map((guide) => (
+              <div key={guide.ccn}>
+                <h3>{guide.name}</h3>
+                {guide.bottomLine ? <p><strong>{guide.bottomLine}</strong></p> : null}
+                {guide.summary ? <p>{guide.summary}</p> : null}
+                {guide.watchItems?.length ? (
+                  <>
+                    <p><strong>Worth checking</strong></p>
+                    <ul>
+                      {guide.watchItems.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+                {guide.strengths?.length ? (
+                  <>
+                    <p><strong>What looks solid</strong></p>
+                    <ul>
+                      {guide.strengths.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="cb-section" aria-labelledby="cb-diff">
         <h2 id="cb-diff">Differences to ask about</h2>
         {model.noMaterialDifference ? <p className="cb-callout">{model.noMaterialDifference}</p> : null}

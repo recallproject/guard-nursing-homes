@@ -98,3 +98,91 @@ describe('buildCompareBriefModel', () => {
     assert.doesNotMatch(prose(model), BANNED);
   });
 });
+
+describe('home guides (the guidance layer)', () => {
+  const peers = Array.from({ length: 40 }, (_, i) => home({
+    ccn: String(300000 + i),
+    name: `Peer Home ${i}`,
+    stars: i % 5 + 1,
+    total_deficiencies: 20 + i,
+    jeopardy_count: i % 4 === 0 ? 1 : 0,
+    rn_hprd: 0.5,
+  }));
+  const weak = home({
+    ccn: '222222',
+    name: 'Beta Home',
+    city: 'Dallas',
+    stars: 1,
+    inspection_stars: 1,
+    staffing_stars: 2,
+    quality_stars: 2,
+    total_deficiencies: 121,
+    jeopardy_count: 2,
+    harm_count: 3,
+    complaint_investigations: 82,
+    total_fines: 124336,
+    rn_hprd: 0.396,
+    weekend_rn_hprd: 0.271,
+    top_categories: [['Quality of Life and Care', 31], ['Resident Rights', 23], ['Pharmacy Service', 19]],
+    penalty_timeline: [
+      { type: 'Fine', date: '2025-11-03', amount: 44256 },
+      { type: 'Payment Denial', date: '2025-11-03', denial_days: 4 },
+    ],
+    flags: ['SPECIAL FOCUS FACILITY (CMS flagged)'],
+  });
+  const strong = home({
+    ccn: '111111',
+    name: 'Alpha Home',
+    stars: 5,
+    inspection_stars: 4,
+    staffing_stars: 3,
+    quality_stars: 5,
+    total_deficiencies: 27,
+    complaint_investigations: 2,
+    top_categories: [['Quality of Life and Care', 8], ['Resident Rights', 5]],
+  });
+  const model = buildCompareBriefModel([weak, strong], {
+    dataAsOf: '2026-08-26',
+    reportDate: new Date('2026-09-29T12:00:00'),
+    stateFacilities: [...peers, weak, strong],
+  });
+
+  it('writes a plain summary with state context, complaints, categories, and dated penalties', () => {
+    const guide = model.homeGuides[0];
+    assert.match(guide.summary, /Rated 1 of 5 overall/);
+    assert.match(guide.summary, /No rated TX home in this extract scores lower/);
+    assert.match(guide.summary, /Special Focus Facility/);
+    assert.match(guide.summary, /2 Immediate Jeopardy citations/);
+    assert.match(guide.summary, /82 complaint investigations/);
+    assert.match(guide.summary, /Quality of Life and Care \(31\)/);
+    assert.match(guide.summary, /\$124,336/);
+    assert.match(guide.summary, /November 2025/);
+    assert.match(guide.summary, /typical TX home/);
+    assert.match(guide.bottomLine, /serious citations are the story/i);
+    assert.ok(guide.watchItems.length >= 1);
+  });
+
+  it('gives the stronger home real strengths, not a filler line', () => {
+    const guide = model.homeGuides[1];
+    assert.match(guide.bottomLine, /strong record on paper/i);
+    assert.ok(guide.strengths.length >= 2);
+    assert.match(guide.summary, /Only 2 complaint investigations/);
+    assert.match(guide.summary, /No fines or payment denials/);
+  });
+
+  it('adds a complaint investigations difference when the gap is wide', () => {
+    const item = model.differences.find((entry) => entry.id === 'complaints');
+    assert.ok(item);
+    assert.match(item.fact, /complaint investigations/);
+  });
+
+  it('degrades gracefully without state peers', () => {
+    const bare = buildCompareBriefModel([weak, strong], {
+      dataAsOf: '2026-08-26',
+      reportDate: new Date('2026-09-29T12:00:00'),
+    });
+    assert.match(bare.homeGuides[0].summary, /Rated 1 of 5 overall/);
+    assert.doesNotMatch(bare.homeGuides[0].summary, /of rated TX homes/);
+    assert.doesNotMatch(prose(bare), BANNED);
+  });
+});

@@ -10,7 +10,7 @@ import { trackDownload } from '../utils/analytics';
 import '../styles/compare-brief.css';
 
 export function CompareBriefDownload({ ccns, sample = false }) {
-  const { getFacility, loading, error } = useWatchlistFacilities(ccns);
+  const { getFacility, stateFacilities, loading, error } = useWatchlistFacilities(ccns);
   const [pdfLoading, setPdfLoading] = useState(false);
   const facilities = useMemo(
     () => (ccns || []).map((ccn) => getFacility(ccn)).filter(Boolean),
@@ -22,8 +22,9 @@ export function CompareBriefDownload({ ccns, sample = false }) {
     return buildCompareBriefModel(facilities, {
       dataAsOf: CMS_SNF_AS_OF_ISO,
       reportDate: sample ? new Date('2026-09-29T12:00:00') : new Date(),
+      stateFacilities,
     });
-  }, [facilities, sample]);
+  }, [facilities, sample, stateFacilities]);
 
   const download = () => {
     if (pdfLoading || facilities.length < 2) return;
@@ -48,6 +49,7 @@ export function CompareBriefDownload({ ccns, sample = false }) {
         generateCompareBriefPDF(facilities, {
           dataAsOf: CMS_SNF_AS_OF_ISO,
           reportDate: sample ? new Date('2026-09-29T12:00:00') : new Date(),
+          stateFacilities,
         });
       } catch (err) {
         console.error('Compare Brief PDF failed:', err);

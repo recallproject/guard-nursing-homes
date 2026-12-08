@@ -33,6 +33,7 @@ export function generateCompareBriefPDF(facilities, options = {}) {
   const model = pdfSafeDeep(buildCompareBriefModel(facilities, {
     dataAsOf: options.dataAsOf,
     reportDate: options.reportDate,
+    stateFacilities: options.stateFacilities,
   }));
   if (model.count < 2) {
     throw new Error('Compare Brief requires 2 or 3 homes');
@@ -314,6 +315,77 @@ export function generateCompareBriefPDF(facilities, options = {}) {
     y += 5;
     drawTable(model.extraScorecard);
   }
+
+
+  function guideBlock(guide) {
+    // Keep one home's guide together when it fits on a single page.
+    let estimate = 14;
+    if (guide.bottomLine) estimate += wrap(guide.bottomLine, W, 10.5, 'bold').length * 4.6 + 2.4;
+    if (guide.summary) estimate += wrap(guide.summary, W, 10.5, 'normal').length * 4.6 + 2.4;
+    [guide.watchItems, guide.strengths].forEach((items) => {
+      if (items && items.length) {
+        estimate += 6.1 + items.reduce((sum, item) => sum + wrap(item, W - 8, 10, 'normal').length * 4.4 + 2.4, 0) + 1.5;
+      }
+    });
+    if (y + estimate > FLOOR && estimate < FLOOR - 24) newPage();
+    need(16);
+    y += 2;
+    setText(C.navy);
+    doc.setFont(FONT, 'bold');
+    doc.setFontSize(12);
+    doc.text(pdfSafeText(guide.name), MX, y);
+    y += 5.5;
+    if (guide.bottomLine) {
+      const lines = wrap(guide.bottomLine, W, 10.5, 'bold');
+      const h = lines.length * 4.6 + 2.4;
+      need(h);
+      setText(C.ink);
+      doc.setFont(FONT, 'bold');
+      doc.setFontSize(10.5);
+      doc.text(lines, MX, y);
+      y += h;
+    }
+    if (guide.summary) {
+      const lines = wrap(guide.summary, W, 10.5, 'normal');
+      const h = lines.length * 4.6 + 2.4;
+      need(h);
+      setText(C.ink);
+      doc.setFont(FONT, 'normal');
+      doc.setFontSize(10.5);
+      doc.text(lines, MX, y);
+      y += h;
+    }
+    const lists = [
+      ['Worth checking', guide.watchItems],
+      ['What looks solid', guide.strengths],
+    ];
+    lists.forEach(([label, items]) => {
+      if (!items || !items.length) return;
+      need(10);
+      setText(C.tealDeep);
+      doc.setFont(FONT, 'bold');
+      doc.setFontSize(8.5);
+      doc.text(pdfSafeText(label.toUpperCase()), MX, y);
+      y += 4.6;
+      items.forEach((item) => {
+        const lines = wrap(item, W - 8, 10, 'normal');
+        const h = lines.length * 4.4 + 2.4;
+        need(h);
+        setFill(C.teal);
+        doc.circle(MX + 1.1, y - 1.1, 0.7, 'F');
+        setText(C.ink);
+        doc.setFont(FONT, 'normal');
+        doc.setFontSize(10);
+        doc.text(lines, MX + 5, y);
+        y += h;
+      });
+      y += 1.5;
+    });
+    y += 2;
+  }
+
+  heading('What this means, home by home');
+  (model.homeGuides || []).forEach(guideBlock);
 
   heading('Differences to ask about');
   if (model.noMaterialDifference) {
