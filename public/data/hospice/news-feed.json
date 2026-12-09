@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-12-08T02:55:37.899Z",
+  "generated_at": "2026-12-09T00:01:22.195Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-07T22:08:08.000Z",
+      "last_pubdate": "2026-12-08T17:52:24.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-07T10:00:00.000Z",
+      "last_pubdate": "2026-12-08T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-07T11:00:00.000Z",
+      "last_pubdate": "2026-12-08T11:00:00.000Z",
       "error": null
     }
   ],
@@ -32,6 +32,41 @@
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-ekgxf7",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-08T17:52:24.000Z",
+      "headline": "2 New York Hospices Merge to Boost Access, Sustainability",
+      "summary": "Hospice & Palliative Care Inc. (HPCI) is merging with Hospice & Palliative Care of Chenango County. Uniting the two New York state-based providers was a shared mission to offer community-based and person-centered support to seriously and terminally ill individuals and their...",
+      "url": "https://hospicenews.com/2026/12/08/2-new-york-hospices-merge-to-boost-access-sustainability/",
+      "matched_ccns": [
+        "331548"
+      ],
+      "match_confidence": "high"
+    },
+    {
+      "id": "hospice-news-j7hp2h",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-08T14:59:44.000Z",
+      "headline": "Delaware Supreme Court Upholds Encompass Health, Enhabit Stake in VitalCaring",
+      "summary": "The Delaware Supreme Court has affirmed a ruling granting Encompass Health (NYSE: EHC) and Enhabit Inc. a financial interest in the future proceeds of VitalCaring Group. In a Dec. 3 decision, the court upheld a constructive trust entitling the two companies to 43% of certain...",
+      "url": "https://hospicenews.com/2026/12/08/delaware-supreme-court-upholds-encompass-health-enhabit-stake-in-vitalcaring/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-c12h2x",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-08T13:26:11.000Z",
+      "headline": "What CMS’ CRUSH Proposed Rule Means for Hospices",
+      "summary": "The U.S. Centers for Medicare & Medicaid Services (CMS) is proposing a sweeping expansion of its healthcare program integrity authority. The proposed Comprehensive Regulations to Uncover Suspicious Healthcare (CRUSH) rule would give the agency new tools to identify suspected...",
+      "url": "https://hospicenews.com/2026/12/08/what-cms-crush-proposed-rule-means-for-hospices/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-oipkjp",
       "source": "Hospice News",
@@ -112,41 +147,6 @@
       "url": "https://hospicenews.com/2026/12/02/care-hospice-seeks-to-acquire-accentcares-hospice-business/",
       "matched_ccns": [],
       "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-c0kfz8",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-02T16:39:34.000Z",
-      "headline": "The Pennant Group Acquires South Coast Hospice",
-      "summary": "The Pennant Group (Nasdaq: PNTG) has acquired South Coast Hospice for an undisclosed amount. Established in 1985, South Coast Hospice will continue to operate under its existing brand name post-acquisition. The Coos Bay, Oregon-based nonprofit provides hospice and palliative...",
-      "url": "https://hospicenews.com/2026/12/02/the-pennant-group-acquires-south-coast-hospice/",
-      "matched_ccns": [
-        "381530"
-      ],
-      "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-30k8xh",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-02T14:47:31.000Z",
-      "headline": "Top 4 Hospice Compliance 'Battles’ in 2027",
-      "summary": "Hospices are facing regulatory changes in the next year, including four main provisions that could bring significant obstacles to compliance. Providers’ concerns have increased around clinical and operational burden amid new reporting requirements, quality measures, fraud...",
-      "url": "https://hospicenews.com/2026/12/02/top-4-hospice-compliance-battles-in-2027/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-g330pd",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-01T12:53:21.000Z",
-      "headline": "Chapters Health Affiliate Launches New PACE Program",
-      "summary": "The Chapters Health System affiliate HPH Hospice is expanding access to coordinated care for older adults through a new Program of All-Inclusive Care for the Elderly (PACE) center, scheduled to launch Tuesday. The new center, operating under Chapters Health’s Hope PACE...",
-      "url": "https://hospicenews.com/2026/12/01/chapters-health-affiliate-launches-new-pace-program/",
-      "matched_ccns": [],
-      "match_confidence": "none"
     }
   ],
   "items_by_ccn": {
@@ -180,14 +180,14 @@
         "summary": "Empath Health has seen strong staff retention rates among graduates of its hospice and palliative care nursing program. The Florida-based provider has recently expanded the program across its geographic service region. Empath Health launched the program in 2018. Thus far, the..."
       }
     ],
-    "381530": [
+    "331548": [
       {
-        "id": "hospice-news-c0kfz8",
-        "date": "2026-12-02T16:39:34.000Z",
-        "headline": "The Pennant Group Acquires South Coast Hospice",
+        "id": "hospice-news-ekgxf7",
+        "date": "2026-12-08T17:52:24.000Z",
+        "headline": "2 New York Hospices Merge to Boost Access, Sustainability",
         "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/02/the-pennant-group-acquires-south-coast-hospice/",
-        "summary": "The Pennant Group (Nasdaq: PNTG) has acquired South Coast Hospice for an undisclosed amount. Established in 1985, South Coast Hospice will continue to operate under its existing brand name post-acquisition. The Coos Bay, Oregon-based nonprofit provides hospice and palliative..."
+        "url": "https://hospicenews.com/2026/12/08/2-new-york-hospices-merge-to-boost-access-sustainability/",
+        "summary": "Hospice & Palliative Care Inc. (HPCI) is merging with Hospice & Palliative Care of Chenango County. Uniting the two New York state-based providers was a shared mission to offer community-based and person-centered support to seriously and terminally ill individuals and their..."
       }
     ]
   }
