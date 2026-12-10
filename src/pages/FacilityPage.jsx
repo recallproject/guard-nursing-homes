@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { useFacilityData, useSingleFacility } from '../hooks/useFacilityData';
-import { computeBenchmarks } from '../utils/benchmarks';
+import { useSingleFacility } from '../hooks/useFacilityData';
+import { useFacilityPageAggregates } from '../hooks/useFacilityPageAggregates';
+import { computeNationalQmAverages, ownerStarDistFor } from '../utils/facilityAggregates';
 import { haversineDistance } from '../utils/haversine';
 import { NearbyFacilities } from '../components/NearbyFacilities';
 import FacilityDownloads, { FacilityCtaRail } from '../components/FacilityDownloads';
@@ -195,10 +196,11 @@ function getCategoryFlag(qm, measures, avgs) {
 export function FacilityPage() {
   const { ccn } = useParams();
   const location = useLocation();
-  // Fast load: only fetches CCN index (201KB) + one state file (1-5MB)
+  // Fast load: CCN index + this facility's state file. National benchmarks,
+  // quality-measure averages, and owner star distributions come from one
+  // precomputed file, not every state file.
   const { facility, allStateFacilities, stateData, loading: fastLoading, error: fastError } = useSingleFacility(ccn);
-  // Background load: full dataset for benchmarks and ownership clusters
-  const { data, loading: fullLoading, error: fullError } = useFacilityData();
+  const { benchmarks, qmAverages, ownerStarDist } = useFacilityPageAggregates();
   const { addFacility, removeFacility, isWatched } = useWatchlist();
   const { toggle: toggleCompare, isInCompare, atCap, count: compareCount, ccns: compareCcns } = useCompareTray();
   const pageRef = useRef(null);
@@ -221,21 +223,7 @@ export function FacilityPage() {
   const loading = fastLoading;
   const error = fastError;
 
-  // All facilities: use full data if loaded, otherwise fall back to same-state facilities
-  const allFacilities = useMemo(() => {
-    if (data?.states) return Object.values(data.states).flatMap(state => state.facilities || []);
-    return allStateFacilities;
-  }, [data, allStateFacilities]);
-
-  const dataAsOf = stateData?._metadata?.data_as_of
-    || (facility?.state && data?.states?.[facility.state]?._metadata?.data_as_of)
-    || null;
-
-  // Compute benchmarks (available once full data loads in background)
-  const benchmarks = useMemo(() => {
-    if (!data) return { state: {}, national: {} };
-    return computeBenchmarks(data);
-  }, [data]);
+  const dataAsOf = stateData?._metadata?.data_as_of || null;
 
   // Get benchmarks for this facility's state
   const stateBenchmarks = facility && benchmarks.state[facility.state]
@@ -243,44 +231,29 @@ export function FacilityPage() {
     : {};
   const nationalBenchmarks = benchmarks.national || {};
 
-  // Nearby better-rated facilities (for PDF download)
+  // Nearby better-rated facilities in this state (for the page and PDF props).
+  // The free Family Report PDF does not read this list.
   const nearbyForPDF = useMemo(() => {
-    if (!facility || !data?.states || !facility.lat || !facility.lon) return [];
-    const stateData = data.states[facility.state];
-    if (!stateData?.facilities) return [];
-    return stateData.facilities
+    if (!facility?.lat || !facility?.lon || !allStateFacilities.length) return [];
+    return allStateFacilities
       .filter(f => f.ccn !== facility.ccn && f.lat && f.lon)
       .map(f => ({ ...f, distance: haversineDistance(facility.lat, facility.lon, f.lat, f.lon) }))
       .filter(f => f.distance <= 15 && (f.composite || 100) <= (facility.composite || 0))
       .sort((a, b) => a.distance - b.distance)
       .slice(0, 5);
-  }, [facility, data]);
+  }, [facility, allStateFacilities]);
 
-  // Compute national averages for quality measures across all facilities
+  // National quality-measure averages once the aggregate file loads.
+  // Before that, same-state facilities — the previous interim behavior.
   const nationalQmAvgs = useMemo(() => {
-    if (!allFacilities.length) return {};
-    const sums = {};
-    const counts = {};
-    const addVal = (key, val) => {
-      if (val != null && !isNaN(val)) {
-        sums[key] = (sums[key] || 0) + val;
-        counts[key] = (counts[key] || 0) + 1;
-      }
-    };
-    allFacilities.forEach(f => {
-      const qm = f.quality_measures;
-      if (!qm) return;
-      Object.entries(qm.mds?.ls || {}).forEach(([code, v]) => addVal(`mds_ls_${code}`, v.s));
-      Object.entries(qm.mds?.ss || {}).forEach(([code, v]) => addVal(`mds_ss_${code}`, v.s));
-      Object.entries(qm.claims || {}).forEach(([code, v]) => addVal(`claims_${code}`, v.adj ?? v.obs));
-      // COVID vaccination rates from QRP (numeric)
-      if (qm.qrp?.covid_res != null) addVal('qrp_num_covid_res', qm.qrp.covid_res);
-      if (qm.qrp?.covid_staff != null) addVal('qrp_num_covid_staff', qm.qrp.covid_staff);
-    });
-    const avgs = {};
-    Object.keys(sums).forEach(k => { avgs[k] = sums[k] / counts[k]; });
-    return avgs;
-  }, [allFacilities]);
+    if (qmAverages) return qmAverages;
+    return computeNationalQmAverages(allStateFacilities);
+  }, [qmAverages, allStateFacilities]);
+
+  const ownerStarCounts = useMemo(
+    () => ownerStarDistFor(facility?.worst_owner, ownerStarDist, allStateFacilities, facility),
+    [facility, ownerStarDist, allStateFacilities]
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -488,7 +461,7 @@ export function FacilityPage() {
         <FacilityCtaRail
           facility={facility}
           nearbyFacilities={nearbyForPDF}
-          allFacilities={allFacilities}
+          allFacilities={allStateFacilities}
           antipsychoticData={antipsychoticDataForPDF}
           dataAsOf={dataAsOf}
         />
@@ -2032,15 +2005,8 @@ export function FacilityPage() {
               <div className="ownership-card-label">Rating Distribution</div>
               <div style={{ marginTop: '8px' }}>
                 {(() => {
-                  // Compute star distribution from all facilities with the same owner
-                  const ownerName = facility.worst_owner;
-                  const ownerFacs = ownerName ? allFacilities.filter(f => f.worst_owner === ownerName) : [];
-                  const total = ownerFacs.length || 1;
-                  const dist = [0, 0, 0, 0, 0]; // index 0=1star, 4=5star
-                  ownerFacs.forEach(f => {
-                    const s = Math.max(1, Math.min(5, f.stars || 1));
-                    dist[s - 1]++;
-                  });
+                  const dist = ownerStarCounts;
+                  const total = dist.reduce((sum, n) => sum + n, 0) || 1;
                   return [5, 4, 3, 2, 1].map(star => {
                     const count = dist[star - 1];
                     const pctVal = Math.round((count / total) * 100);
@@ -2229,13 +2195,13 @@ export function FacilityPage() {
         </div>
 
         {/* Nearby Alternatives */}
-        <NearbyFacilities facility={facility} />
+        <NearbyFacilities facility={facility} facilities={allStateFacilities} />
 
         {/* Section 10 — Downloads (Family Report free + Facility Brief $29) */}
         <FacilityDownloads
           facility={facility}
           nearbyFacilities={nearbyForPDF}
-          allFacilities={allFacilities}
+          allFacilities={allStateFacilities}
           antipsychoticData={antipsychoticDataForPDF}
           dataAsOf={dataAsOf}
         />

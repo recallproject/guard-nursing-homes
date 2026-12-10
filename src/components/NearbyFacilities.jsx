@@ -1,32 +1,25 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { useFacilityData } from '../hooks/useFacilityData';
 import { haversineDistance } from '../utils/haversine';
 
 /**
  * NearbyFacilities Component
- * Shows better-rated alternative facilities near the current facility
+ * Shows better-rated alternative facilities near the current facility.
+ * `facilities` is the current facility's state list (already loaded).
  */
-export function NearbyFacilities({ facility }) {
-  const { data } = useFacilityData();
+export function NearbyFacilities({ facility, facilities = [] }) {
   const [radius, setRadius] = useState(15);
   const [sortBy, setSortBy] = useState('distance'); // 'distance', 'score', 'stars' — default to closest
 
   const nearbyFacilities = useMemo(() => {
-    if (!facility || !data || !data.states) {
-      return [];
-    }
-
-    // Get all facilities from the same state
-    const stateData = data.states[facility.state];
-    if (!stateData || !stateData.facilities) {
+    if (!facility || !facilities.length) {
       return [];
     }
 
     const results = [];
 
-    // Filter and compute distances
-    stateData.facilities.forEach(f => {
+    // Filter and compute distances within the facility's own state
+    facilities.forEach(f => {
       // Skip the current facility
       if (f.ccn === facility.ccn) return;
 
@@ -70,7 +63,7 @@ export function NearbyFacilities({ facility }) {
 
     // Return top 5
     return results.slice(0, 5);
-  }, [facility, data, radius, sortBy]);
+  }, [facility, facilities, radius, sortBy]);
 
   if (!facility || !facility.lat || !facility.lon) {
     return null;

@@ -50,6 +50,10 @@ Disallow: /
 User-agent: PetalBot
 Disallow: /
 
+# Bulk AI crawler (Parallel ShapBot). Blocked sitewide.
+User-agent: ShapBot
+Disallow: /
+
 # Search engines and every other crawler may read human pages.
 # Bulk JSON stays closed here too: User-agent: * previously allowed these
 # dumps, and generic bots were downloading them.
