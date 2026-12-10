@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import { computeBenchmarks, clearBenchmarksCache } from './benchmarks.js';
 import {
+  aggregateMatchesVintage,
   buildFacilityPageAggregates,
   computeNationalQmAverages,
   computeOwnerStarDist,
@@ -120,7 +121,20 @@ describe('facility page aggregates', () => {
     assert.match(page, /useFacilityPageAggregates\s*\(/);
     assert.match(page, /facilities=\{allStateFacilities\}/);
     assert.match(hook, /data\/facility-page-aggregates\.json/);
+    assert.match(hook, /\?v=/);
     assert.doesNotMatch(hook, /data\/states\//);
+    assert.match(page, /aggregatesStatus === 'ready'/);
+    assert.doesNotMatch(page, /computeNationalQmAverages/);
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    assert.match(pkg.scripts.deploy, /generate-facility-aggregates\.js/);
+    assert.match(pkg.scripts.build, /generate-facility-aggregates\.js/);
+  });
+
+  it('rejects an aggregate built from a different CMS date', () => {
+    assert.equal(aggregateMatchesVintage({ data_as_of: '2026-12-02', data_as_of_values: ['2026-12-02'] }, '2026-12-02'), true);
+    assert.equal(aggregateMatchesVintage({ data_as_of: '2026-11-01', data_as_of_values: ['2026-11-01'] }, '2026-12-02'), false);
+    assert.equal(aggregateMatchesVintage({ data_as_of: null, data_as_of_values: ['2026-11-01', '2026-12-02'] }, '2026-12-02'), true);
+    assert.equal(aggregateMatchesVintage({ data_as_of: null, data_as_of_values: ['2026-11-01'] }, '2026-12-02'), false);
   });
 
   it('ships a small aggregate file whose state benchmarks match the state file', () => {
@@ -145,5 +159,7 @@ describe('facility page aggregates', () => {
     clearBenchmarksCache();
     const fromState = computeBenchmarks({ states: { WY: wy } });
     assert.deepEqual(payload.benchmarks.state.WY, fromState.state.WY);
+    assert.equal(payload.data_as_of, wy._metadata.data_as_of);
+    assert.deepEqual(payload.data_as_of_values, [wy._metadata.data_as_of]);
   });
 });

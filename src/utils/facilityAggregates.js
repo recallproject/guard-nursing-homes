@@ -97,10 +97,40 @@ export function flattenFacilities(data) {
   return facilities;
 }
 
+/** CMS publication dates stamped on the state files this aggregate was built from. */
+export function collectDataAsOf(data) {
+  const dates = new Set();
+  for (const stateData of Object.values(data?.states || {})) {
+    const value = stateData?._metadata?.data_as_of;
+    if (value) dates.add(String(value));
+  }
+  const data_as_of_values = [...dates].sort();
+  return {
+    data_as_of: data_as_of_values.length === 1 ? data_as_of_values[0] : null,
+    data_as_of_values,
+  };
+}
+
+/**
+ * True when this aggregate was built from state files with the same CMS date
+ * as the facility's state file. A mismatch means the two responses are from
+ * different refreshes and must not be shown together.
+ */
+export function aggregateMatchesVintage(payload, dataAsOf) {
+  if (!dataAsOf || !payload) return false;
+  const version = String(dataAsOf);
+  if (payload.data_as_of && payload.data_as_of !== version) return false;
+  if (Array.isArray(payload.data_as_of_values) && payload.data_as_of_values.length > 0) {
+    return payload.data_as_of_values.includes(version);
+  }
+  return !payload.data_as_of || payload.data_as_of === version;
+}
+
 export function buildFacilityPageAggregates(data) {
   clearBenchmarksCache();
   const facilities = flattenFacilities(data);
   return {
+    ...collectDataAsOf(data),
     facility_count: facilities.length,
     state_count: data?.states ? Object.keys(data.states).length : 0,
     benchmarks: computeBenchmarks(data),

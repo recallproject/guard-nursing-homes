@@ -2,12 +2,14 @@ import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { haversineDistance } from '../utils/haversine';
 
+const NO_FACILITIES = [];
+
 /**
  * NearbyFacilities Component
  * Shows better-rated alternative facilities near the current facility.
  * `facilities` is the current facility's state list (already loaded).
  */
-export function NearbyFacilities({ facility, facilities = [] }) {
+export function NearbyFacilities({ facility, facilities = NO_FACILITIES }) {
   const [radius, setRadius] = useState(15);
   const [sortBy, setSortBy] = useState('distance'); // 'distance', 'score', 'stars' — default to closest
 

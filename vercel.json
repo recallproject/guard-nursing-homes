@@ -77,6 +77,13 @@
       ]
     },
     {
+      "source": "/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
       "source": "/data/states/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
@@ -126,9 +133,16 @@
       ]
     },
     {
-      "source": "/data/(.*)",
+      "source": "/data/facility-page-aggregates.json",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/data/blog/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" },
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },

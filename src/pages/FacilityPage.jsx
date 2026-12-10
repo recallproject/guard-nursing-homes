@@ -3,7 +3,7 @@ import { useParams, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useSingleFacility } from '../hooks/useFacilityData';
 import { useFacilityPageAggregates } from '../hooks/useFacilityPageAggregates';
-import { computeNationalQmAverages, ownerStarDistFor } from '../utils/facilityAggregates';
+import { ownerStarDistFor } from '../utils/facilityAggregates';
 import { haversineDistance } from '../utils/haversine';
 import { NearbyFacilities } from '../components/NearbyFacilities';
 import FacilityDownloads, { FacilityCtaRail } from '../components/FacilityDownloads';
@@ -200,7 +200,13 @@ export function FacilityPage() {
   // quality-measure averages, and owner star distributions come from one
   // precomputed file, not every state file.
   const { facility, allStateFacilities, stateData, loading: fastLoading, error: fastError } = useSingleFacility(ccn);
-  const { benchmarks, qmAverages, ownerStarDist } = useFacilityPageAggregates();
+  const dataAsOf = stateData?._metadata?.data_as_of || null;
+  const {
+    benchmarks,
+    qmAverages,
+    ownerStarDist,
+    status: aggregatesStatus,
+  } = useFacilityPageAggregates(dataAsOf);
   const { addFacility, removeFacility, isWatched } = useWatchlist();
   const { toggle: toggleCompare, isInCompare, atCap, count: compareCount, ccns: compareCcns } = useCompareTray();
   const pageRef = useRef(null);
@@ -223,8 +229,6 @@ export function FacilityPage() {
   const loading = fastLoading;
   const error = fastError;
 
-  const dataAsOf = stateData?._metadata?.data_as_of || null;
-
   // Get benchmarks for this facility's state
   const stateBenchmarks = facility && benchmarks.state[facility.state]
     ? benchmarks.state[facility.state]
@@ -243,17 +247,17 @@ export function FacilityPage() {
       .slice(0, 5);
   }, [facility, allStateFacilities]);
 
-  // National quality-measure averages once the aggregate file loads.
-  // Before that, same-state facilities — the previous interim behavior.
+  // National figures only after the aggregate file matches this state file's CMS date.
+  // A missing or mismatched file must not label same-state numbers as national.
   const nationalQmAvgs = useMemo(() => {
-    if (qmAverages) return qmAverages;
-    return computeNationalQmAverages(allStateFacilities);
-  }, [qmAverages, allStateFacilities]);
+    if (aggregatesStatus === 'ready' && qmAverages) return qmAverages;
+    return {};
+  }, [aggregatesStatus, qmAverages]);
 
-  const ownerStarCounts = useMemo(
-    () => ownerStarDistFor(facility?.worst_owner, ownerStarDist, allStateFacilities, facility),
-    [facility, ownerStarDist, allStateFacilities]
-  );
+  const ownerStarCounts = useMemo(() => {
+    if (aggregatesStatus !== 'ready') return null;
+    return ownerStarDistFor(facility?.worst_owner, ownerStarDist, allStateFacilities, facility);
+  }, [aggregatesStatus, facility, ownerStarDist, allStateFacilities]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -2004,7 +2008,7 @@ export function FacilityPage() {
             <div className="ownership-card">
               <div className="ownership-card-label">Rating Distribution</div>
               <div style={{ marginTop: '8px' }}>
-                {(() => {
+                {ownerStarCounts ? (() => {
                   const dist = ownerStarCounts;
                   const total = dist.reduce((sum, n) => sum + n, 0) || 1;
                   return [5, 4, 3, 2, 1].map(star => {
@@ -2020,7 +2024,11 @@ export function FacilityPage() {
                       </div>
                     );
                   });
-                })()}
+                })() : aggregatesStatus === 'error' ? (
+                  <p style={{ fontSize: '13px', color: 'var(--text-secondary, #9d97b8)', margin: 0 }}>
+                    National rating distribution is unavailable right now.
+                  </p>
+                ) : null}
               </div>
             </div>
           </div>
