@@ -1,37 +1,62 @@
 {
-  "generated_at": "2026-12-09T00:01:22.195Z",
+  "generated_at": "2026-12-10T04:03:40.518Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-08T17:52:24.000Z",
+      "last_pubdate": "2026-12-09T17:56:39.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-08T10:00:00.000Z",
+      "last_pubdate": "2026-12-09T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-08T11:00:00.000Z",
+      "last_pubdate": "2026-12-09T22:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
-  "hospice_filtered": 10,
-  "matched_to_ccn": 2,
-  "matched_unique_ccns": 4,
+  "hospice_filtered": 11,
+  "matched_to_ccn": 3,
+  "matched_unique_ccns": 6,
   "confidence_breakdown": {
-    "high": 2,
+    "high": 3,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-vqgmi1",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-09T17:56:39.000Z",
+      "headline": "Upwards of $140M Bilked in 2 California Hospice Fraud Schemes",
+      "summary": "Two hospice fraud cases recently unfolded in Los Angeles that together cost Medicare more than $140 million. Hospice nurse, owner receives prison sentence The owner and operator of California-based Azure Hospice Care Inc. recently received a 15-month prison sentence for their...",
+      "url": "https://hospicenews.com/2026/12/09/upwards-of-140m-bilked-in-2-california-hospice-fraud-schemes/",
+      "matched_ccns": [
+        "A11587",
+        "B51627"
+      ],
+      "match_confidence": "high"
+    },
+    {
+      "id": "kff-health-news-6kpwew",
+      "source": "KFF Health News",
+      "source_url": "https://kffhealthnews.org/feed/",
+      "date": "2026-12-09T10:00:00.000Z",
+      "headline": "Telehealth Is a Boon for Older Patients, but Will It Get Taken Away?",
+      "summary": "Federal policies on virtual medical care aren’t permanent, which can leave some users in the lurch.",
+      "url": "https://kffhealthnews.org/aging/telehealth-telemedicine-older-patients-virtual-care-congress-authorization-new-old-age/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-ekgxf7",
       "source": "Hospice News",
@@ -136,17 +161,6 @@
         "101518"
       ],
       "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-qxzkxn",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-02T22:05:10.000Z",
-      "headline": "Care Hospice Seeks to Acquire AccentCare's Hospice Business",
-      "summary": "Care Hospice intends to acquire AccentCare’s hospice segment, according to documents obtained by Hospice News. The private equity firm Thomas H. Lee Partners (THL) currently owns Care Hospice. Because both AccentCare and Care Hospice operate locations in Massachusetts, that...",
-      "url": "https://hospicenews.com/2026/12/02/care-hospice-seeks-to-acquire-accentcares-hospice-business/",
-      "matched_ccns": [],
-      "match_confidence": "none"
     }
   ],
   "items_by_ccn": {
@@ -188,6 +202,26 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/08/2-new-york-hospices-merge-to-boost-access-sustainability/",
         "summary": "Hospice & Palliative Care Inc. (HPCI) is merging with Hospice & Palliative Care of Chenango County. Uniting the two New York state-based providers was a shared mission to offer community-based and person-centered support to seriously and terminally ill individuals and their..."
+      }
+    ],
+    "A11587": [
+      {
+        "id": "hospice-news-vqgmi1",
+        "date": "2026-12-09T17:56:39.000Z",
+        "headline": "Upwards of $140M Bilked in 2 California Hospice Fraud Schemes",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/09/upwards-of-140m-bilked-in-2-california-hospice-fraud-schemes/",
+        "summary": "Two hospice fraud cases recently unfolded in Los Angeles that together cost Medicare more than $140 million. Hospice nurse, owner receives prison sentence The owner and operator of California-based Azure Hospice Care Inc. recently received a 15-month prison sentence for their..."
+      }
+    ],
+    "B51627": [
+      {
+        "id": "hospice-news-vqgmi1",
+        "date": "2026-12-09T17:56:39.000Z",
+        "headline": "Upwards of $140M Bilked in 2 California Hospice Fraud Schemes",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/09/upwards-of-140m-bilked-in-2-california-hospice-fraud-schemes/",
+        "summary": "Two hospice fraud cases recently unfolded in Los Angeles that together cost Medicare more than $140 million. Hospice nurse, owner receives prison sentence The owner and operator of California-based Azure Hospice Care Inc. recently received a 15-month prison sentence for their..."
       }
     ]
   }
