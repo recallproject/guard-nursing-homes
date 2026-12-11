@@ -79,6 +79,13 @@ describe('robots.txt assistant policy', () => {
     }
   });
 
+  it('blocks ShapBot from the whole site', () => {
+    const rules = rulesFor('ShapBot');
+    assert.match(rules, /^Disallow: \/$/m);
+    assert.doesNotMatch(rules, /^Allow: \/$/m);
+    assert.doesNotMatch(rules, /^Disallow: \/data\/$/m);
+  });
+
   it('keeps a sitemap line and stays the source of the public file', () => {
     assert.match(ROBOTS_TXT, /^Sitemap: https:\/\/www\.oversightreports\.com\/sitemap\.xml$/m);
     const publicFile = readFileSync(join(root, 'public/robots.txt'), 'utf8');
