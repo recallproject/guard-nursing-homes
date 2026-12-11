@@ -1,37 +1,59 @@
 {
-  "generated_at": "2026-12-10T04:03:40.518Z",
+  "generated_at": "2026-12-11T06:32:23.423Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-09T17:56:39.000Z",
+      "last_pubdate": "2026-12-10T18:57:00.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-09T10:00:00.000Z",
+      "last_pubdate": "2026-12-10T10:00:31.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-09T22:00:00.000Z",
+      "last_pubdate": "2026-12-10T16:30:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 11,
-  "matched_to_ccn": 3,
-  "matched_unique_ccns": 6,
+  "matched_to_ccn": 2,
+  "matched_unique_ccns": 3,
   "confidence_breakdown": {
-    "high": 3,
+    "high": 2,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-j5qv5e",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-10T18:57:00.000Z",
+      "headline": "Rep. Adrian Smith Pens Hospice Modernization Bill",
+      "summary": "Rep. Adrian Smith (R-Neb.) has released a discussion draft of the Hospice Modernization Act. The bill would strengthen the hospice benefit, according to Smith. The Congress member is a senior member of the Ways and Means Subcommittee on Health. “When a loved one enters hospice...",
+      "url": "https://hospicenews.com/2026/12/10/rep-adrian-smith-pens-hospice-modernization-bill/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-q0z73g",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-10T12:58:16.000Z",
+      "headline": "Dr. B.J. Miller: The Power of Aesthetics in Hospice Care",
+      "summary": "Beauty can be healing, and paying attention to aesthetics can improve patients’ quality of life in their final days, according to Dr. B.J. Miller, co-founder of Mettle Health. Miller studied art history before turning to medicine, and he has brought some of that ethos into the...",
+      "url": "https://hospicenews.com/2026/12/10/dr-b-j-miller-the-power-of-aesthetics-in-hospice-care/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-vqgmi1",
       "source": "Hospice News",
@@ -135,65 +157,9 @@
       "url": "https://hospicenews.com/2026/12/04/alive-expands-services-with-new-complex-care-program/",
       "matched_ccns": [],
       "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-7orv5z",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-04T13:31:10.000Z",
-      "headline": "Inside Care Hospice’s AccentCare Transaction",
-      "summary": "Care Hospice intends to acquire AccentCare’s hospice business in a transaction that would significantly expand its national presence and strengthen its position in the hospice and palliative care market. The proposed acquisition was disclosed in a Notice of Material Change filed...",
-      "url": "https://hospicenews.com/2026/12/04/inside-care-hospices-accentcare-transaction/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-v59kp4",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-03T19:10:50.000Z",
-      "headline": "Empath Health Sees High Retention With Expanded Nursing Program",
-      "summary": "Empath Health has seen strong staff retention rates among graduates of its hospice and palliative care nursing program. The Florida-based provider has recently expanded the program across its geographic service region. Empath Health launched the program in 2018. Thus far, the...",
-      "url": "https://hospicenews.com/2026/12/03/empath-health-sees-high-retention-with-expanded-nursing-program/",
-      "matched_ccns": [
-        "101508",
-        "101567",
-        "101518"
-      ],
-      "match_confidence": "high"
     }
   ],
   "items_by_ccn": {
-    "101508": [
-      {
-        "id": "hospice-news-v59kp4",
-        "date": "2026-12-03T19:10:50.000Z",
-        "headline": "Empath Health Sees High Retention With Expanded Nursing Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/03/empath-health-sees-high-retention-with-expanded-nursing-program/",
-        "summary": "Empath Health has seen strong staff retention rates among graduates of its hospice and palliative care nursing program. The Florida-based provider has recently expanded the program across its geographic service region. Empath Health launched the program in 2018. Thus far, the..."
-      }
-    ],
-    "101518": [
-      {
-        "id": "hospice-news-v59kp4",
-        "date": "2026-12-03T19:10:50.000Z",
-        "headline": "Empath Health Sees High Retention With Expanded Nursing Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/03/empath-health-sees-high-retention-with-expanded-nursing-program/",
-        "summary": "Empath Health has seen strong staff retention rates among graduates of its hospice and palliative care nursing program. The Florida-based provider has recently expanded the program across its geographic service region. Empath Health launched the program in 2018. Thus far, the..."
-      }
-    ],
-    "101567": [
-      {
-        "id": "hospice-news-v59kp4",
-        "date": "2026-12-03T19:10:50.000Z",
-        "headline": "Empath Health Sees High Retention With Expanded Nursing Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/03/empath-health-sees-high-retention-with-expanded-nursing-program/",
-        "summary": "Empath Health has seen strong staff retention rates among graduates of its hospice and palliative care nursing program. The Florida-based provider has recently expanded the program across its geographic service region. Empath Health launched the program in 2018. Thus far, the..."
-      }
-    ],
     "331548": [
       {
         "id": "hospice-news-ekgxf7",
