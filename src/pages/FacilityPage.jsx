@@ -199,7 +199,7 @@ export function FacilityPage() {
   // Fast load: CCN index + this facility's state file. National benchmarks,
   // quality-measure averages, and owner star distributions come from one
   // precomputed file, not every state file.
-  const { facility, allStateFacilities, stateData, loading: fastLoading, error: fastError } = useSingleFacility(ccn);
+  const { facility, allStateFacilities, stateData, loading: fastLoading, error: fastError, notFound: fastNotFound } = useSingleFacility(ccn);
   const dataAsOf = stateData?._metadata?.data_as_of || null;
   const {
     benchmarks,
@@ -228,6 +228,7 @@ export function FacilityPage() {
   // Use fast-loaded facility, show page as soon as it's ready
   const loading = fastLoading;
   const error = fastError;
+  const notFound = fastNotFound;
 
   // Get benchmarks for this facility's state
   const stateBenchmarks = facility && benchmarks.state[facility.state]
@@ -331,8 +332,24 @@ export function FacilityPage() {
     );
   }
 
-  if (error || !facility) {
+  if (notFound) {
     return <NotFoundPage />;
+  }
+
+  if (error || !facility) {
+    // The data fetch failed (or returned nothing usable). This is NOT a
+    // missing page: render a plain retry message with no Helmet, so the
+    // prerendered page's title, meta and canonical stay intact and no
+    // noindex is ever emitted for a transient load failure.
+    return (
+      <div className="fp">
+        <div className="fp-loading">
+          <p>We couldn&apos;t load this facility&apos;s data just now.</p>
+          <p>Please check your connection and try again.</p>
+          <button type="button" onClick={() => window.location.reload()}>Retry</button>
+        </div>
+      </div>
+    );
   }
 
   // Helpers

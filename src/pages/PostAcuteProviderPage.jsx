@@ -170,6 +170,22 @@ export default function PostAcuteProviderPage({ settingId }) {
     );
   }
 
+  if (error === 'load') {
+    // The data fetch failed. This is NOT a missing page: render a plain
+    // retry message with no Helmet, so the prerendered stub's title, meta
+    // and canonical stay intact and no noindex is emitted for a transient
+    // load failure.
+    return (
+      <div className="pas">
+        <div className="pas-state-msg">
+          <h2>We couldn&apos;t load that {setting.singular} just now.</h2>
+          <p>Please check your connection and try again.</p>
+          <button type="button" className="pas-btn" onClick={() => window.location.reload()}>Retry</button>
+        </div>
+      </div>
+    );
+  }
+
   if (error || !provider) {
     return (
       <div className="pas">
