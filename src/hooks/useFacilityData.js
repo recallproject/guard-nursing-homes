@@ -267,6 +267,10 @@ export function useSingleFacility(ccn) {
   const [allStateFacilities, setAllStateFacilities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // notFound means the data loaded successfully and this CCN is genuinely
+  // absent. It must stay distinct from error (a failed fetch): crawlers that
+  // hit a transient load failure must never be served the noindex 404 page.
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -274,13 +278,19 @@ export function useSingleFacility(ccn) {
     async function load() {
       try {
         setLoading(true);
+        setNotFound(false);
 
         // Step 1: Load CCN index (~201KB) to find which state this facility is in
         const index = await loadCcnIndex();
         const stateCode = index[ccn];
 
         if (!stateCode) {
-          throw new Error(`Facility ${ccn} not found`);
+          if (!cancelled) {
+            setFacility(null);
+            setError(null);
+            setNotFound(true);
+          }
+          return;
         }
 
         // Step 2: Load just that state's data (~1-5MB)
@@ -293,10 +303,12 @@ export function useSingleFacility(ccn) {
         setStateData(state);
         setAllStateFacilities(state.facilities || []);
         setError(null);
+        setNotFound(!fac);
       } catch (err) {
         if (!cancelled) {
           console.error('Error loading facility:', err);
           setError(err.message);
+          setNotFound(false);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -307,7 +319,7 @@ export function useSingleFacility(ccn) {
     return () => { cancelled = true; };
   }, [ccn]);
 
-  return { facility, stateData, allStateFacilities, loading, error };
+  return { facility, stateData, allStateFacilities, loading, error, notFound };
 }
 
 
