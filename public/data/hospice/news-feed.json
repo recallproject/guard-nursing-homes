@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-12-11T06:32:23.423Z",
+  "generated_at": "2026-12-12T06:29:33.244Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-10T18:57:00.000Z",
+      "last_pubdate": "2026-12-11T15:42:41.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-10T10:00:31.000Z",
+      "last_pubdate": "2026-12-11T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-10T16:30:00.000Z",
+      "last_pubdate": "2026-12-11T11:05:00.000Z",
       "error": null
     }
   ],
@@ -32,6 +32,28 @@
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-rzb7qd",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-11T15:42:41.000Z",
+      "headline": "3 Pillars of Publicly Traded Hospice Growth in 2026",
+      "summary": "Organic growth, M&A and technology investments have propelled some of the largest hospices in the last year. Meanwhile, more companies are tapping into technology to improve their operational and clinical efficiency amid headwinds arising in 2027. The hospice industry has seen...",
+      "url": "https://hospicenews.com/2026/12/11/3-pillars-of-publicly-traded-hospice-growth-in-2026/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-4l6qn2",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-11T12:43:29.000Z",
+      "headline": "How Hospices Reduce Hospitalizations at the End of Life",
+      "summary": "Repeated hospitalizations near the end of life often create struggles for families. Many of these can be prevented through a different approach to care, including hospice. Hospice care is associated with fewer hospitalizations, intensive care unit admissions and hospital...",
+      "url": "https://hospicenews.com/2026/12/11/how-hospices-reduce-hospitalizations-at-the-end-of-life/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-j5qv5e",
       "source": "Hospice News",
@@ -133,28 +155,6 @@
       "headline": "Understanding DEA Rule for Telehealth Opioid Prescribing",
       "summary": "The Drug Enforcement Administration (DEA) has finalized a rule establishing a permanent framework for prescribing controlled substances through telehealth, allowing qualified practitioners to prescribe certain medications without first conducting an in-person medical evaluation....",
       "url": "https://hospicenews.com/2026/12/07/understanding-dea-rule-for-telehealth-opioid-prescribing/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-abog3c",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-04T18:59:54.000Z",
-      "headline": "Expand Health Rolls Out New Veteran Hospice Program",
-      "summary": "Ohio-based Expand Health has established a new interdisciplinary hospice program designed to better address these patients’ unmet end-of-life needs. The new hospice program brings strengthened and improved person-centered support to veterans who often face several barriers,...",
-      "url": "https://hospicenews.com/2026/12/04/expand-health-rolls-out-new-veteran-hospice-program/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-bzvbx1",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-04T13:51:19.000Z",
-      "headline": "Alive Expands Services With New Complex Care Program",
-      "summary": "The Tennessee-based hospice and senior care provider Alive is expanding its approach to serious illness care with the launch of Alive Complex Care, a home-based clinical program, alongside a refreshed brand identity designed to reflect the organization's growing continuum of...",
-      "url": "https://hospicenews.com/2026/12/04/alive-expands-services-with-new-complex-care-program/",
       "matched_ccns": [],
       "match_confidence": "none"
     }
