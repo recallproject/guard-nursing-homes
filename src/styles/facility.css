@@ -271,6 +271,37 @@
   background: rgba(29, 78, 216, 0.08);
 }
 
+/* Save-to-shortlist is a primary action: filled amber, full-size label,
+   not the small grey outline used by the secondary header buttons. */
+.fp-watchlist-btn--save {
+  padding: 0.65rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1a1207;
+  background: #F59E0B;
+  border-color: #F59E0B;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+}
+
+.fp-watchlist-btn--save:hover {
+  color: #1a1207;
+  background: #D97706;
+  border-color: #D97706;
+}
+
+.fp-watchlist-btn--save.fp-watchlist-btn--active {
+  color: #92400E;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #F59E0B;
+  box-shadow: none;
+}
+
+.fp-watchlist-btn--save.fp-watchlist-btn--active:hover {
+  color: #DC2626;
+  border-color: #DC2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
 .fp-watchlist-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

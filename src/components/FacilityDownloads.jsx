@@ -307,6 +307,48 @@ export function FacilityCtaRail({
   );
 }
 
+/**
+ * Plain closing line at the very bottom of a facility page. Same Brief
+ * checkout flow as the CTA rail and downloads section (email step, then
+ * checkoutSingleReport) — just a quieter surface for readers who reach
+ * the end of the page without using the buttons higher up.
+ */
+export function FacilityBriefFooterLine({
+  facility,
+  nearbyFacilities = [],
+  allFacilities = [],
+  antipsychoticData = null,
+  dataAsOf = null,
+}) {
+  const { requestFacilityBrief, briefEmailStep } = useFacilityReportActions(
+    facility,
+    nearbyFacilities,
+    allFacilities,
+    antipsychoticData,
+    'page-bottom',
+    dataAsOf
+  );
+
+  if (!facility) return null;
+
+  return (
+    <div className="fp-brief-line">
+      <p className="fp-brief-line-text">
+        Want the full picture? Get the $29 Facility Brief for this home.
+      </p>
+      <button
+        type="button"
+        className="fp-brief-line-btn"
+        onClick={requestFacilityBrief}
+        aria-label="Buy Facility Brief ($29)"
+      >
+        Buy Facility Brief ($29)
+      </button>
+      {briefEmailStep}
+    </div>
+  );
+}
+
 export default function FacilityDownloads({
   facility,
   nearbyFacilities = [],

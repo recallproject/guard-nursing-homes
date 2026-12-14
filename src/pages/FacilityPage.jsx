@@ -6,7 +6,7 @@ import { useFacilityPageAggregates } from '../hooks/useFacilityPageAggregates';
 import { ownerStarDistFor } from '../utils/facilityAggregates';
 import { haversineDistance } from '../utils/haversine';
 import { NearbyFacilities } from '../components/NearbyFacilities';
-import FacilityDownloads, { FacilityCtaRail } from '../components/FacilityDownloads';
+import FacilityDownloads, { FacilityCtaRail, FacilityBriefFooterLine } from '../components/FacilityDownloads';
 import { ActionPaths } from '../components/ActionPaths';
 import { AfterCareFacilityBlock } from '../components/afterCare/AfterCareFacilityBlock';
 import StaffingSection from '../components/StaffingSection';
@@ -447,11 +447,11 @@ export function FacilityPage() {
         <h2 className="fp-badge">Facility Report Card</h2>
         <div className="fp-watchlist-group">
           <button
-            className={`fp-watchlist-btn ${isWatched(ccn) ? 'fp-watchlist-btn--active' : ''}`}
+            className={`fp-watchlist-btn fp-watchlist-btn--save ${isWatched(ccn) ? 'fp-watchlist-btn--active' : ''}`}
             onClick={() => { if (!isWatched(ccn)) { addFacility(ccn, facility.name); window.plausible && window.plausible('Star-Favorite', {props: {facility: facility.name, ccn: facility.ccn}}); } else { removeFacility(ccn); } }}
             title={isWatched(ccn) ? 'Remove from saved homes' : 'Save this home to your shortlist'}
           >
-            {isWatched(ccn) ? '★ Saved' : '☆ Save'}
+            {isWatched(ccn) ? '★ Saved to my shortlist' : '☆ Save to my shortlist'}
           </button>
           <button
             type="button"
@@ -2288,6 +2288,14 @@ export function FacilityPage() {
         </div>{/* end fp-sections-layout */}
 
         <ReportErrorBar facility={facility} />
+
+        <FacilityBriefFooterLine
+          facility={facility}
+          nearbyFacilities={nearbyForPDF}
+          allFacilities={allStateFacilities}
+          antipsychoticData={antipsychoticDataForPDF}
+          dataAsOf={dataAsOf}
+        />
 
         <div className="fp-footer-text">
           The Oversight Report — Nursing Home Risk Data | Data processed 2026-02-23<br />

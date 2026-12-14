@@ -33,6 +33,20 @@
   line-height: 1.3;
 }
 
+.save-toast__link {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e3b341;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.save-toast__link:hover,
+.save-toast__link:focus-visible {
+  color: #f8fafc;
+}
+
 .save-toast__dismiss {
   margin-left: 4px;
   border: 0;
