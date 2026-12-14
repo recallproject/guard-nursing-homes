@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '../../data/contact';
+import { openCookieSettings } from '../../utils/consent';
 import '../../styles/footer.css';
 
 export default function Footer() {
@@ -55,6 +56,9 @@ export default function Footer() {
             <a href="https://www.facebook.com/OversightReports" target="_blank" rel="noreferrer">Facebook</a>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
+            <button type="button" className="footer-cookie-settings" onClick={openCookieSettings}>
+              Cookie settings
+            </button>
           </div>
         </div>
       </div>

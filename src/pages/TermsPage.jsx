@@ -63,7 +63,7 @@ export function TermsPage() {
         <p className="legal-hero-sub">
           How The Oversight Report works, what it does and doesn't do, and your responsibilities as a user.
         </p>
-        <p className="legal-updated">Last updated: March 25, 2026</p>
+        <p className="legal-updated">Last updated: December 14, 2026</p>
       </div>
 
       {/* Sections */}
@@ -188,10 +188,24 @@ export function TermsPage() {
           </p>
         </div>
 
+        <div className="legal-section" data-accent="green">
+          <div className="legal-section-header">
+            <div className="legal-section-icon"><IconRefresh /></div>
+            <h2>9. Refunds</h2>
+          </div>
+          <p>
+            Paid reports are delivered digitally. If a report you paid for fails to generate or
+            download, contact us within 30 days of purchase for a full refund. If you are
+            dissatisfied with a report, contact us within 14 days of purchase and we will make
+            it right or refund you. Free reports are not refundable. To request a refund,
+            email <a href="mailto:contact@oversightreports.com">contact@oversightreports.com</a>.
+          </p>
+        </div>
+
         <div className="legal-section" data-accent="red">
           <div className="legal-section-header">
             <div className="legal-section-icon"><IconScale /></div>
-            <h2>9. Attorney Evidence Reports</h2>
+            <h2>10. Attorney Evidence Reports</h2>
           </div>
           <p>
             Attorney Evidence Reports are clinician-reviewed reports prepared from the same public
@@ -206,7 +220,7 @@ export function TermsPage() {
         <div className="legal-section" data-accent="green">
           <div className="legal-section-header">
             <div className="legal-section-icon"><IconRefresh /></div>
-            <h2>10. Corrections and Contestability</h2>
+            <h2>11. Corrections and Contestability</h2>
           </div>
           <p>
             If you believe any data displayed on this site is inaccurate, incomplete, or misleading,
@@ -221,7 +235,7 @@ export function TermsPage() {
         <div className="legal-section" data-accent="purple">
           <div className="legal-section-header">
             <div className="legal-section-icon"><IconLock /></div>
-            <h2>11. Intellectual Property</h2>
+            <h2>12. Intellectual Property</h2>
           </div>
           <p>
             The Oversight Report's analysis methodology, risk scoring algorithms, interface design,
@@ -233,7 +247,7 @@ export function TermsPage() {
         <div className="legal-section" data-accent="blue">
           <div className="legal-section-header">
             <div className="legal-section-icon"><IconRefresh /></div>
-            <h2>12. Changes to These Terms</h2>
+            <h2>13. Changes to These Terms</h2>
           </div>
           <p>
             We may update these terms from time to time. Continued use of the site after changes
