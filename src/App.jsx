@@ -32,8 +32,6 @@ const HighRiskPage = lazy(() => import('./pages/HighRiskPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const SuccessPage = lazy(() => import('./pages/SuccessPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
-const AskClinicianPage = lazy(() => import('./pages/AskClinicianPage'));
-const AskClinicianSubmittedPage = lazy(() => import('./pages/AskClinicianSubmittedPage'));
 const EvidenceSamplePage = lazy(() => import('./pages/EvidenceSamplePage'));
 const EvidenceSuccessPage = lazy(() => import('./pages/EvidenceSuccessPage'));
 const EvidenceDownloadPage = lazy(() => import('./pages/EvidenceDownloadPage'));
@@ -161,8 +159,6 @@ function App() {
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/compare" element={<ComparePage />} />
-          <Route path="/ask-a-clinician" element={<AskClinicianPage />} /> {/* Parked: not linked from primary UI */}
-          <Route path="/ask-a-clinician-submitted" element={<AskClinicianSubmittedPage />} />
           <Route path="/evidence-success" element={<EvidenceSuccessPage />} />
           <Route path="/evidence-download" element={<EvidenceDownloadPage />} />
           <Route path="/compare-brief-sample" element={<CompareBriefSamplePage />} />
@@ -182,7 +178,6 @@ function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/favorites" element={<Navigate to="/watchlist" replace />} />
-          <Route path="/ask-clinician" element={<Navigate to="/ask-a-clinician" replace />} />
           <Route path="/map" element={<Navigate to="/skilled-nursing" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

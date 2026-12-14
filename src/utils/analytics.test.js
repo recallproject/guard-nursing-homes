@@ -73,14 +73,14 @@ describe('checkout_started properties', () => {
 
   it('omits facility id and non-numeric prices', () => {
     assert.deepEqual(checkoutStartedProperties({
-      product: 'clinician_report',
+      product: 'facility_brief',
       price: undefined,
-      placement: 'ask-a-clinician',
-      pagePath: '/ask-a-clinician',
+      placement: 'facility-page',
+      pagePath: '/facility/195381',
     }), {
-      product: 'clinician_report',
-      page_path: '/ask-a-clinician',
-      placement: 'ask-a-clinician',
+      product: 'facility_brief',
+      page_path: '/facility/195381',
+      placement: 'facility-page',
     });
   });
 });
@@ -333,7 +333,7 @@ describe('commerce wiring on main', () => {
   it('flushes checkout_started inside every Stripe redirect helper', () => {
     const stripe = readSrc('src/utils/stripe.js');
     assert.equal(stripe.includes("posthog.init"), false);
-    for (const product of ["product: 'facility_brief'", "product: 'clinician_report'", 'product: priceKey', 'product: offer.product']) {
+    for (const product of ["product: 'facility_brief'", 'product: priceKey', 'product: offer.product']) {
       const at = stripe.indexOf(product);
       assert.ok(at > 0, product);
       const href = stripe.indexOf('window.location.href', at);

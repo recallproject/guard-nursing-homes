@@ -101,7 +101,6 @@ const staticPages = [
   { path: '/antipsychotic-trends', priority: '0.6' },
   { path: '/compare', priority: '0.6' },
   { path: '/about', priority: '0.5' },
-  { path: '/ask-a-clinician', priority: '0.5' },
   { path: '/post-acute', priority: '0.8' },
   { path: '/skilled-nursing', priority: '0.8' },
   { path: '/states/california', priority: '0.8' },
