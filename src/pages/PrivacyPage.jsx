@@ -57,7 +57,7 @@ export function PrivacyPage() {
         <p className="legal-hero-sub">
           We collect minimal data, never sell it, and have no financial ties to the nursing home industry.
         </p>
-        <p className="legal-updated">Last updated: December 5, 2026</p>
+        <p className="legal-updated">Last updated: December 14, 2026</p>
       </div>
 
       {/* Sections */}
@@ -96,10 +96,12 @@ export function PrivacyPage() {
             </li>
           </ul>
           <p>
-            We use privacy-friendly analytics — Plausible and PostHog — to see which pages
-            people use and where the site can improve. We also use the Meta Pixel to
-            measure how our Facebook posts and ads perform, which lets Meta record page
-            visits on this site. These tools also record funnel events — searches,
+            We use privacy-friendly, cookieless analytics (Plausible) to see which pages
+            people use and where the site can improve. PostHog analytics and the Meta
+            Pixel, which measures how our Facebook posts and ads perform and lets Meta
+            record page visits on this site, stay off until you accept them in the
+            cookie banner. You can change that choice any time with the
+            "Cookie settings" link in the footer; declining stops their capture. These tools also record funnel events — searches,
             facility views, watchlist saves, compares, email sign-ups, checkout starts,
             and completed purchases — so we can see where the path from a first search
             to a finished report works and where it breaks. An email sign-up event

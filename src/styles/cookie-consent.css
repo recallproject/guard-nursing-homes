@@ -80,12 +80,50 @@
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  padding: 0 2px;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.cookie-consent__dismiss:hover,
+.cookie-consent__dismiss:hover {
+  color: #f8fafc;
+}
+
 .cookie-consent__dismiss:focus-visible {
   color: #f8fafc;
+  outline: 3px solid #2B6CB0;
+  outline-offset: 2px;
+}
+
+.cookie-consent:focus {
+  outline: none;
+}
+
+/* While the banner is visible, lift the other fixed bottom elements
+   above it so it never covers the Ask Oversight pill or the save toast.
+   The banner is roughly 76px tall on desktop and taller when wrapped
+   on mobile, so the offsets below clear the wrapped height. */
+body.cookie-consent-open .ask-oversight-pill,
+body.cookie-consent-open .ask-oversight-panel {
+  bottom: 116px;
+}
+
+body.cookie-consent-open .save-toast {
+  bottom: 196px;
+}
+
+@media (max-width: 900px) {
+  body.cookie-consent-open .ask-oversight-pill,
+  body.cookie-consent-open .ask-oversight-panel {
+    bottom: calc(196px + env(safe-area-inset-bottom));
+  }
+
+  body.cookie-consent-open .save-toast {
+    bottom: calc(276px + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 480px) {

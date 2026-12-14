@@ -26,12 +26,23 @@ export function setCookieConsent(value) {
     // Storage unavailable (private mode, blocked): the choice applies to
     // this page view only.
   }
-  if (value === 'accepted' && typeof window.oversightLoadTrackers === 'function') {
-    try {
-      window.oversightLoadTrackers();
-    } catch {
-      // Tracker loading must never break the page.
+  try {
+    if (value === 'accepted') {
+      if (typeof window.oversightLoadTrackers === 'function') {
+        window.oversightLoadTrackers();
+      }
+      // Re-accepting after a decline in the same tab: the loader has
+      // already run, so turn capture back on in place.
+      window.posthog?.opt_in_capturing?.();
+      window.fbq?.('consent', 'grant');
+    } else if (value === 'declined') {
+      // Declining after an earlier accept stops capture in this tab too,
+      // not just on the next page load.
+      window.posthog?.opt_out_capturing?.();
+      window.fbq?.('consent', 'revoke');
     }
+  } catch {
+    // Tracker loading must never break the page.
   }
 }
 
