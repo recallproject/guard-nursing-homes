@@ -171,11 +171,6 @@
       "statusCode": 301
     },
     {
-      "source": "/ask-clinician",
-      "destination": "/ask-a-clinician",
-      "statusCode": 301
-    },
-    {
       "source": "/map",
       "destination": "/",
       "statusCode": 301
@@ -188,11 +183,6 @@
     {
       "source": "/evidence/:ccn",
       "destination": "/facility/:ccn",
-      "statusCode": 301
-    },
-    {
-      "source": "/contact",
-      "destination": "/ask-a-clinician",
       "statusCode": 301
     }
   ],

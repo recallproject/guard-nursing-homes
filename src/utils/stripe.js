@@ -92,9 +92,6 @@ export async function checkout(priceKey, { placement = 'subscription' } = {}) {
 // Single report purchase — $29 one-time
 const SINGLE_REPORT_LINK = 'https://buy.stripe.com/00wfZh5Z63m53DubNR0x204';
 
-// Ask a Clinician — $49 one-time
-const CLINICIAN_REPORT_LINK = 'https://buy.stripe.com/28EaEX1IQ4q92zqbNR0x205';
-
 /**
  * Redirect to Stripe for a Facility Brief purchase.
  *
@@ -185,27 +182,6 @@ export async function checkoutCompareBrief(ccns, { placement = 'watchlist-compar
     // Checkout must proceed even if analytics fails.
   }
   window.location.href = checkoutUrl;
-}
-
-/**
- * Redirect to Stripe for Ask a Clinician report
- * @param {string} email - Customer email to prefill
- * @param {{ placement?: string }} [options]
- */
-export async function checkoutClinicianReport(email, { placement = 'ask-a-clinician' } = {}) {
-  const url = email
-    ? `${CLINICIAN_REPORT_LINK}?prefilled_email=${encodeURIComponent(email)}`
-    : CLINICIAN_REPORT_LINK;
-  try {
-    await trackCheckoutStarted({
-      product: 'clinician_report',
-      price: 49,
-      placement,
-    });
-  } catch {
-    // Checkout must proceed even if analytics fails.
-  }
-  window.location.href = url;
 }
 
 export { PAYMENT_LINKS };

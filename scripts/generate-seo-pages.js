@@ -334,11 +334,6 @@ const staticPages = [
     description: 'Professional nursing home data tools for case managers, discharge planners, attorneys, and journalists. Evidence reports, chain analysis, and ownership data.'
   },
   {
-    route: 'ask-a-clinician',
-    title: 'Ask a Clinician — Get Help Understanding Nursing Home Data | The Oversight Report',
-    description: 'Have questions about nursing home safety data? Ask a clinician for help understanding inspection results, staffing data, and what it means for your loved one.'
-  },
-  {
     route: 'terms',
     title: 'Terms of Service | The Oversight Report',
     description: 'Terms of service for The Oversight Report nursing home safety data platform.'
@@ -475,11 +470,6 @@ const utilityPages = [
     route: 'success',
     title: 'Payment Complete — The Oversight Report',
     description: 'Payment confirmation for The Oversight Report.'
-  },
-  {
-    route: 'ask-a-clinician-submitted',
-    title: 'Request Received — The Oversight Report',
-    description: 'Your Ask a Clinician request was received.'
   },
   {
     route: 'evidence-success',
