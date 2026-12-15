@@ -1,30 +1,30 @@
 {
-  "generated_at": "2026-12-14T04:20:33.347Z",
+  "generated_at": "2026-12-15T10:45:45.058Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-11T15:42:41.000Z",
+      "last_pubdate": "2026-12-14T20:50:28.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-12T10:00:00.000Z",
+      "last_pubdate": "2026-12-15T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-12T11:00:00.000Z",
+      "last_pubdate": "2026-12-15T10:30:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
-  "hospice_filtered": 11,
+  "hospice_filtered": 10,
   "matched_to_ccn": 2,
   "matched_unique_ccns": 3,
   "confidence_breakdown": {
@@ -32,6 +32,39 @@
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-aw9o8e",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-14T20:50:28.000Z",
+      "headline": "HHS Updates National Family Caregiver Strategy With New Workforce Goal",
+      "summary": "The U.S. Department of Health and Human Services’ (HHS) Administration for Community Living (ACL) seeks to expand access to trained professional support and resources, including services such as respite care, to improve family caregiver support across the country. ACL released...",
+      "url": "https://hospicenews.com/2026/12/14/hhs-updates-national-family-caregiver-strategy-with-new-workforce-goal/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-ljkup3",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-14T18:35:03.000Z",
+      "headline": "Florida Palliative Care Coalition Regains Traction",
+      "summary": "The Florida Palliative Care Coalition (FPCC) has reignited its efforts to improve quality and support for individuals with serious, chronic or advanced illnesses. The coalition has spent the last few years focused on building a strong team of palliative care leaders and...",
+      "url": "https://hospicenews.com/2026/12/14/florida-palliative-care-coalition-regains-traction/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-yq1tto",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-14T13:45:34.000Z",
+      "headline": "5 Hospice Trends to Watch in 2027",
+      "summary": "The defining question for hospice leaders in 2027 will not simply be how to grow, but how to grow responsibly while preserving the quality, dignity and compassion that make hospice care essential. Hospices will have five key trends to watch in the year ahead, with developments...",
+      "url": "https://hospicenews.com/2026/12/14/5-hospice-trends-to-watch-in-2027/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-rzb7qd",
       "source": "Hospice News",
@@ -91,17 +124,6 @@
       "match_confidence": "high"
     },
     {
-      "id": "kff-health-news-6kpwew",
-      "source": "KFF Health News",
-      "source_url": "https://kffhealthnews.org/feed/",
-      "date": "2026-12-09T10:00:00.000Z",
-      "headline": "Telehealth Is a Boon for Older Patients, but Will It Get Taken Away?",
-      "summary": "Federal policies on virtual medical care aren’t permanent, which can leave some users in the lurch.",
-      "url": "https://kffhealthnews.org/aging/telehealth-telemedicine-older-patients-virtual-care-congress-authorization-new-old-age/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
       "id": "hospice-news-ekgxf7",
       "source": "Hospice News",
       "source_url": "https://hospicenews.com/feed/",
@@ -122,39 +144,6 @@
       "headline": "Delaware Supreme Court Upholds Encompass Health, Enhabit Stake in VitalCaring",
       "summary": "The Delaware Supreme Court has affirmed a ruling granting Encompass Health (NYSE: EHC) and Enhabit Inc. a financial interest in the future proceeds of VitalCaring Group. In a Dec. 3 decision, the court upheld a constructive trust entitling the two companies to 43% of certain...",
       "url": "https://hospicenews.com/2026/12/08/delaware-supreme-court-upholds-encompass-health-enhabit-stake-in-vitalcaring/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-c12h2x",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-08T13:26:11.000Z",
-      "headline": "What CMS’ CRUSH Proposed Rule Means for Hospices",
-      "summary": "The U.S. Centers for Medicare & Medicaid Services (CMS) is proposing a sweeping expansion of its healthcare program integrity authority. The proposed Comprehensive Regulations to Uncover Suspicious Healthcare (CRUSH) rule would give the agency new tools to identify suspected...",
-      "url": "https://hospicenews.com/2026/12/08/what-cms-crush-proposed-rule-means-for-hospices/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-oipkjp",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-07T22:08:08.000Z",
-      "headline": "5 Significant 2026 Hospice M&A Transactions",
-      "summary": "The hospice merger and acquisitions market was frothy in 2026, predominantly taking place in smaller to middle market scale. Nevertheless, a handful of larger transactions occurred that could have a significant impact on the end-of-life care space. This year marked a period of...",
-      "url": "https://hospicenews.com/2026/12/07/5-significant-2026-hospice-ma-transactions/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-1plui5",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-07T13:19:06.000Z",
-      "headline": "Understanding DEA Rule for Telehealth Opioid Prescribing",
-      "summary": "The Drug Enforcement Administration (DEA) has finalized a rule establishing a permanent framework for prescribing controlled substances through telehealth, allowing qualified practitioners to prescribe certain medications without first conducting an in-person medical evaluation....",
-      "url": "https://hospicenews.com/2026/12/07/understanding-dea-rule-for-telehealth-opioid-prescribing/",
       "matched_ccns": [],
       "match_confidence": "none"
     }
