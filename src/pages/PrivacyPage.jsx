@@ -101,8 +101,9 @@ export function PrivacyPage() {
             trackers for analytics and advertising, including PostHog analytics and the
             Meta Pixel, which measures how our Facebook posts and ads perform and lets
             Meta record page visits on this site. If you prefer not to be tracked this
-            way, you can block cookies in your browser settings; the site will still
-            work. These tools also record funnel events — searches,
+            way, you can use a browser tracker blocker or your browser's privacy
+            settings, or adjust your ad preferences in your Meta account; the site will
+            still work. These tools also record funnel events — searches,
             facility views, watchlist saves, compares, email sign-ups, checkout starts,
             and completed purchases — so we can see where the path from a first search
             to a finished report works and where it breaks. An email sign-up event
@@ -118,7 +119,9 @@ export function PrivacyPage() {
             <h2>Data We Do Not Sell</h2>
           </div>
           <p>
-            We do not sell, rent, or share personal data with third parties.
+            We do not sell or rent personal data. The Meta Pixel and PostHog analytics
+            described above receive information about your visits (such as pages viewed
+            and searches) so we can measure site use and ad performance.
           </p>
         </div>
 
