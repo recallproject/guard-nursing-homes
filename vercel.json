@@ -184,6 +184,21 @@
       "source": "/evidence/:ccn",
       "destination": "/facility/:ccn",
       "statusCode": 301
+    },
+    {
+      "source": "/ask-a-clinician",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/ask-a-clinician-submitted",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/ask-clinician",
+      "destination": "/about",
+      "statusCode": 301
     }
   ],
   "rewrites": [
