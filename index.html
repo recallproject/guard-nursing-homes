@@ -32,52 +32,36 @@
       })();
     </script>
 
-    <!-- Consent-gated trackers: PostHog + Meta Pixel.
-         Neither script loads until the visitor accepts cookies in the
-         consent banner (src/components/CookieConsent.jsx). The choice is
-         stored in localStorage under 'oversight_cookie_consent'. With a
-         stored 'accepted', the loader runs immediately on page load; the
-         banner calls window.oversightLoadTrackers() the moment a visitor
-         accepts. On 'declined' (or no choice yet) nothing here runs.
-         The old <noscript> pixel image was removed: it fired for no-JS
-         visitors with no way to consent. -->
+    <!-- PostHog — session replays, funnels, heatmaps -->
     <script>
-      window.oversightLoadTrackers = function() {
-        if (window.__oversightTrackersLoaded) return;
-        window.__oversightTrackersLoaded = true;
-                !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group identify setPersonProperties setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags resetGroups onFeatureFlags addFeatureFlagsHandler onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-        posthog.init('phc_RojEYb6ENQwMnhwwzvY12rl5OsXH5G5W3KYFEkmhbb3', {
-            api_host: 'https://us.i.posthog.com',
-            defaults: '2026-01-30',
-            mask_all_text: false,
-            mask_all_inputs: true,
-            session_recording: {
-              maskAllInputs: true,
-              maskTextSelector: '.ac-field input, .ac-field textarea, .ac-field select, .cah-capture-mask, .cah-capture-mask input, .cah-capture-mask textarea, .cah-capture-mask select, .ph-no-capture'
-            }
-        });
-
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '1890092685738883');
-        fbq('track', 'PageView');
-    
-      };
-      (function() {
-        try {
-          if (window.localStorage.getItem('oversight_cookie_consent') === 'accepted') {
-            window.oversightLoadTrackers();
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group identify setPersonProperties setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags resetGroups onFeatureFlags addFeatureFlagsHandler onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      posthog.init('phc_RojEYb6ENQwMnhwwzvY12rl5OsXH5G5W3KYFEkmhbb3', {
+          api_host: 'https://us.i.posthog.com',
+          defaults: '2026-01-30',
+          mask_all_text: false,
+          mask_all_inputs: true,
+          session_recording: {
+            maskAllInputs: true,
+            maskTextSelector: '.ac-field input, .ac-field textarea, .ac-field select, .cah-capture-mask, .cah-capture-mask input, .cah-capture-mask textarea, .cah-capture-mask select, .ph-no-capture'
           }
-        } catch (e) { /* storage unavailable: trackers stay off */ }
-      })();
+      })
     </script>
-    <!-- End consent-gated trackers -->
+
+    <!-- Meta Pixel -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1890092685738883');
+      fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1890092685738883&ev=PageView&noscript=1" /></noscript>
+    <!-- End Meta Pixel -->
 
     <meta name="description" content="Free, sourced reports on every Medicare-certified post-acute provider in America — nursing homes, hospice, home health, inpatient rehab, and LTACH. Built by a clinician. Sourced from CMS. 33,800 providers across 50 states. No login, no paywall." />
     <meta name="dlc-provenance" content="oversightreports.com original — fingerprint dlc-prov-2026q2-9c4f5b3a — DataLink Clinical LLC" />

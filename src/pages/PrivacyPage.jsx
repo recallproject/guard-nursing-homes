@@ -97,11 +97,12 @@ export function PrivacyPage() {
           </ul>
           <p>
             We use privacy-friendly, cookieless analytics (Plausible) to see which pages
-            people use and where the site can improve. PostHog analytics and the Meta
-            Pixel, which measures how our Facebook posts and ads perform and lets Meta
-            record page visits on this site, stay off until you accept them in the
-            cookie banner. You can change that choice any time with the
-            "Cookie settings" link in the footer; declining stops their capture. These tools also record funnel events — searches,
+            people use and where the site can improve. We also use cookies and similar
+            trackers for analytics and advertising, including PostHog analytics and the
+            Meta Pixel, which measures how our Facebook posts and ads perform and lets
+            Meta record page visits on this site. If you prefer not to be tracked this
+            way, you can block cookies in your browser settings; the site will still
+            work. These tools also record funnel events — searches,
             facility views, watchlist saves, compares, email sign-ups, checkout starts,
             and completed purchases — so we can see where the path from a first search
             to a finished report works and where it breaks. An email sign-up event
