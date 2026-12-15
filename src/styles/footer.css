@@ -146,20 +146,6 @@
   overflow-wrap: anywhere;
 }
 
-.footer-bottom-links .footer-cookie-settings {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.footer-bottom-links .footer-cookie-settings:hover {
-  color: #ffffff;
-}
-
 @media (max-width: 1024px) {
   .footer-grid {
     grid-template-columns: 1fr 1fr;
