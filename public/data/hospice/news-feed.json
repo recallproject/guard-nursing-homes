@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-15T10:45:45.058Z",
+  "generated_at": "2026-12-16T06:29:10.390Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-14T20:50:28.000Z",
+      "last_pubdate": "2026-12-15T20:43:05.000Z",
       "error": null
     },
     {
@@ -32,6 +32,17 @@
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-pq4jxs",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-15T20:43:05.000Z",
+      "headline": "Dr. Shoshana Ungerleider: ‘Meaningful Shifts’ in End-of-Life Support",
+      "summary": "Discussions about the end of life and death are changing alongside the evolving needs of patients and their family caregivers. Trends in demographics, pop culture, bereavement support and technology are driving some of these changes. Families often do not have the language or...",
+      "url": "https://hospicenews.com/2026/12/15/dr-shoshana-ungerleider-meaningful-shifts-in-end-of-life-support/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-aw9o8e",
       "source": "Hospice News",
@@ -135,17 +146,6 @@
         "331548"
       ],
       "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-j7hp2h",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-08T14:59:44.000Z",
-      "headline": "Delaware Supreme Court Upholds Encompass Health, Enhabit Stake in VitalCaring",
-      "summary": "The Delaware Supreme Court has affirmed a ruling granting Encompass Health (NYSE: EHC) and Enhabit Inc. a financial interest in the future proceeds of VitalCaring Group. In a Dec. 3 decision, the court upheld a constructive trust entitling the two companies to 43% of certain...",
-      "url": "https://hospicenews.com/2026/12/08/delaware-supreme-court-upholds-encompass-health-enhabit-stake-in-vitalcaring/",
-      "matched_ccns": [],
-      "match_confidence": "none"
     }
   ],
   "items_by_ccn": {
