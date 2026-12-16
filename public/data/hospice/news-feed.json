@@ -1,37 +1,54 @@
 {
-  "generated_at": "2026-12-16T06:29:10.390Z",
+  "generated_at": "2026-12-16T21:40:39.390Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-15T20:43:05.000Z",
+      "last_pubdate": "2026-12-16T17:44:18.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-15T10:00:00.000Z",
+      "last_pubdate": "2026-12-16T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-15T10:30:00.000Z",
+      "last_pubdate": "2026-12-16T11:30:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
   "matched_to_ccn": 2,
-  "matched_unique_ccns": 3,
+  "matched_unique_ccns": 7,
   "confidence_breakdown": {
     "high": 2,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-bdvqbq",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-16T17:44:18.000Z",
+      "headline": "Empath Health Expands Jewish Hospice Program",
+      "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its...",
+      "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
+      "matched_ccns": [
+        "A11551",
+        "101573",
+        "101518",
+        "101508",
+        "101567"
+      ],
+      "match_confidence": "high"
+    },
     {
       "id": "hospice-news-pq4jxs",
       "source": "Hospice News",
@@ -133,30 +150,57 @@
         "B51627"
       ],
       "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-ekgxf7",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-08T17:52:24.000Z",
-      "headline": "2 New York Hospices Merge to Boost Access, Sustainability",
-      "summary": "Hospice & Palliative Care Inc. (HPCI) is merging with Hospice & Palliative Care of Chenango County. Uniting the two New York state-based providers was a shared mission to offer community-based and person-centered support to seriously and terminally ill individuals and their...",
-      "url": "https://hospicenews.com/2026/12/08/2-new-york-hospices-merge-to-boost-access-sustainability/",
-      "matched_ccns": [
-        "331548"
-      ],
-      "match_confidence": "high"
     }
   ],
   "items_by_ccn": {
-    "331548": [
+    "101508": [
       {
-        "id": "hospice-news-ekgxf7",
-        "date": "2026-12-08T17:52:24.000Z",
-        "headline": "2 New York Hospices Merge to Boost Access, Sustainability",
+        "id": "hospice-news-bdvqbq",
+        "date": "2026-12-16T17:44:18.000Z",
+        "headline": "Empath Health Expands Jewish Hospice Program",
         "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/08/2-new-york-hospices-merge-to-boost-access-sustainability/",
-        "summary": "Hospice & Palliative Care Inc. (HPCI) is merging with Hospice & Palliative Care of Chenango County. Uniting the two New York state-based providers was a shared mission to offer community-based and person-centered support to seriously and terminally ill individuals and their..."
+        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
+        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
+      }
+    ],
+    "101518": [
+      {
+        "id": "hospice-news-bdvqbq",
+        "date": "2026-12-16T17:44:18.000Z",
+        "headline": "Empath Health Expands Jewish Hospice Program",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
+        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
+      }
+    ],
+    "101567": [
+      {
+        "id": "hospice-news-bdvqbq",
+        "date": "2026-12-16T17:44:18.000Z",
+        "headline": "Empath Health Expands Jewish Hospice Program",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
+        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
+      }
+    ],
+    "101573": [
+      {
+        "id": "hospice-news-bdvqbq",
+        "date": "2026-12-16T17:44:18.000Z",
+        "headline": "Empath Health Expands Jewish Hospice Program",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
+        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
+      }
+    ],
+    "A11551": [
+      {
+        "id": "hospice-news-bdvqbq",
+        "date": "2026-12-16T17:44:18.000Z",
+        "headline": "Empath Health Expands Jewish Hospice Program",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
+        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
       }
     ],
     "A11587": [
