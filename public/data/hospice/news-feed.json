@@ -1,37 +1,59 @@
 {
-  "generated_at": "2026-12-16T21:40:39.390Z",
+  "generated_at": "2026-12-17T18:21:23.927Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-16T17:44:18.000Z",
+      "last_pubdate": "2026-12-17T17:06:45.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-16T10:00:00.000Z",
+      "last_pubdate": "2026-12-17T10:01:06.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-16T11:30:00.000Z",
+      "last_pubdate": "2026-12-17T18:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 2,
-  "matched_unique_ccns": 7,
+  "matched_to_ccn": 1,
+  "matched_unique_ccns": 5,
   "confidence_breakdown": {
-    "high": 2,
+    "high": 1,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-uwu5ue",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-17T17:06:45.000Z",
+      "headline": "Arrowfly Announces Winners of 2026 Aspect Marketing & Advertising Awards",
+      "summary": "Arrowfly is proud to announce the winners of the 2026 Aspect Marketing & Advertising Awards. With submissions across the categories of Behavioral Health, Home Health & Home Care, Hospice & Palliative Care, Senior Housing & Senior Living, and Skilled Nursing, the dedication to...",
+      "url": "https://hospicenews.com/2026/12/17/arrowfly-announces-winners-of-2026-aspect-marketing-advertising-awards/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-q9xd0q",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-17T15:25:41.000Z",
+      "headline": "Ennoble Care CEO: Quality, People, Scale a Recipe for Hospice Success",
+      "summary": "Patients are the reason that hospice exists, and high-quality care must be providers’ top priority, according to Kush Das, CEO of Ennoble Care. This month in the Elevate podcast, Hospice News speaks with Das about Ennoble Care’s roots as an Accountable Care Organization (ACO)...",
+      "url": "https://hospicenews.com/2026/12/17/ennoble-care-ceo-quality-people-scale-a-recipe-for-hospice-success/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-bdvqbq",
       "source": "Hospice News",
@@ -125,31 +147,6 @@
       "url": "https://hospicenews.com/2026/12/10/rep-adrian-smith-pens-hospice-modernization-bill/",
       "matched_ccns": [],
       "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-q0z73g",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-10T12:58:16.000Z",
-      "headline": "Dr. B.J. Miller: The Power of Aesthetics in Hospice Care",
-      "summary": "Beauty can be healing, and paying attention to aesthetics can improve patients’ quality of life in their final days, according to Dr. B.J. Miller, co-founder of Mettle Health. Miller studied art history before turning to medicine, and he has brought some of that ethos into the...",
-      "url": "https://hospicenews.com/2026/12/10/dr-b-j-miller-the-power-of-aesthetics-in-hospice-care/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-vqgmi1",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-09T17:56:39.000Z",
-      "headline": "Upwards of $140M Bilked in 2 California Hospice Fraud Schemes",
-      "summary": "Two hospice fraud cases recently unfolded in Los Angeles that together cost Medicare more than $140 million. Hospice nurse, owner receives prison sentence The owner and operator of California-based Azure Hospice Care Inc. recently received a 15-month prison sentence for their...",
-      "url": "https://hospicenews.com/2026/12/09/upwards-of-140m-bilked-in-2-california-hospice-fraud-schemes/",
-      "matched_ccns": [
-        "A11587",
-        "B51627"
-      ],
-      "match_confidence": "high"
     }
   ],
   "items_by_ccn": {
@@ -201,26 +198,6 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
         "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
-      }
-    ],
-    "A11587": [
-      {
-        "id": "hospice-news-vqgmi1",
-        "date": "2026-12-09T17:56:39.000Z",
-        "headline": "Upwards of $140M Bilked in 2 California Hospice Fraud Schemes",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/09/upwards-of-140m-bilked-in-2-california-hospice-fraud-schemes/",
-        "summary": "Two hospice fraud cases recently unfolded in Los Angeles that together cost Medicare more than $140 million. Hospice nurse, owner receives prison sentence The owner and operator of California-based Azure Hospice Care Inc. recently received a 15-month prison sentence for their..."
-      }
-    ],
-    "B51627": [
-      {
-        "id": "hospice-news-vqgmi1",
-        "date": "2026-12-09T17:56:39.000Z",
-        "headline": "Upwards of $140M Bilked in 2 California Hospice Fraud Schemes",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/09/upwards-of-140m-bilked-in-2-california-hospice-fraud-schemes/",
-        "summary": "Two hospice fraud cases recently unfolded in Los Angeles that together cost Medicare more than $140 million. Hospice nurse, owner receives prison sentence The owner and operator of California-based Azure Hospice Care Inc. recently received a 15-month prison sentence for their..."
       }
     ]
   }
