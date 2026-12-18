@@ -1,37 +1,61 @@
 {
-  "generated_at": "2026-12-17T18:21:23.927Z",
+  "generated_at": "2026-12-18T18:04:01.520Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-17T17:06:45.000Z",
+      "last_pubdate": "2026-12-18T13:32:44.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-17T10:01:06.000Z",
+      "last_pubdate": "2026-12-18T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-17T18:00:00.000Z",
+      "last_pubdate": "2026-12-18T11:30:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 1,
-  "matched_unique_ccns": 5,
+  "matched_to_ccn": 2,
+  "matched_unique_ccns": 6,
   "confidence_breakdown": {
-    "high": 1,
+    "high": 2,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-695akv",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-18T13:32:44.000Z",
+      "headline": "Hospice News’ 10 Most-Read Stories of 2026",
+      "summary": "Hospice fraud, a Medicare enrollment moratorium and large acquisitions were top-of-mind issues for hospice providers in 2026, as evidenced by the 10 most-read Hospice News stories of the year. Four of our top 10 stories focused on fraud and efforts to fight it by state...",
+      "url": "https://hospicenews.com/2026/12/18/hospice-news-10-most-read-stories-of-2026/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-no25ws",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-17T19:59:24.000Z",
+      "headline": "Crater Community Hospice Launches New Palliative Care Program",
+      "summary": "Virginia-based Crater Community Hospice is launching a new palliative care program in its home state. The organization anticipates serving its first patients in January 2027. The hospice provider received grants to fully fund the new pilot program during the first three years of...",
+      "url": "https://hospicenews.com/2026/12/17/crater-community-hospice-launches-new-palliative-care-program/",
+      "matched_ccns": [
+        "491532"
+      ],
+      "match_confidence": "high"
+    },
     {
       "id": "hospice-news-uwu5ue",
       "source": "Hospice News",
@@ -125,28 +149,6 @@
       "url": "https://hospicenews.com/2026/12/11/3-pillars-of-publicly-traded-hospice-growth-in-2026/",
       "matched_ccns": [],
       "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-4l6qn2",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-11T12:43:29.000Z",
-      "headline": "How Hospices Reduce Hospitalizations at the End of Life",
-      "summary": "Repeated hospitalizations near the end of life often create struggles for families. Many of these can be prevented through a different approach to care, including hospice. Hospice care is associated with fewer hospitalizations, intensive care unit admissions and hospital...",
-      "url": "https://hospicenews.com/2026/12/11/how-hospices-reduce-hospitalizations-at-the-end-of-life/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-j5qv5e",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-10T18:57:00.000Z",
-      "headline": "Rep. Adrian Smith Pens Hospice Modernization Bill",
-      "summary": "Rep. Adrian Smith (R-Neb.) has released a discussion draft of the Hospice Modernization Act. The bill would strengthen the hospice benefit, according to Smith. The Congress member is a senior member of the Ways and Means Subcommittee on Health. “When a loved one enters hospice...",
-      "url": "https://hospicenews.com/2026/12/10/rep-adrian-smith-pens-hospice-modernization-bill/",
-      "matched_ccns": [],
-      "match_confidence": "none"
     }
   ],
   "items_by_ccn": {
@@ -188,6 +190,16 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
         "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
+      }
+    ],
+    "491532": [
+      {
+        "id": "hospice-news-no25ws",
+        "date": "2026-12-17T19:59:24.000Z",
+        "headline": "Crater Community Hospice Launches New Palliative Care Program",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/17/crater-community-hospice-launches-new-palliative-care-program/",
+        "summary": "Virginia-based Crater Community Hospice is launching a new palliative care program in its home state. The organization anticipates serving its first patients in January 2027. The hospice provider received grants to fully fund the new pilot program during the first three years of..."
       }
     ],
     "A11551": [
