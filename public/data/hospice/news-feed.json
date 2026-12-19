@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-12-18T18:04:01.520Z",
+  "generated_at": "2026-12-19T17:34:23.338Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-18T13:32:44.000Z",
+      "last_pubdate": "2026-12-18T18:24:09.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-18T10:00:00.000Z",
+      "last_pubdate": "2026-12-19T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-18T11:30:00.000Z",
+      "last_pubdate": "2026-12-19T10:00:00.000Z",
       "error": null
     }
   ],
@@ -32,6 +32,17 @@
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-gjcedu",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-18T18:24:09.000Z",
+      "headline": "CBO: Hospice Fraud Bill Could Save Medicare $3.7B",
+      "summary": "The Congressional Budget Office (CBO) recently projected billions in potential federal savings if proposed legislation designed to halt hospice fraud were enacted. Rep. Beth Van Duyne (R-Texas) introduced the Protecting Seniors and Stopping Fraudsters Act in May. The bill is...",
+      "url": "https://hospicenews.com/2026/12/18/cbo-hospice-fraud-bill-could-save-medicare-3-7b/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-695akv",
       "source": "Hospice News",
@@ -136,17 +147,6 @@
       "headline": "5 Hospice Trends to Watch in 2027",
       "summary": "The defining question for hospice leaders in 2027 will not simply be how to grow, but how to grow responsibly while preserving the quality, dignity and compassion that make hospice care essential. Hospices will have five key trends to watch in the year ahead, with developments...",
       "url": "https://hospicenews.com/2026/12/14/5-hospice-trends-to-watch-in-2027/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-rzb7qd",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-11T15:42:41.000Z",
-      "headline": "3 Pillars of Publicly Traded Hospice Growth in 2026",
-      "summary": "Organic growth, M&A and technology investments have propelled some of the largest hospices in the last year. Meanwhile, more companies are tapping into technology to improve their operational and clinical efficiency amid headwinds arising in 2027. The hospice industry has seen...",
-      "url": "https://hospicenews.com/2026/12/11/3-pillars-of-publicly-traded-hospice-growth-in-2026/",
       "matched_ccns": [],
       "match_confidence": "none"
     }
