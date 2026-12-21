@@ -199,6 +199,11 @@
       "source": "/ask-clinician",
       "destination": "/about",
       "statusCode": 301
+    },
+    {
+      "source": "/contact",
+      "destination": "/about",
+      "statusCode": 301
     }
   ],
   "rewrites": [
