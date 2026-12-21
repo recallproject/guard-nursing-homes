@@ -1,6 +1,27 @@
 {
   "posts": [
     {
+      "slug": "colorado-nursing-homes-denver-post-public-record",
+      "title": "Colorado nursing homes: what the Denver Post found, and what the public record shows",
+      "author": "Robert Benard, MS, RN, CNS, AGACNP-BC, PMHNP-BC",
+      "publishedDate": "2026-12-21",
+      "updatedDate": null,
+      "category": "Enforcement",
+      "tags": [
+        "Colorado",
+        "Denver Post",
+        "Ensign Group",
+        "Life Care Centers of America",
+        "PACS Group",
+        "nursing homes",
+        "CMS",
+        "fines",
+        "staffing"
+      ],
+      "readTime": "5 min",
+      "excerpt": "The Denver Post's five-part series looked at Colorado's three largest nursing home chains. We checked its findings against the current Medicare record: what it confirms, what it cannot, and what the numbers mean for a family choosing a home."
+    },
+    {
       "slug": "how-to-read-a-nursing-home-inspection-report",
       "title": "How do I read a nursing home inspection report, and which citations actually matter?",
       "author": "Robert Benard, MS, RN, CNS, AGACNP-BC, PMHNP-BC",
