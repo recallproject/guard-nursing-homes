@@ -1,37 +1,72 @@
 {
-  "generated_at": "2026-12-20T17:41:53.799Z",
+  "generated_at": "2026-12-21T21:38:39.804Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-18T18:24:09.000Z",
+      "last_pubdate": "2026-12-21T16:55:54.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-19T10:00:00.000Z",
+      "last_pubdate": "2026-12-21T17:25:46.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-19T10:00:00.000Z",
+      "last_pubdate": "2026-12-21T11:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 2,
-  "matched_unique_ccns": 6,
+  "matched_to_ccn": 3,
+  "matched_unique_ccns": 7,
   "confidence_breakdown": {
-    "high": 2,
+    "high": 3,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-mg8mf",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-21T16:55:54.000Z",
+      "headline": "Final Deadline For 2026 Frontline Honors Awards Is Near",
+      "summary": "The final entry deadline for the 2026 Frontline Honors Awards is approaching. Submit your nominations by December 31, 2026 at 11:59pm CST. The Frontline Honors Awards program recognizes frontline workers at provider organizations who demonstrate exemplary character and...",
+      "url": "https://hospicenews.com/2026/12/21/final-deadline-for-2026-frontline-honors-awards-is-near/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-s8f6y",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-21T16:42:48.000Z",
+      "headline": "VITAS Exec: Palliative Care a Quality, Savings Stronghold",
+      "summary": "Seriously ill patients could benefit from receiving palliative care concurrently alongside their curative treatments. A barrier to better utilization is that many patients are not aware of this option. This is according to Dr. Joseph Shega, executive vice president and chief...",
+      "url": "https://hospicenews.com/2026/12/21/vitas-exec-palliative-care-a-quality-savings-stronghold/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-u7jl63",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-21T12:05:47.000Z",
+      "headline": "Hospice Leaders’ Predictions for 2027",
+      "summary": "Hospice News interviewed several industry leaders to identify the most significant market forces and trends expected to shape the sector in 2027. Their insights revealed several shared themes, including increased regulatory oversight, the battle against fraud, ongoing workforce...",
+      "url": "https://hospicenews.com/2026/12/21/hospice-leaders-predictions-for-2027/",
+      "matched_ccns": [
+        "051524"
+      ],
+      "match_confidence": "high"
+    },
     {
       "id": "hospice-news-gjcedu",
       "source": "Hospice News",
@@ -116,39 +151,6 @@
       "url": "https://hospicenews.com/2026/12/15/dr-shoshana-ungerleider-meaningful-shifts-in-end-of-life-support/",
       "matched_ccns": [],
       "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-aw9o8e",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-14T20:50:28.000Z",
-      "headline": "HHS Updates National Family Caregiver Strategy With New Workforce Goal",
-      "summary": "The U.S. Department of Health and Human Services’ (HHS) Administration for Community Living (ACL) seeks to expand access to trained professional support and resources, including services such as respite care, to improve family caregiver support across the country. ACL released...",
-      "url": "https://hospicenews.com/2026/12/14/hhs-updates-national-family-caregiver-strategy-with-new-workforce-goal/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-ljkup3",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-14T18:35:03.000Z",
-      "headline": "Florida Palliative Care Coalition Regains Traction",
-      "summary": "The Florida Palliative Care Coalition (FPCC) has reignited its efforts to improve quality and support for individuals with serious, chronic or advanced illnesses. The coalition has spent the last few years focused on building a strong team of palliative care leaders and...",
-      "url": "https://hospicenews.com/2026/12/14/florida-palliative-care-coalition-regains-traction/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-yq1tto",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-14T13:45:34.000Z",
-      "headline": "5 Hospice Trends to Watch in 2027",
-      "summary": "The defining question for hospice leaders in 2027 will not simply be how to grow, but how to grow responsibly while preserving the quality, dignity and compassion that make hospice care essential. Hospices will have five key trends to watch in the year ahead, with developments...",
-      "url": "https://hospicenews.com/2026/12/14/5-hospice-trends-to-watch-in-2027/",
-      "matched_ccns": [],
-      "match_confidence": "none"
     }
   ],
   "items_by_ccn": {
@@ -200,6 +202,16 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/17/crater-community-hospice-launches-new-palliative-care-program/",
         "summary": "Virginia-based Crater Community Hospice is launching a new palliative care program in its home state. The organization anticipates serving its first patients in January 2027. The hospice provider received grants to fully fund the new pilot program during the first three years of..."
+      }
+    ],
+    "051524": [
+      {
+        "id": "hospice-news-u7jl63",
+        "date": "2026-12-21T12:05:47.000Z",
+        "headline": "Hospice Leaders’ Predictions for 2027",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/21/hospice-leaders-predictions-for-2027/",
+        "summary": "Hospice News interviewed several industry leaders to identify the most significant market forces and trends expected to shape the sector in 2027. Their insights revealed several shared themes, including increased regulatory oversight, the battle against fraud, ongoing workforce..."
       }
     ],
     "A11551": [
