@@ -1,37 +1,50 @@
 {
-  "generated_at": "2026-12-21T21:38:39.804Z",
+  "generated_at": "2026-12-22T19:53:48.469Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-21T16:55:54.000Z",
+      "last_pubdate": "2026-12-22T18:10:10.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-21T17:25:46.000Z",
+      "last_pubdate": "2026-12-22T10:00:00.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-21T11:00:00.000Z",
+      "last_pubdate": "2026-12-22T19:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 3,
-  "matched_unique_ccns": 7,
+  "matched_to_ccn": 4,
+  "matched_unique_ccns": 8,
   "confidence_breakdown": {
-    "high": 3,
+    "high": 4,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-yiafn4",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-22T18:10:10.000Z",
+      "headline": "Improving Dementia Patients' Hospice Care Transitions",
+      "summary": "Patients with Alzheimer’s disease and dementia-related conditions often face challenging transitions of care, particularly at the end of life. Hospice providers are seeking strategies to better address these patients’ most significant unmet needs. Dementia diseases impact each...",
+      "url": "https://hospicenews.com/2026/12/22/improving-dementia-patients-hospice-care-transitions/",
+      "matched_ccns": [
+        "101515"
+      ],
+      "match_confidence": "high"
+    },
     {
       "id": "hospice-news-mg8mf",
       "source": "Hospice News",
@@ -140,17 +153,6 @@
         "101567"
       ],
       "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-pq4jxs",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-15T20:43:05.000Z",
-      "headline": "Dr. Shoshana Ungerleider: ‘Meaningful Shifts’ in End-of-Life Support",
-      "summary": "Discussions about the end of life and death are changing alongside the evolving needs of patients and their family caregivers. Trends in demographics, pop culture, bereavement support and technology are driving some of these changes. Families often do not have the language or...",
-      "url": "https://hospicenews.com/2026/12/15/dr-shoshana-ungerleider-meaningful-shifts-in-end-of-life-support/",
-      "matched_ccns": [],
-      "match_confidence": "none"
     }
   ],
   "items_by_ccn": {
@@ -162,6 +164,16 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
         "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
+      }
+    ],
+    "101515": [
+      {
+        "id": "hospice-news-yiafn4",
+        "date": "2026-12-22T18:10:10.000Z",
+        "headline": "Improving Dementia Patients' Hospice Care Transitions",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/22/improving-dementia-patients-hospice-care-transitions/",
+        "summary": "Patients with Alzheimer’s disease and dementia-related conditions often face challenging transitions of care, particularly at the end of life. Hospice providers are seeking strategies to better address these patients’ most significant unmet needs. Dementia diseases impact each..."
       }
     ],
     "101518": [
