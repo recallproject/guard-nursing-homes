@@ -1,37 +1,51 @@
 {
-  "generated_at": "2026-12-22T19:53:48.469Z",
+  "generated_at": "2026-12-23T19:32:57.009Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-22T18:10:10.000Z",
+      "last_pubdate": "2026-12-23T13:47:59.000Z",
       "error": null
     },
     {
       "name": "KFF Health News",
       "url": "https://kffhealthnews.org/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-22T10:00:00.000Z",
+      "last_pubdate": "2026-12-23T15:53:30.000Z",
       "error": null
     },
     {
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-22T19:00:00.000Z",
+      "last_pubdate": "2026-12-23T17:30:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
   "matched_to_ccn": 4,
-  "matched_unique_ccns": 8,
+  "matched_unique_ccns": 5,
   "confidence_breakdown": {
     "high": 4,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-5rv07b",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-23T13:47:59.000Z",
+      "headline": "Chapters Health System Considering Repurposing Hospice East Bay Assets",
+      "summary": "Chapters Health System, parent organization of Hospice East Bay, is considering repurposing the assets of the California-based nonprofit provider. The Hospice East Bay board of directors is collaborating with Chapters to explore a preliminary plan that would repurpose the...",
+      "url": "https://hospicenews.com/2026/12/23/chapters-health-system-considering-repurposing-hospice-east-bay-assets/",
+      "matched_ccns": [
+        "051547",
+        "051526"
+      ],
+      "match_confidence": "high"
+    },
     {
       "id": "hospice-news-yiafn4",
       "source": "Hospice News",
@@ -136,36 +150,9 @@
       "url": "https://hospicenews.com/2026/12/17/ennoble-care-ceo-quality-people-scale-a-recipe-for-hospice-success/",
       "matched_ccns": [],
       "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-bdvqbq",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-16T17:44:18.000Z",
-      "headline": "Empath Health Expands Jewish Hospice Program",
-      "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its...",
-      "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
-      "matched_ccns": [
-        "A11551",
-        "101573",
-        "101518",
-        "101508",
-        "101567"
-      ],
-      "match_confidence": "high"
     }
   ],
   "items_by_ccn": {
-    "101508": [
-      {
-        "id": "hospice-news-bdvqbq",
-        "date": "2026-12-16T17:44:18.000Z",
-        "headline": "Empath Health Expands Jewish Hospice Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
-        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
-      }
-    ],
     "101515": [
       {
         "id": "hospice-news-yiafn4",
@@ -174,36 +161,6 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/22/improving-dementia-patients-hospice-care-transitions/",
         "summary": "Patients with Alzheimer’s disease and dementia-related conditions often face challenging transitions of care, particularly at the end of life. Hospice providers are seeking strategies to better address these patients’ most significant unmet needs. Dementia diseases impact each..."
-      }
-    ],
-    "101518": [
-      {
-        "id": "hospice-news-bdvqbq",
-        "date": "2026-12-16T17:44:18.000Z",
-        "headline": "Empath Health Expands Jewish Hospice Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
-        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
-      }
-    ],
-    "101567": [
-      {
-        "id": "hospice-news-bdvqbq",
-        "date": "2026-12-16T17:44:18.000Z",
-        "headline": "Empath Health Expands Jewish Hospice Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
-        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
-      }
-    ],
-    "101573": [
-      {
-        "id": "hospice-news-bdvqbq",
-        "date": "2026-12-16T17:44:18.000Z",
-        "headline": "Empath Health Expands Jewish Hospice Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
-        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
       }
     ],
     "491532": [
@@ -216,6 +173,26 @@
         "summary": "Virginia-based Crater Community Hospice is launching a new palliative care program in its home state. The organization anticipates serving its first patients in January 2027. The hospice provider received grants to fully fund the new pilot program during the first three years of..."
       }
     ],
+    "051547": [
+      {
+        "id": "hospice-news-5rv07b",
+        "date": "2026-12-23T13:47:59.000Z",
+        "headline": "Chapters Health System Considering Repurposing Hospice East Bay Assets",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/23/chapters-health-system-considering-repurposing-hospice-east-bay-assets/",
+        "summary": "Chapters Health System, parent organization of Hospice East Bay, is considering repurposing the assets of the California-based nonprofit provider. The Hospice East Bay board of directors is collaborating with Chapters to explore a preliminary plan that would repurpose the..."
+      }
+    ],
+    "051526": [
+      {
+        "id": "hospice-news-5rv07b",
+        "date": "2026-12-23T13:47:59.000Z",
+        "headline": "Chapters Health System Considering Repurposing Hospice East Bay Assets",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/23/chapters-health-system-considering-repurposing-hospice-east-bay-assets/",
+        "summary": "Chapters Health System, parent organization of Hospice East Bay, is considering repurposing the assets of the California-based nonprofit provider. The Hospice East Bay board of directors is collaborating with Chapters to explore a preliminary plan that would repurpose the..."
+      }
+    ],
     "051524": [
       {
         "id": "hospice-news-u7jl63",
@@ -224,16 +201,6 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/21/hospice-leaders-predictions-for-2027/",
         "summary": "Hospice News interviewed several industry leaders to identify the most significant market forces and trends expected to shape the sector in 2027. Their insights revealed several shared themes, including increased regulatory oversight, the battle against fraud, ongoing workforce..."
-      }
-    ],
-    "A11551": [
-      {
-        "id": "hospice-news-bdvqbq",
-        "date": "2026-12-16T17:44:18.000Z",
-        "headline": "Empath Health Expands Jewish Hospice Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/16/empath-health-expands-jewish-hospice-program/",
-        "summary": "Empath Health has expanded one of its spiritual care programs within months of its launch. The novel program is designed to support Jewish patients and their families at the end of life. The organization’s Tikvah Jewish Care & Support Program rolled out on Sep. 11, 2026, at its..."
       }
     ]
   }
