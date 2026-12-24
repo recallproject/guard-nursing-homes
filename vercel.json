@@ -1,6 +1,6 @@
 {
   "installCommand": "npm install",
-  "buildCommand": "npm run build",
+  "buildCommand": "POSTACUTE_ONLY=ltach npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
   "functions": {

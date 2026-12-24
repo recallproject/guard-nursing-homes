@@ -11,6 +11,16 @@ import {
 } from './facility-prerender.js';
 import { afterCareBodyContent } from './after-care-prerender.js';
 import { careAtHomeBodyContent } from './care-at-home-prerender.js';
+import {
+  POSTACUTE_SETTINGS,
+  postAcuteBodyContent,
+  postAcuteFallbackScript,
+  postAcuteSeoDescription,
+  postAcuteSeoTitle,
+  postAcuteStateBodyContent,
+  postAcuteStateSeoDescription,
+  postAcuteStateSeoTitle,
+} from './postacute-prerender.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -629,11 +639,60 @@ try {
 }
 console.log(`  ✓ ${hospiceCount} hospice pages (SEO stubs · client-rendered detail)`);
 
-// Intentionally skip per-provider HTML for Home Health / IRF / LTACH.
-// Those settings use SPA routes + compact JSON. Generating ~14k extra HTML
-// files would bloat Vercel Hobby deployment storage the way SNF SEO pages did.
-// Deep links such as /home-health/:ccn are served by the vercel.json SPA
-// rewrite to /index.html when no static file exists.
+// ── Home Health / IRF / LTACH provider + state pages ──
+// These routes were previously skipped, so the vercel.json SPA rewrite
+// served the homepage HTML (homepage title + canonical) for every provider
+// URL, and the client data fetch under /data/ is robots-disallowed, which
+// left crawlers with an empty render (soft 404 / alternate canonical in
+// Search Console, confirmed Dec 2026). Each provider now gets a stub page
+// with a unique title, description, self-canonical, and a static content
+// block, mirroring the hospice pattern. robots.txt is unchanged: /data/
+// stays disallowed.
+let postAcuteProviderCount = 0;
+let postAcuteStateCount = 0;
+// POSTACUTE_ONLY limits generation to one setting (e.g. POSTACUTE_ONLY=ltach
+// for the LTACH-only preview build). Unset means all settings, as before.
+const postAcuteOnly = (process.env.POSTACUTE_ONLY || '').trim().toLowerCase();
+const postAcuteSettings = postAcuteOnly
+  ? POSTACUTE_SETTINGS.filter(s => s.id === postAcuteOnly)
+  : POSTACUTE_SETTINGS;
+if (postAcuteOnly) {
+  console.log(`  · POSTACUTE_ONLY=${postAcuteOnly}: generating ${postAcuteSettings.length} setting(s)`);
+}
+for (const setting of postAcuteSettings) {
+  const settingStatesDir = join(publicDir, 'data', setting.dataDir, 'states');
+  try {
+    const stateFiles = readdirSync(settingStatesDir).filter(f => f.endsWith('.json'));
+    for (const file of stateFiles) {
+      const stateCode = file.replace('.json', '');
+      const stateData = JSON.parse(readFileSync(join(settingStatesDir, file), 'utf8'));
+      const providers = Array.isArray(stateData.providers) ? stateData.providers : [];
+      createPage(
+        `${setting.route}/state/${stateCode}`,
+        postAcuteStateSeoTitle(setting, stateCode),
+        postAcuteStateSeoDescription(setting, stateCode, providers.length),
+        `/${setting.route}/state/${stateCode}`,
+        postAcuteStateBodyContent(setting, stateCode, providers)
+      );
+      postAcuteStateCount++;
+      for (const p of providers) {
+        if (!p.ccn || !p.name) continue;
+        createPage(
+          `${setting.route}/${p.ccn}`,
+          postAcuteSeoTitle(p, setting),
+          postAcuteSeoDescription(p, setting),
+          `/${setting.route}/${p.ccn}`,
+          postAcuteBodyContent(p, setting),
+          { extraHead: postAcuteFallbackScript(p, setting) }
+        );
+        postAcuteProviderCount++;
+      }
+    }
+  } catch (err) {
+    console.log(`  ⚠ ${setting.dataDir} pages skipped: ${err.message}`);
+  }
+}
+console.log(`  ✓ ${postAcuteProviderCount} post-acute provider pages + ${postAcuteStateCount} state pages (SEO stubs with static content)`);
 
 // ── Hospice state directory pages — one stub per CMS-region state file ──
 const HOSPICE_STATE_NAMES = {
