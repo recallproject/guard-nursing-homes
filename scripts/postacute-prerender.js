@@ -151,6 +151,44 @@ export function postAcuteFallbackScript(provider, setting) {
   return `<script type="application/json" id="postacute-provider-fallback">${json}</script>`;
 }
 
+// Directory snapshot embedded in each state stub page as JSON.
+// PostAcuteStatePage fetches /data/<setting>/states/<CODE>.json, which is
+// robots-disallowed, so crawlers always hit the fetch-failure branch; without
+// this snapshot the rendered directory showed a false "0 listings" count and
+// no entries. The snapshot carries the same public CMS entries and links as
+// the state JSON, and the page labels it as a snapshot when it is used.
+export function postAcuteStateFallbackData(setting, stateCode, providers) {
+  return {
+    setting: setting.id,
+    state: String(stateCode || '').toUpperCase(),
+    providers: (providers || [])
+      .filter((p) => p && p.ccn && p.name)
+      .map((p) => ({
+        ccn: p.ccn,
+        name: p.name,
+        city: p.city || null,
+        state: p.state || null,
+        zip: p.zip || null,
+        phone: p.phone || null,
+        quality: {
+          patient_care_star: p.quality?.patient_care_star ?? null,
+          dtc_risk_standardized_pct: p.quality?.dtc_risk_standardized_pct ?? null,
+        },
+        survey: {
+          summary_star: p.survey?.summary_star ?? null,
+        },
+      })),
+  };
+}
+
+export function postAcuteStateFallbackScript(setting, stateCode, providers) {
+  const json = JSON.stringify(postAcuteStateFallbackData(setting, stateCode, providers))
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+  return `<script type="application/json" id="postacute-state-fallback">${json}</script>`;
+}
+
 export function postAcuteStateBodyContent(setting, stateCode, providers) {
   const stateName = US_STATE_NAMES[stateCode] || stateCode;
   const items = providers

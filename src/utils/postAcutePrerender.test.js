@@ -11,6 +11,8 @@ import {
   postAcuteSeoDescription,
   postAcuteSeoTitle,
   postAcuteStateBodyContent,
+  postAcuteStateFallbackData,
+  postAcuteStateFallbackScript,
 } from '../../scripts/postacute-prerender.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -84,5 +86,22 @@ describe('post-acute prerender (home-health / ltach crawl fix)', () => {
     ]);
     assert.match(body, /href="\/ltach\/452091"/);
     assert.match(body, /Texas/);
+  });
+
+  it('embeds a state directory snapshot with the real CMS entries', () => {
+    const setting = settingFor('ltach');
+    const tx = JSON.parse(
+      readFileSync(join(root, 'public/data/ltach/states/TX.json'), 'utf8')
+    );
+    const data = postAcuteStateFallbackData(setting, 'TX', tx.providers);
+    assert.equal(data.setting, 'ltach');
+    assert.equal(data.state, 'TX');
+    assert.equal(data.providers.length, 38);
+    assert.ok(data.providers.some((p) => p.ccn === '452091'));
+    assert.ok(data.providers.every((p) => p.ccn && p.name));
+    const script = postAcuteStateFallbackScript(setting, 'TX', tx.providers);
+    assert.match(script, /<script type="application\/json" id="postacute-state-fallback">/);
+    const parsed = JSON.parse(script.replace(/<[^>]+>/g, ''));
+    assert.equal(parsed.providers.length, 38);
   });
 });

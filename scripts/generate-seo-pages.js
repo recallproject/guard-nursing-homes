@@ -18,6 +18,7 @@ import {
   postAcuteSeoDescription,
   postAcuteSeoTitle,
   postAcuteStateBodyContent,
+  postAcuteStateFallbackScript,
   postAcuteStateSeoDescription,
   postAcuteStateSeoTitle,
 } from './postacute-prerender.js';
@@ -672,7 +673,8 @@ for (const setting of postAcuteSettings) {
         postAcuteStateSeoTitle(setting, stateCode),
         postAcuteStateSeoDescription(setting, stateCode, providers.length),
         `/${setting.route}/state/${stateCode}`,
-        postAcuteStateBodyContent(setting, stateCode, providers)
+        postAcuteStateBodyContent(setting, stateCode, providers),
+        { extraHead: postAcuteStateFallbackScript(setting, stateCode, providers) }
       );
       postAcuteStateCount++;
       for (const p of providers) {
