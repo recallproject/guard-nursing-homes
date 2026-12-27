@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T02:44:25.464Z",
+  "generated_at": "2026-12-27T16:24:08.669Z",
   "source": {
     "window": "CMS Long-Term Care Hospital Compare",
     "datasets": [
@@ -17,7 +17,7 @@
       }
     ]
   },
-  "total_providers": 311,
+  "total_providers": 308,
   "total_states": 47,
   "by_state": [
     {
@@ -90,11 +90,11 @@
     },
     {
       "state": "KY",
-      "count": 10
+      "count": 9
     },
     {
       "state": "LA",
-      "count": 21
+      "count": 20
     },
     {
       "state": "MA",
@@ -154,7 +154,7 @@
     },
     {
       "state": "OH",
-      "count": 15
+      "count": 14
     },
     {
       "state": "OK",
@@ -186,11 +186,11 @@
     },
     {
       "state": "TX",
-      "count": 38
+      "count": 39
     },
     {
       "state": "UT",
-      "count": 2
+      "count": 1
     },
     {
       "state": "VA",
@@ -210,12 +210,12 @@
     }
   ],
   "national": {
-    "L_006_01_NATL_SIR": 0.697,
-    "L_007_01_NATL_SIR": 0.672,
-    "L_011_06_NATL_OBS_RATE": 6.26,
-    "L_012_01_NATL_OBS_RATE": 0.09,
-    "L_014_01_NATL_SIR": 0.243,
-    "L_015_01_NATL_OBS_RATE": 69.4,
+    "L_006_01_NATL_SIR": 0.674,
+    "L_007_01_NATL_SIR": 0.649,
+    "L_011_06_NATL_OBS_RATE": 6.06,
+    "L_012_01_NATL_OBS_RATE": 0.08,
+    "L_014_01_NATL_SIR": 0.235,
+    "L_015_01_NATL_OBS_RATE": 69.1,
     "L_017_01_PPR_PD_NATL_OBS_RATE": 22.39,
     "L_017_01_PPR_PD_N_BETTER_NATL": 5,
     "L_017_01_PPR_PD_N_NO_DIFF_NATL": 304,
@@ -226,16 +226,47 @@
     "L_018_02_DTC_N_NO_DIFF_NATL": 243,
     "L_018_02_DTC_N_TOO_SMALL": 20,
     "L_018_02_DTC_N_WORSE_NATL": 41,
-    "L_019_01_NATL_MSPB_SCORE": 1,
-    "L_020_01_NATL_OBS_RATE": 95.8,
-    "L_021_01_NATL_OBS_RATE": 2.33,
-    "L_022_02_NATL_OBS_RATE_C1": 96.04,
-    "L_022_02_NATL_OBS_RATE_C2": 97.43,
-    "L_023_03_NATL_OBS_RATE": 54.93,
-    "L_024_02_NATL_OBS_RATE": 4.6,
-    "L_025_01_NATL_OBS_RATE": 82.96,
-    "L_026_02_NATL_OBS_RATE": 88.61,
-    "L_027_01_NATL_OBS_RATE": 48.22,
-    "L_028_02_NATL_OBS_RATE": 11.61
-  }
+    "L_019_01_NATL_MSPB_SCORE": 0.98,
+    "L_020_01_NATL_OBS_RATE": 96.17,
+    "L_021_01_NATL_OBS_RATE": 2.31,
+    "L_022_02_NATL_OBS_RATE_C1": 96.45,
+    "L_022_02_NATL_OBS_RATE_C2": 97.35,
+    "L_023_03_NATL_OBS_RATE": 55.06,
+    "L_025_01_NATL_OBS_RATE": 82.53,
+    "L_026_02_NATL_OBS_RATE": 88.48,
+    "L_027_01_NATL_OBS_RATE": 47.26
+  },
+  "footnotes_present": [
+    "1",
+    "2",
+    "3",
+    "5",
+    "6",
+    "7"
+  ],
+  "footnote_usage": {
+    "outcomes": [
+      "1",
+      "5"
+    ],
+    "infections": [
+      "2",
+      "5",
+      "6",
+      "7"
+    ],
+    "recovery": [
+      "1",
+      "2",
+      "3"
+    ],
+    "handoffs": [
+      "1",
+      "2",
+      "3",
+      "5"
+    ]
+  },
+  "cms_release_date": "2026-12-16",
+  "pulled_at": "2026-12-27T16:24:08.383Z"
 }

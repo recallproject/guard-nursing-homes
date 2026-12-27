@@ -1,0 +1,154 @@
+/* LTACH v4.1 profile design (Dec 27, 2026). Scoped under .lp so it does not
+   collide with the generic post-acute styles. Mirrors the static prerender
+   styles in scripts/postacute-prerender.js (LTACH_PROFILE_CSS) — keep the
+   two in sync. */
+
+.lp {
+  font-family: "Plus Jakarta Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #0F172A;
+  background: #fff;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 0 8px;
+}
+.lp nav.lp-jump {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  border-bottom: 1px solid #D7E0EA;
+  padding: 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  z-index: 5;
+}
+.lp nav.lp-jump a {
+  font-size: 13px;
+  padding: 8px 10px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #D7E0EA;
+  border-radius: 999px;
+  text-decoration: none;
+  color: #2B6CB0;
+}
+.lp section {
+  padding: 18px 16px;
+  border-bottom: 8px solid #F8FAFC;
+  scroll-margin-top: 108px;
+}
+.lp .lp-eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: #64748B;
+  margin: 0 0 4px;
+}
+.lp h1, .lp h2 {
+  font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+.lp h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+.lp h2 { font-size: 21px; margin: 0 0 10px; }
+.lp h3 { font-size: 15px; margin: 16px 0 4px; }
+.lp p, .lp li { font-size: 15px; line-height: 1.45; }
+.lp .lp-addr { margin: 0 0 2px; }
+.lp .lp-meta { color: #64748B; font-size: 13px; margin: 0; }
+.lp .lp-scope { color: #64748B; font-size: 13px; margin: 6px 0 0; }
+.lp .lp-fresh {
+  font-size: 13px;
+  background: #F8FAFC;
+  border: 1px solid #D7E0EA;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 12px 0 0;
+}
+.lp .lp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.lp .lp-fact { border: 1px solid #D7E0EA; border-radius: 8px; padding: 8px 10px; }
+.lp .lp-fact b { display: block; font-size: 16px; }
+.lp .lp-fact span { font-size: 12px; color: #64748B; }
+.lp .lp-card {
+  border: 1px solid #D7E0EA;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+}
+.lp .lp-big { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+.lp .lp-big-na { font-size: 20px; }
+.lp .lp-lbl { font-weight: 600; font-size: 15px; }
+.lp .lp-verdict {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  background: #E8EDF2;
+  border: 1px solid #0F172A;
+  border-radius: 999px;
+  padding: 3px 9px;
+  margin: 6px 0;
+}
+.lp .lp-expl { font-size: 13px; color: #475569; margin: 6px 0 0; }
+.lp .lp-fnote {
+  font-size: 13px;
+  color: #475569;
+  margin: 10px 0 0;
+  border-left: 3px solid #D7E0EA;
+  padding: 2px 8px;
+}
+.lp .lp-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #D7E0EA;
+}
+.lp .lp-row:last-child { border-bottom: none; }
+.lp .lp-row .lp-v { font-weight: 700; white-space: nowrap; }
+.lp .lp-row small { display: block; color: #64748B; font-weight: 400; }
+.lp details.lp-spending {
+  border: 1px solid #D7E0EA;
+  border-radius: 12px;
+  margin: 14px 0;
+  background: #fbfbfb;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+}
+.lp details.lp-spending summary {
+  font-weight: 600;
+  font-size: 15px;
+  padding: 12px 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.lp .lp-spend-body { padding: 0 14px 14px; }
+.lp .lp-spend-body .lp-big { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+.lp details.lp-defs { margin: 8px 0 0; }
+.lp details.lp-defs summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2B6CB0;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.lp .lp-ask li { margin: 6px 0; }
+.lp a { color: #2B6CB0; }
+.lp .lp-src { font-size: 12px; color: #64748B; }
+.lp ul { padding-left: 18px; margin: 6px 0; }
+
+@media (min-width: 900px) {
+  .lp { max-width: 1140px; }
+  .lp section { padding: 26px 32px; scroll-margin-top: 76px; }
+  .lp h1 { font-size: 32px; }
+  .lp h2 { font-size: 24px; }
+  .lp h3 { font-size: 16px; }
+  .lp .lp-facts { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .lp .lp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .lp .lp-cards .lp-card { margin: 0; }
+  .lp .lp-ask { columns: 2; column-gap: 32px; }
+  .lp .lp-ask li { break-inside: avoid; }
+  .lp details.lp-spending { max-width: 720px; }
+  .lp .lp-fnote, .lp .lp-expl { max-width: 860px; }
+}

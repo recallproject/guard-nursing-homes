@@ -253,6 +253,21 @@ for (const src of POSTACUTE_SITEMAP) {
         }
       }
     }
+    // Removed LTACH providers keep their URLs (dated "not in current CMS
+    // file" notice pages), so they stay in the sitemap.
+    if (src.dir === 'ltach') {
+      const removed = JSON.parse(readFileSync(join(publicDir, 'data', 'ltach', 'removed.json'), 'utf8'));
+      for (const r of Array.isArray(removed) ? removed : []) {
+        if (r && r.ccn) {
+          postacuteUrls.push(urlEntry({
+            loc: `${src.route}/${r.ccn}`,
+            priority: '0.5',
+            changefreq: 'monthly',
+          }));
+          postacuteProviderCount++;
+        }
+      }
+    }
   } catch (err) {
     console.warn(`${src.dir} sitemap entries skipped:`, err.message);
   }

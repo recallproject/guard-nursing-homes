@@ -13,6 +13,9 @@ import { afterCareBodyContent } from './after-care-prerender.js';
 import { careAtHomeBodyContent } from './care-at-home-prerender.js';
 import {
   POSTACUTE_SETTINGS,
+  ltachProfileBodyContent,
+  ltachRemovedBodyContent,
+  ltachRemovedFallbackScript,
   postAcuteBodyContent,
   postAcuteFallbackScript,
   postAcuteSeoDescription,
@@ -663,6 +666,20 @@ console.log(`  · POSTACUTE_ONLY=${postAcuteOnly}: generating ${postAcuteSetting
 for (const setting of postAcuteSettings) {
   const settingStatesDir = join(publicDir, 'data', setting.dataDir, 'states');
   try {
+    // LTACH pages render the v4.1 profile design from the shared model;
+    // the summary carries the national figures and build meta it needs.
+    let ltachSummary = null;
+    if (setting.id === 'ltach') {
+      try {
+        ltachSummary = JSON.parse(readFileSync(join(publicDir, 'data', 'ltach', 'national-summary.json'), 'utf8'));
+      } catch { ltachSummary = null; }
+    }
+    const ltachMeta = ltachSummary ? {
+      cmsReleaseDate: ltachSummary.cms_release_date || null,
+      pulledAt: ltachSummary.pulled_at || ltachSummary.generated_at || null,
+      footnotesPresent: ltachSummary.footnotes_present || [],
+      footnoteUsage: ltachSummary.footnote_usage || {},
+    } : {};
     const stateFiles = readdirSync(settingStatesDir).filter(f => f.endsWith('.json'));
     for (const file of stateFiles) {
       const stateCode = file.replace('.json', '');
@@ -679,15 +696,60 @@ for (const setting of postAcuteSettings) {
       postAcuteStateCount++;
       for (const p of providers) {
         if (!p.ccn || !p.name) continue;
-        createPage(
-          `${setting.route}/${p.ccn}`,
-          postAcuteSeoTitle(p, setting),
-          postAcuteSeoDescription(p, setting),
-          `/${setting.route}/${p.ccn}`,
-          postAcuteBodyContent(p, setting),
-          { extraHead: postAcuteFallbackScript(p, setting) }
-        );
+        if (setting.id === 'ltach' && ltachSummary) {
+          const sameCity = providers.filter(
+            (q) => q.ccn !== p.ccn && q.city && p.city && q.city.toUpperCase() === p.city.toUpperCase()
+          );
+          const context = {
+            stateProviderCount: providers.length,
+            sameCityProviders: sameCity.map((q) => ({ ccn: q.ccn, name: q.name })),
+          };
+          const extras = {
+            national: ltachSummary.national || {},
+            meta: ltachMeta,
+            stateProviderCount: providers.length,
+            sameCityCount: sameCity.length,
+          };
+          createPage(
+            `${setting.route}/${p.ccn}`,
+            postAcuteSeoTitle(p, setting),
+            postAcuteSeoDescription(p, setting),
+            `/${setting.route}/${p.ccn}`,
+            ltachProfileBodyContent(p, ltachSummary.national || {}, ltachMeta, context),
+            { extraHead: postAcuteFallbackScript(p, setting, extras) }
+          );
+        } else {
+          createPage(
+            `${setting.route}/${p.ccn}`,
+            postAcuteSeoTitle(p, setting),
+            postAcuteSeoDescription(p, setting),
+            `/${setting.route}/${p.ccn}`,
+            postAcuteBodyContent(p, setting),
+            { extraHead: postAcuteFallbackScript(p, setting) }
+          );
+        }
         postAcuteProviderCount++;
+      }
+    }
+    // Removed LTACH providers keep their URLs with a dated, neutral
+    // "not in current CMS file" notice (never a closure claim).
+    if (setting.id === 'ltach') {
+      try {
+        const removed = JSON.parse(readFileSync(join(publicDir, 'data', 'ltach', 'removed.json'), 'utf8'));
+        for (const record of Array.isArray(removed) ? removed : []) {
+          if (!record.ccn || !record.name) continue;
+          createPage(
+            `${setting.route}/${record.ccn}`,
+            `${record.name} — LTACH Report | The Oversight Report`,
+            `${record.name} in ${record.city || ''}, ${record.state || ''} is not in the current CMS Long-Term Care Hospital file. This page records the last published CMS facts and the date the change was noticed.`,
+            `/${setting.route}/${record.ccn}`,
+            ltachRemovedBodyContent(record, ltachMeta),
+            { extraHead: ltachRemovedFallbackScript(record, ltachMeta) }
+          );
+          postAcuteProviderCount++;
+        }
+      } catch (err) {
+        console.log(`  ⚠ ltach removed-provider pages skipped: ${err.message}`);
       }
     }
   } catch (err) {

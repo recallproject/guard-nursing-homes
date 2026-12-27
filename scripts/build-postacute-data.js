@@ -5,7 +5,20 @@
 // counts module used by the homepage tiles.
 //
 // Usage:
-//   node scripts/build-postacute-data.js
+//   node scripts/build-postacute-data.js                — rebuild all settings
+//   node scripts/build-postacute-data.js --ltach-only   — rebuild LTACH only
+//
+// The --ltach-only mode is the per-release LTACH rebuild (cadence adopted
+// Dec 27, 2026: update on each CMS release, after QA). It fetches only the
+// three LTCH datasets, rewrites only public/data/ltach/, refreshes the LTACH
+// count in the counts module / build meta (other settings' counts are
+// preserved), and records any providers that disappeared from the CMS file
+// in public/data/ltach/removed.json so their pages can show a dated,
+// neutral "not in current CMS file" notice (never a closure claim).
+//
+// Set CMS_RELEASE_DATE=YYYY-MM-DD to stamp the CMS release date into the
+// LTACH summary (shown on profile pages separately from the pull date and
+// from each measure's reporting period). Leave unset when unknown.
 //
 // Does NOT generate per-provider HTML. Detail pages are client-rendered SPA routes.
 //
@@ -19,7 +32,7 @@
 //   LTCH provider quality    fp6g-2gsn
 //   LTCH national benchmarks 5zdx-ny2x
 
-import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, readdirSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -291,6 +304,73 @@ function buildIrf(general, qualityRows, nationalRows) {
   return { providers, national: nationalByCode(nationalRows) };
 }
 
+// Full LTCH measure pivot: every measure_code row for each provider, with
+// the raw CMS score string, footnote code, and reporting period. The v4.1
+// profile design renders all of these fields (observed rates, counts,
+// confidence intervals, CMS verdicts), so nothing is dropped here; display
+// formatting lives in the renderers.
+function pivotAllMeasures(rows) {
+  const byCcn = new Map();
+  const footnotesPresent = new Set();
+  for (const row of rows) {
+    const code = blankToNull(row.measure_code);
+    if (!code) continue;
+    const ccn = padCcn(row.cms_certification_number_ccn);
+    if (!ccn) continue;
+    if (!byCcn.has(ccn)) byCcn.set(ccn, {});
+    const footnoteRaw = blankToNull(row.footnote);
+    const footnote = footnoteRaw && footnoteRaw !== '-' ? footnoteRaw : null;
+    if (footnote) {
+      for (const part of footnote.split(',')) {
+        const p = part.trim();
+        if (p) footnotesPresent.add(p);
+      }
+    }
+    byCcn.get(ccn)[code] = {
+      score: blankToNull(row.score) === '-' ? null : blankToNull(row.score),
+      footnote,
+      start: blankToNull(row.start_date),
+      end: blankToNull(row.end_date),
+    };
+  }
+  return { byCcn, footnotesPresent: [...footnotesPresent].sort() };
+}
+
+// Footnote codes attached to missing values, grouped by profile section
+// family. The v4.1 design's missing-value notes name the reasons that
+// actually appear in the current file for each family, so this is computed
+// from the pull rather than hard-coded.
+const LTACH_FOOTNOTE_FAMILIES = {
+  outcomes: ['L_017', 'L_018'],
+  infections: ['L_006', 'L_007', 'L_014'],
+  recovery: ['L_011', 'L_012', 'L_021', 'L_022', 'L_023', 'L_027'],
+  handoffs: ['L_015', 'L_020', 'L_025', 'L_026'],
+};
+
+function footnoteUsageByFamily(rows) {
+  const usage = {};
+  for (const key of Object.keys(LTACH_FOOTNOTE_FAMILIES)) usage[key] = new Set();
+  for (const row of rows) {
+    const code = blankToNull(row.measure_code) || '';
+    const score = blankToNull(row.score);
+    const missing = score == null || score === '-' || /^not available$/i.test(score);
+    if (!missing) continue;
+    const footnoteRaw = blankToNull(row.footnote);
+    if (!footnoteRaw || footnoteRaw === '-') continue;
+    for (const [key, prefixes] of Object.entries(LTACH_FOOTNOTE_FAMILIES)) {
+      if (prefixes.some((p) => code.startsWith(p))) {
+        for (const part of footnoteRaw.split(',')) {
+          const p = part.trim();
+          if (p) usage[key].add(p);
+        }
+      }
+    }
+  }
+  const out = {};
+  for (const [key, set] of Object.entries(usage)) out[key] = [...set].sort();
+  return out;
+}
+
 function buildLtch(general, qualityRows, nationalRows) {
   const keep = new Set([
     'L_018_02_DTC_RS_RATE',
@@ -298,9 +378,11 @@ function buildLtch(general, qualityRows, nationalRows) {
     'L_006_01_SIR',
     'L_007_01_SIR',
     'L_014_01_SIR',
+    'L_011_06_ADJ_CHG_MOBL_SCORE',
     'L_011_05_ADJ_CHG_MOBL_SCORE',
   ]);
   const measures = pivotMeasures(qualityRows, keep);
+  const all = pivotAllMeasures(qualityRows);
   const providers = [];
   for (const g of general) {
     const ccn = padCcn(g.cms_certification_number_ccn);
@@ -325,11 +407,69 @@ function buildLtch(general, qualityRows, nationalRows) {
         cauti_sir: parseNum(m.L_006_01_SIR),
         clabsi_sir: parseNum(m.L_007_01_SIR),
         cdi_sir: parseNum(m.L_014_01_SIR),
-        mobility_change_score: parseNum(m.L_011_05_ADJ_CHG_MOBL_SCORE),
+        mobility_change_score: parseNum(m.L_011_06_ADJ_CHG_MOBL_SCORE) ?? parseNum(m.L_011_05_ADJ_CHG_MOBL_SCORE),
       },
+      measures: all.byCcn.get(ccn) || {},
     });
   }
-  return { providers, national: nationalByCode(nationalRows) };
+  return {
+    providers,
+    national: nationalByCode(nationalRows),
+    footnotesPresent: all.footnotesPresent,
+    footnoteUsage: footnoteUsageByFamily(qualityRows),
+  };
+}
+
+// Providers present in the previously published LTACH data but absent from
+// the new pull keep their URLs with a dated, neutral notice. Their last
+// published basic facts are carried into removed.json; entries already
+// recorded keep their original notice date.
+function readJsonIfExists(path) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function computeRemovedProviders(outDir, newProviders, pulledAtIso) {
+  const newCcns = new Set(newProviders.map((p) => p.ccn));
+  const previous = [];
+  const statesDir = join(outDir, 'states');
+  try {
+    for (const file of readdirSync(statesDir).filter((f) => f.endsWith('.json'))) {
+      const data = readJsonIfExists(join(statesDir, file));
+      if (data && Array.isArray(data.providers)) previous.push(...data.providers);
+    }
+  } catch { /* first build: no previous data */ }
+  const existing = readJsonIfExists(join(outDir, 'removed.json'));
+  const removed = new Map();
+  if (Array.isArray(existing)) {
+    for (const r of existing) if (r && r.ccn) removed.set(r.ccn, r);
+  }
+  const noticeDate = pulledAtIso.slice(0, 10);
+  for (const p of previous) {
+    if (!p || !p.ccn || newCcns.has(p.ccn) || removed.has(p.ccn)) continue;
+    removed.set(p.ccn, {
+      ccn: p.ccn,
+      name: p.name || '',
+      address: p.address || '',
+      city: p.city || '',
+      state: p.state || '',
+      zip: p.zip || '',
+      phone: p.phone || '',
+      county: p.county || '',
+      ownership_type: p.ownership_type || '',
+      certification_date: p.certification_date || '',
+      beds: p.beds ?? null,
+      notice_date: noticeDate,
+    });
+  }
+  // A provider that reappears in the CMS file leaves the removed list.
+  for (const ccn of [...removed.keys()]) {
+    if (newCcns.has(ccn)) removed.delete(ccn);
+  }
+  return [...removed.values()].sort((a, b) => a.ccn.localeCompare(b.ccn));
 }
 
 function writeCountsModule(counts) {
@@ -348,19 +488,70 @@ function sampleLinks(setting, providers) {
   return { setting, ccn: pick.ccn, name: pick.name, city: pick.city, state: pick.state };
 }
 
+const LTACH_ONLY = process.argv.includes('--ltach-only');
+const CMS_RELEASE_DATE = blankToNull(process.env.CMS_RELEASE_DATE);
+
+async function buildLtachSetting() {
+  const ltchGeneral = await fetchAll(DATASETS.ltchGeneral.id, DATASETS.ltchGeneral.title);
+  const ltchQuality = await fetchAll(DATASETS.ltchQuality.id, DATASETS.ltchQuality.title);
+  const ltchNational = await fetchAll(DATASETS.ltchNational.id, DATASETS.ltchNational.title);
+  const ltch = buildLtch(ltchGeneral, ltchQuality, ltchNational);
+  const outDir = join(PUBLIC, 'ltach');
+  const pulledAtIso = new Date().toISOString();
+  // Removed-provider detection must read the previously published data
+  // before writeSetting wipes the directory.
+  const removed = computeRemovedProviders(outDir, ltch.providers, pulledAtIso);
+  const summary = writeSetting(outDir, {
+    providers: ltch.providers,
+    source: {
+      window: 'CMS Long-Term Care Hospital Compare',
+      datasets: [DATASETS.ltchGeneral, DATASETS.ltchQuality, DATASETS.ltchNational],
+    },
+    extraSummary: {
+      national: ltch.national,
+      footnotes_present: ltch.footnotesPresent,
+      footnote_usage: ltch.footnoteUsage,
+      cms_release_date: CMS_RELEASE_DATE,
+      pulled_at: pulledAtIso,
+    },
+  });
+  writeFileSync(join(outDir, 'removed.json'), JSON.stringify(removed, null, 2));
+  return { summary, removedCount: removed.length };
+}
+
 async function main() {
+  if (LTACH_ONLY) {
+    const { summary, removedCount } = await buildLtachSetting();
+    // Refresh only the LTACH count; preserve the other settings' counts and
+    // the original generated_at so non-LTACH output does not churn.
+    const metaPath = join(PUBLIC, 'postacute-build-meta.json');
+    const priorMeta = readJsonIfExists(metaPath);
+    const counts = {
+      generated_at: priorMeta?.counts?.generated_at || summary.generated_at,
+      'home-health': priorMeta?.counts?.['home-health'] ?? 0,
+      irf: priorMeta?.counts?.irf ?? 0,
+      ltach: summary.total_providers,
+    };
+    writeCountsModule(counts);
+    const samples = (priorMeta?.samples || []).filter((s) => s && s.setting !== 'ltach');
+    const ltachIndex = JSON.parse(readFileSync(join(PUBLIC, 'ltach', 'index.json'), 'utf8'));
+    const ltachSample = sampleLinks('ltach', ltachIndex);
+    if (ltachSample) samples.push(ltachSample);
+    writeFileSync(metaPath, JSON.stringify({ counts, samples }, null, 2));
+    console.log('\n✓ LTACH-only data build complete');
+    console.log(`  LTACH: ${summary.total_providers.toLocaleString()} hospitals · ${summary.total_states} states · ${removedCount} removed-provider notice(s)`);
+    return;
+  }
+
   const hhAgencies = await fetchAll(DATASETS.homeHealth.id, DATASETS.homeHealth.title);
   const hhSurveys = await fetchAll(DATASETS.hhCahps.id, DATASETS.hhCahps.title);
   const irfGeneral = await fetchAll(DATASETS.irfGeneral.id, DATASETS.irfGeneral.title);
   const irfQuality = await fetchAll(DATASETS.irfQuality.id, DATASETS.irfQuality.title);
   const irfNational = await fetchAll(DATASETS.irfNational.id, DATASETS.irfNational.title);
-  const ltchGeneral = await fetchAll(DATASETS.ltchGeneral.id, DATASETS.ltchGeneral.title);
-  const ltchQuality = await fetchAll(DATASETS.ltchQuality.id, DATASETS.ltchQuality.title);
-  const ltchNational = await fetchAll(DATASETS.ltchNational.id, DATASETS.ltchNational.title);
 
   const hhProviders = buildHomeHealth(hhAgencies, hhSurveys);
   const irf = buildIrf(irfGeneral, irfQuality, irfNational);
-  const ltch = buildLtch(ltchGeneral, ltchQuality, ltchNational);
+  const { summary: ltchSummary } = await buildLtachSetting();
 
   const hhSummary = writeSetting(join(PUBLIC, 'home-health'), {
     providers: hhProviders,
@@ -385,15 +576,6 @@ async function main() {
     extraSummary: { national: irf.national },
   });
 
-  const ltchSummary = writeSetting(join(PUBLIC, 'ltach'), {
-    providers: ltch.providers,
-    source: {
-      window: 'CMS Long-Term Care Hospital Compare',
-      datasets: [DATASETS.ltchGeneral, DATASETS.ltchQuality, DATASETS.ltchNational],
-    },
-    extraSummary: { national: ltch.national },
-  });
-
   const counts = {
     generated_at: new Date().toISOString(),
     'home-health': hhSummary.total_providers,
@@ -402,10 +584,13 @@ async function main() {
   };
   writeCountsModule(counts);
 
+  const ltachProvidersForSample = JSON.parse(
+    readFileSync(join(PUBLIC, 'ltach', 'index.json'), 'utf8')
+  );
   const samples = [
     sampleLinks('home-health', hhProviders),
     sampleLinks('irf', irf.providers),
-    sampleLinks('ltach', ltch.providers),
+    sampleLinks('ltach', ltachProvidersForSample),
   ];
   writeFileSync(join(PUBLIC, 'postacute-build-meta.json'), JSON.stringify({ counts, samples }, null, 2));
 
