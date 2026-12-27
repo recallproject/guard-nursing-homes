@@ -63,3 +63,33 @@ export function readEmbeddedStateFallback(settingId, stateCode) {
   if (!el) return null;
   return parseEmbeddedStateFallback(el.textContent, { settingId, stateCode });
 }
+
+// Embedded removed-provider notice for LTACH stub pages. A provider that
+// was in the previous CMS file but is not in the current one keeps its URL
+// with a dated, neutral "not in current CMS file" notice; the stub embeds
+// the record in a <script type="application/json" id="ltach-removed-notice">
+// block (see scripts/postacute-prerender.js) so the SPA renders the notice
+// instead of a not-found message.
+
+export function parseEmbeddedRemovedNotice(text, { ccn } = {}) {
+  if (!text) return null;
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!data || typeof data !== 'object') return null;
+  if (data.setting !== 'ltach') return null;
+  const record = data.removed;
+  if (!record || !record.ccn || !record.name) return null;
+  if (ccn && String(record.ccn).toUpperCase() !== String(ccn).toUpperCase()) return null;
+  return { record, meta: data.meta || {} };
+}
+
+export function readEmbeddedRemovedNotice(ccn) {
+  if (typeof document === 'undefined') return null;
+  const el = document.getElementById('ltach-removed-notice');
+  if (!el) return null;
+  return parseEmbeddedRemovedNotice(el.textContent, { ccn });
+}

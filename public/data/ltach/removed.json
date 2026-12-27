@@ -1,0 +1,58 @@
+[
+  {
+    "ccn": "182005",
+    "name": "COMMONWEALTH REGIONAL SPECIALTY HOSPITAL",
+    "address": "250 PARK DRIVE 5TH FLOOR",
+    "city": "BOWLING GREEN",
+    "state": "KY",
+    "zip": "42101",
+    "phone": "(270) 796-6200",
+    "county": "Warren",
+    "ownership_type": "Non-profit",
+    "certification_date": "02/01/2005",
+    "beds": 28,
+    "notice_date": "2026-12-27"
+  },
+  {
+    "ccn": "192058",
+    "name": "SOUTHEAST REGIONAL MEDICAL CENTER",
+    "address": "719 AVENUE G",
+    "city": "KENTWOOD",
+    "state": "LA",
+    "zip": "70444",
+    "phone": "(337) 603-6364",
+    "county": "Tangipahoa",
+    "ownership_type": "Non-profit",
+    "certification_date": "09/01/2022",
+    "beds": 14,
+    "notice_date": "2026-12-27"
+  },
+  {
+    "ccn": "362038",
+    "name": "ADVANCED SPECIALTY HOSPITAL OF TOLEDO",
+    "address": "1015 GARDEN LAKE PARKWAY",
+    "city": "TOLEDO",
+    "state": "OH",
+    "zip": "43614",
+    "phone": "(419) 381-0037",
+    "county": "Lucas",
+    "ownership_type": "For profit",
+    "certification_date": "03/01/2009",
+    "beds": 40,
+    "notice_date": "2026-12-27"
+  },
+  {
+    "ccn": "462005",
+    "name": "CENTRAL UTAH REHABILITATION HOSPITAL",
+    "address": "306 WEST RIVER BEND LANE",
+    "city": "PROVO",
+    "state": "UT",
+    "zip": "84604",
+    "phone": "(801) 226-8880",
+    "county": "Utah",
+    "ownership_type": "For profit",
+    "certification_date": "07/01/2007",
+    "beds": 40,
+    "notice_date": "2026-12-27"
+  }
+]

@@ -1,3 +1,5 @@
+import { buildLtachProfileModel, buildLtachRemovedModel } from '../src/utils/ltachProfile.js';
+
 // Static SEO content for Home Health / IRF / LTACH provider and state pages.
 //
 // These routes used to be served only by the SPA rewrite to /index.html, so
@@ -122,8 +124,14 @@ export function postAcuteBodyContent(provider, setting) {
 // falls back to this when the /data/ fetch fails (which is always the case
 // for crawlers, since /data/ is robots-disallowed), so the rendered page
 // shows a basic profile instead of a retry-only message.
-export function postAcuteFallbackData(provider, setting) {
-  return {
+//
+// For LTACH, the fallback also carries the full measure set, the national
+// figures, and the build meta, so the fallback render is the complete v4.1
+// profile (buildLtachProfileModel), identical to the static body. Callers
+// pass ltachExtras = { national, meta, stateProviderCount, sameCityCount }
+// for the ltach setting; other settings ignore it.
+export function postAcuteFallbackData(provider, setting, ltachExtras = null) {
+  const base = {
     setting: setting.id,
     ccn: provider.ccn,
     name: provider.name,
@@ -141,10 +149,19 @@ export function postAcuteFallbackData(provider, setting) {
     },
     services: provider.services || null,
   };
+  if (setting.id === 'ltach' && ltachExtras) {
+    base.cms_region = provider.cms_region || null;
+    base.measures = provider.measures || {};
+    base.ltachNational = ltachExtras.national || {};
+    base.ltachMeta = ltachExtras.meta || {};
+    base.ltachStateCount = ltachExtras.stateProviderCount ?? null;
+    base.ltachSameCityCount = ltachExtras.sameCityCount ?? 0;
+  }
+  return base;
 }
 
-export function postAcuteFallbackScript(provider, setting) {
-  const json = JSON.stringify(postAcuteFallbackData(provider, setting))
+export function postAcuteFallbackScript(provider, setting, ltachExtras = null) {
+  const json = JSON.stringify(postAcuteFallbackData(provider, setting, ltachExtras))
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026');
@@ -203,6 +220,265 @@ export function postAcuteStateBodyContent(setting, stateCode, providers) {
       </header>
       <ul style="font-size:16px;line-height:1.7;color:#1E293B;">${items}</ul>
     </main>`;
+}
+
+// ── LTACH v4.1 profile (static rendering of the shared model) ──────────────
+//
+// The LTACH provider page implements the v4.1 design (Dec 27, 2026): the
+// same buildLtachProfileModel() model the SPA renders, so the static stub
+// and the live page carry identical content. Home Health and IRF keep the
+// generic body above.
+
+const LTACH_PROFILE_CSS = `
+.lp{font-family:"Plus Jakarta Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0F172A;background:#fff;max-width:820px;margin:0 auto;padding:0 0 8px;}
+.lp nav.lp-jump{position:sticky;top:0;background:#fff;border-bottom:1px solid #D7E0EA;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px;z-index:5;}
+.lp nav.lp-jump a{font-size:13px;padding:8px 10px;min-height:40px;display:inline-flex;align-items:center;border:1px solid #D7E0EA;border-radius:999px;text-decoration:none;color:#2B6CB0;}
+.lp section{padding:18px 16px;border-bottom:8px solid #F8FAFC;scroll-margin-top:108px;}
+.lp .lp-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748B;margin:0 0 4px;}
+.lp h1,.lp h2{font-family:"DM Serif Display",Georgia,"Times New Roman",serif;font-weight:400;}
+.lp h1{font-size:26px;line-height:1.2;margin:0 0 6px;}
+.lp h2{font-size:21px;margin:0 0 10px;}
+.lp h3{font-size:15px;margin:16px 0 4px;}
+.lp p,.lp li{font-size:15px;line-height:1.45;}
+.lp .lp-addr{margin:0 0 2px;}
+.lp .lp-meta{color:#64748B;font-size:13px;margin:0;}
+.lp .lp-scope{color:#64748B;font-size:13px;margin:6px 0 0;}
+.lp .lp-fresh{font-size:13px;background:#F8FAFC;border:1px solid #D7E0EA;border-radius:8px;padding:8px 10px;margin:12px 0 0;}
+.lp .lp-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+.lp .lp-fact{border:1px solid #D7E0EA;border-radius:8px;padding:8px 10px;}
+.lp .lp-fact b{display:block;font-size:16px;}
+.lp .lp-fact span{font-size:12px;color:#64748B;}
+.lp .lp-card{border:1px solid #D7E0EA;border-radius:12px;padding:14px;margin:12px 0;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.08);}
+.lp .lp-big{font-size:28px;font-weight:700;letter-spacing:-.01em;}
+.lp .lp-lbl{font-weight:600;font-size:15px;}
+.lp .lp-verdict{display:inline-block;font-size:12px;font-weight:600;background:#E8EDF2;border:1px solid #0F172A;border-radius:999px;padding:3px 9px;margin:6px 0;}
+.lp .lp-expl{font-size:13px;color:#475569;margin:6px 0 0;}
+.lp .lp-fnote{font-size:13px;color:#475569;margin:10px 0 0;border-left:3px solid #D7E0EA;padding:2px 8px;}
+.lp .lp-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #D7E0EA;}
+.lp .lp-row:last-child{border-bottom:none;}
+.lp .lp-row .lp-v{font-weight:700;white-space:nowrap;}
+.lp .lp-row small{display:block;color:#64748B;font-weight:400;}
+.lp details.lp-spending{border:1px solid #D7E0EA;border-radius:12px;margin:14px 0;background:#fbfbfb;box-shadow:0 1px 3px rgba(15,23,42,.08);}
+.lp details.lp-spending summary{font-weight:600;font-size:15px;padding:12px 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;}
+.lp .lp-spend-body{padding:0 14px 14px;}
+.lp .lp-spend-body .lp-big{font-size:28px;font-weight:700;letter-spacing:-.01em;}
+.lp details.lp-defs{margin:8px 0 0;}
+.lp details.lp-defs summary{font-size:13px;font-weight:600;color:#2B6CB0;cursor:pointer;padding:6px 0;}
+.lp .lp-ask li{margin:6px 0;}
+.lp a{color:#2B6CB0;}
+.lp .lp-src{font-size:12px;color:#64748B;}
+.lp ul{padding-left:18px;margin:6px 0;}
+@media (min-width:900px){
+.lp{max-width:1140px;}
+.lp section{padding:26px 32px;scroll-margin-top:76px;}
+.lp h1{font-size:32px;}
+.lp h2{font-size:24px;}
+.lp h3{font-size:16px;}
+.lp .lp-facts{grid-template-columns:repeat(4,1fr);gap:10px;}
+.lp .lp-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;}
+.lp .lp-cards .lp-card{margin:0;}
+.lp .lp-ask{columns:2;column-gap:32px;}
+.lp .lp-ask li{break-inside:avoid;}
+.lp details.lp-spending{max-width:720px;}
+.lp .lp-fnote,.lp .lp-expl{max-width:860px;}
+}`;
+
+function lpRow(row) {
+  const value = row.value != null
+    ? `<span class="lp-v">${escapeHtml(row.value)}</span>`
+    : `<span class="lp-v">${escapeHtml(row.missingText || 'Not Available')}</span>`;
+  const sub = row.sub ? `<small>${escapeHtml(row.sub)}</small>` : '';
+  const fnote = row.footnoteNote && row.value != null
+    ? `<p class="lp-expl">CMS footnote: ${escapeHtml(row.footnoteNote)}</p>`
+    : '';
+  const src = row.sourceLine ? `<p class="lp-src">${escapeHtml(row.sourceLine)}</p>` : '';
+  return `<div class="lp-row"><div>${escapeHtml(row.label)}${sub}</div>${value}</div>${fnote}${src}`;
+}
+
+function lpCard(card) {
+  const big = card.value != null
+    ? `<div class="lp-big">${escapeHtml(card.value)}</div>`
+    : `<div class="lp-big" style="font-size:20px;">${escapeHtml(card.missingText || 'Not Available')}</div>`;
+  const verdict = card.verdict ? `<span class="lp-verdict">${escapeHtml(card.verdict)}</span>` : '';
+  const ci = card.ciText ? `<p class="lp-expl">${escapeHtml(card.ciText)}</p>` : '';
+  const expl = card.explainer ? `<p class="lp-expl">${escapeHtml(card.explainer)}</p>` : '';
+  const fnote = card.footnoteNote && card.value != null
+    ? `<p class="lp-expl">CMS footnote: ${escapeHtml(card.footnoteNote)}</p>`
+    : '';
+  const defs = card.definition
+    ? `<details class="lp-defs"><summary>How CMS defines this</summary><p class="lp-expl">${escapeHtml(card.definition)}</p></details>`
+    : '';
+  return `<div class="lp-card"><div class="lp-lbl">${escapeHtml(card.label)}</div>${big}${verdict}${ci}${expl}${fnote}${defs}<p class="lp-src">${escapeHtml(card.sourceLine)}</p></div>`;
+}
+
+export function ltachProfileBodyContent(provider, national, meta, context) {
+  const m = buildLtachProfileModel(provider, national, meta, context);
+  const place = [m.city, m.state].filter(Boolean).join(', ');
+
+  let spending = '';
+  if (m.spending && m.spending.score) {
+    spending = `
+    <details class="lp-spending">
+      <summary>Medicare spending for this hospital's stays: cost context, not a quality grade</summary>
+      <div class="lp-spend-body">
+        <div class="lp-lbl">Medicare spending per patient stay</div>
+        <div class="lp-big">${escapeHtml(m.spending.score)}</div>
+        ${m.spending.nationalText ? `<span class="lp-verdict">${escapeHtml(m.spending.nationalText)}</span>` : ''}
+        <p class="lp-expl">${escapeHtml(m.spending.explainer)}</p>
+        ${m.spending.episodes ? `<div class="lp-row"><div>Medicare spending episodes counted for this hospital<small>Stays CMS counted for this hospital in this measure and period</small></div><span class="lp-v">${escapeHtml(m.spending.episodes)}</span></div>` : ''}
+        <p class="lp-src">${escapeHtml(m.spending.sourceLine)}</p>
+      </div>
+    </details>`;
+  } else if (m.spending && m.spending.missingText) {
+    spending = `<p class="lp-fnote">Medicare spending for this hospital's stays: ${escapeHtml(m.spending.missingText)}.</p>`;
+  }
+
+  const infectionRows = m.infections.rows.map((row) => {
+    const base = lpRow({ label: row.label, value: row.value, missingText: row.missingText, sub: row.countsText, footnoteNote: row.footnoteNote });
+    const verdict = row.verdictLine ? `<p class="lp-src">${escapeHtml(row.verdictLine)}</p>` : '';
+    return base + verdict;
+  }).join('\n    ');
+
+  const mob = m.recovery.mobility;
+  const mobilityBlock = `
+    <h3>${escapeHtml(mob.heading)}</h3>
+    ${lpRow({ label: 'Adjusted change in mobility score', value: mob.value, missingText: mob.missingText, sub: mob.sub, footnoteNote: mob.footnoteNote })}
+    <details class="lp-defs"><summary>Which patients this covers</summary><p class="lp-expl">${escapeHtml(mob.definition)}</p></details>
+    ${mob.sourceLine ? `<p class="lp-src">${escapeHtml(mob.sourceLine)}</p>` : ''}`;
+
+  const vent = m.recovery.vent;
+  const ventBlock = `
+    <h3>${escapeHtml(vent.heading)}</h3>
+    ${lpRow(vent)}`;
+
+  const sbt = m.recovery.breathingTrials;
+  const sbtBlock = `
+    <h3>${escapeHtml(sbt.heading)}</h3>
+    ${sbt.rows.map((r) => lpRow(r)).join('\n    ')}
+    <p class="lp-expl">${escapeHtml(sbt.explainer)}</p>
+    <p class="lp-src">${escapeHtml(sbt.sourceLine)}</p>`;
+
+  const df = m.recovery.dischargeFunction;
+  const dfBlock = `
+    <h3>${escapeHtml(df.heading)}</h3>
+    ${lpRow(df)}`;
+
+  const otherBlock = `
+    <h3>Other safety and function measures</h3>
+    ${m.recovery.otherRows.map((r) => lpRow(r)).join('\n    ')}
+    <p class="lp-fnote">${escapeHtml(m.recovery.missingNote)}</p>`;
+
+  return `<style>${LTACH_PROFILE_CSS}</style>
+<div class="lp">
+  <nav class="lp-jump" aria-label="Page sections">
+    <a href="#overview">Overview</a>
+    <a href="#glance">Outcomes</a>
+    <a href="#infections">Infections</a>
+    <a href="#recovery">Recovery</a>
+    <a href="#handoffs">Handoffs</a>
+    <a href="#questions">Questions</a>
+  </nav>
+
+  <section id="overview" aria-label="Overview">
+    <p class="lp-eyebrow">Long-term acute care hospital${m.county ? ` · ${escapeHtml(m.county)} County, ${escapeHtml(m.stateName)}` : ''}</p>
+    <h1>${escapeHtml(m.name)}</h1>
+    <p class="lp-addr">${escapeHtml(m.address)}<br>${escapeHtml(place)} ${escapeHtml(m.zip)}</p>
+    <p class="lp-meta">${escapeHtml(m.phone)} · CCN ${escapeHtml(m.ccn)}</p>
+    <p class="lp-scope">${escapeHtml(m.scopeText)}</p>
+    <div class="lp-facts">
+      ${m.facts.map((f) => `<div class="lp-fact"><b>${escapeHtml(f.value)}</b>${f.label ? `<span>${escapeHtml(f.label)}</span>` : ''}</div>`).join('\n      ')}
+    </div>
+    <p class="lp-fresh">${escapeHtml(m.freshness)}</p>
+    <p class="lp-src">${escapeHtml(m.identityNote)}</p>
+  </section>
+
+  <section id="glance" aria-label="At a glance">
+    <p class="lp-eyebrow">At a glance</p>
+    <h2>The two outcomes families ask about first</h2>
+    <div class="lp-cards">
+    ${m.cards.map(lpCard).join('\n    ')}
+    </div>
+    <p class="lp-fnote">${escapeHtml(m.outcomeNote)}</p>
+    ${spending}
+  </section>
+
+  <section id="infections" aria-label="Infections">
+    <p class="lp-eyebrow">Safety</p>
+    <h2>Infections (standardized infection ratios)</h2>
+    <details class="lp-defs">
+      <summary>What is a standardized infection ratio (SIR)?</summary>
+      <p class="lp-expl">${escapeHtml(m.infections.definition)}</p>
+    </details>
+    ${infectionRows}
+    <p class="lp-src">${escapeHtml(m.infections.sourceLine)}</p>
+    <p class="lp-fnote">${escapeHtml(m.infections.caveat)}</p>
+  </section>
+
+  <section id="recovery" aria-label="Function and ventilator outcomes">
+    <p class="lp-eyebrow">Recovery</p>
+    <h2>Function, mobility, and ventilator outcomes</h2>
+    ${mobilityBlock}
+    ${ventBlock}
+    ${sbtBlock}
+    ${dfBlock}
+    ${otherBlock}
+  </section>
+
+  <section id="handoffs" aria-label="Care process and transitions">
+    <p class="lp-eyebrow">Handoffs</p>
+    <h2>Care process and discharge handoffs</h2>
+    ${m.handoffs.rows.map((r) => lpRow(r)).join('\n    ')}
+    <p class="lp-fnote">${escapeHtml(m.handoffs.missingNote)}</p>
+    <p class="lp-fnote">${escapeHtml(m.handoffs.footnoteDictionary)}</p>
+  </section>
+
+  <section id="questions" aria-label="Questions to ask">
+    <p class="lp-eyebrow">For families and discharge planners</p>
+    <h2>Questions to ask, and what the data cannot tell you</h2>
+    <h3>General questions to ask any LTACH (not specific to this hospital)</h3>
+    <ul class="lp-ask">
+      ${m.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join('\n      ')}
+    </ul>
+    <h3>What CMS data does not cover</h3>
+    <p>${escapeHtml(m.notCovered)}</p>
+    <h3>Other options</h3>
+    <p>${escapeHtml(m.otherOptions.intro)} <a href="/ltach/state/${escapeHtml(m.state)}">${escapeHtml(m.otherOptions.directoryText)}</a></p>
+  </section>
+
+  <section aria-label="Source">
+    <p class="lp-eyebrow">Source and method</p>
+    <p class="lp-src">${escapeHtml(m.sourceText)}</p>
+  </section>
+</div>`;
+}
+
+// Embedded record for a removed LTACH provider's stub page. The SPA reads
+// it when the CCN is absent from the current data, so the rendered page
+// shows the same dated "not in current CMS file" notice as the static body
+// instead of a not-found message.
+export function ltachRemovedFallbackScript(record, meta) {
+  const json = JSON.stringify({ setting: 'ltach', removed: record, meta: meta || {} })
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+  return `<script type="application/json" id="ltach-removed-notice">${json}</script>`;
+}
+
+export function ltachRemovedBodyContent(record, meta) {
+  const m = buildLtachRemovedModel(record, meta);
+  return `<style>${LTACH_PROFILE_CSS}</style>
+<div class="lp">
+  <section aria-label="Not in current CMS file">
+    <p class="lp-eyebrow">Long-term acute care hospital · ${escapeHtml(m.county ? `${m.county} County, ` : '')}${escapeHtml(m.stateName)}</p>
+    <h1>${escapeHtml(m.name)}</h1>
+    <p class="lp-meta">CCN ${escapeHtml(m.ccn)}</p>
+    <h2>${escapeHtml(m.heading)}</h2>
+    <p>${escapeHtml(m.notice)}</p>
+    ${m.facts.length ? `<div class="lp-facts">${m.facts.map((f) => `<div class="lp-fact"><b style="font-size:14px;">${escapeHtml(f.value)}</b><span>${escapeHtml(f.label)}</span></div>`).join('')}</div>` : ''}
+    <p><a href="/ltach/state/${escapeHtml(m.state)}">See the ${escapeHtml(m.stateName)} LTACH directory</a> for hospitals in the current CMS file.</p>
+    <p class="lp-src">${escapeHtml(m.sourceText)}</p>
+  </section>
+</div>`;
 }
 
 export function postAcuteStateSeoTitle(setting, stateCode) {

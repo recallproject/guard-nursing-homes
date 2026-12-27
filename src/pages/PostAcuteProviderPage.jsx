@@ -13,12 +13,52 @@ import {
   stateLabel,
   toTitleCase,
 } from '../utils/postAcute';
-import { readEmbeddedProviderFallback } from '../utils/postAcuteFallback';
+import { readEmbeddedProviderFallback, readEmbeddedRemovedNotice } from '../utils/postAcuteFallback';
+import LtachProfile, { LtachRemovedNotice } from '../components/LtachProfile';
 import '../styles/post-acute-setting.css';
 
 const indexCache = new Map();
 const stateCache = new Map();
 const summaryCache = new Map();
+const summaryJsonCache = new Map();
+const removedCache = new Map();
+
+// Full national-summary JSON (LTACH profile needs the national figures and
+// build meta, not just the generated_at date).
+async function loadSummaryJson(setting) {
+  if (!summaryJsonCache.has(setting.id)) {
+    summaryJsonCache.set(
+      setting.id,
+      fetch(`/data/${setting.dataDir}/national-summary.json`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+    );
+  }
+  return summaryJsonCache.get(setting.id);
+}
+
+async function loadRemovedRecords(setting) {
+  if (!removedCache.has(setting.id)) {
+    removedCache.set(
+      setting.id,
+      fetch(`/data/${setting.dataDir}/removed.json`)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((json) => (Array.isArray(json) ? json : []))
+        .catch(() => [])
+    );
+  }
+  return removedCache.get(setting.id);
+}
+
+function ltachMetaFromSummary(summary) {
+  if (!summary) return {};
+  return {
+    cmsReleaseDate: summary.cms_release_date || null,
+    pulledAt: summary.pulled_at || summary.generated_at || null,
+    footnotesPresent: summary.footnotes_present || [],
+    footnoteUsage: summary.footnote_usage || {},
+  };
+}
 
 async function loadAsOfIso(setting) {
   if (!summaryCache.has(setting.id)) {
@@ -82,10 +122,44 @@ export default function PostAcuteProviderPage({ settingId }) {
   const [error, setError] = useState(null);
   const [loadedCcn, setLoadedCcn] = useState('');
   const [asOfIso, setAsOfIso] = useState('');
+  const [ltachSummary, setLtachSummary] = useState(null);
+  const [stateProviderCount, setStateProviderCount] = useState(0);
+  const [removed, setRemoved] = useState(null);
 
   useEffect(() => {
     if (!setting) return undefined;
     let cancelled = false;
+
+    // A CCN missing from the current data is not always a bad URL: an LTACH
+    // provider removed from the CMS file keeps its page with a dated,
+    // neutral notice. Check the removed list before settling on not-found.
+    async function settleNotFound() {
+      if (setting.id === 'ltach') {
+        try {
+          const [records, summary] = await Promise.all([
+            loadRemovedRecords(setting),
+            loadSummaryJson(setting),
+          ]);
+          const record = records.find((r) => String(r.ccn).toUpperCase() === ccn);
+          if (record) {
+            if (!cancelled) {
+              setRemoved({ record, meta: ltachMetaFromSummary(summary) });
+              setProvider(null);
+              setNearby([]);
+              setError(null);
+              setLoadedCcn(loadKey);
+            }
+            return;
+          }
+        } catch { /* fall through to not-found */ }
+      }
+      if (!cancelled) {
+        setProvider(null);
+        setNearby([]);
+        setError('not-found');
+        setLoadedCcn(loadKey);
+      }
+    }
 
     async function load() {
       if (!isValidCcn(ccn)) {
@@ -107,12 +181,7 @@ export default function PostAcuteProviderPage({ settingId }) {
         }
         const entry = index.find((p) => String(p.ccn).toUpperCase() === ccn);
         if (!entry) {
-          if (!cancelled) {
-            setProvider(null);
-            setNearby([]);
-            setError('not-found');
-            setLoadedCcn(loadKey);
-          }
+          await settleNotFound();
           return;
         }
         const cacheKey = `${setting.id}:${entry.state}`;
@@ -125,23 +194,22 @@ export default function PostAcuteProviderPage({ settingId }) {
         }
         const match = (st.providers || []).find((p) => String(p.ccn).toUpperCase() === ccn);
         if (!match) {
-          if (!cancelled) {
-            setProvider(null);
-            setNearby([]);
-            setError('not-found');
-            setLoadedCcn(loadKey);
-          }
+          await settleNotFound();
           return;
         }
         const others = (st.providers || [])
           .filter((p) => p.ccn !== match.ccn && p.city === match.city)
           .slice(0, 6);
         const asOf = await loadAsOfIso(setting);
+        const summary = setting.id === 'ltach' ? await loadSummaryJson(setting) : null;
         if (!cancelled) {
           setProvider(match);
           setNearby(others);
           setError(null);
+          setRemoved(null);
           setAsOfIso(asOf);
+          setLtachSummary(summary);
+          setStateProviderCount((st.providers || []).length);
           setLoadedCcn(loadKey);
         }
       } catch {
@@ -171,6 +239,23 @@ export default function PostAcuteProviderPage({ settingId }) {
     );
   }
 
+  if (removed) {
+    const rmName = toTitleCase(removed.record.name);
+    return (
+      <>
+        <Helmet>
+          <title>{`${rmName} | ${setting.label} | The Oversight Report`}</title>
+          <meta
+            name="description"
+            content={`${rmName} is not in the current CMS ${setting.label.toLowerCase()} file. This page records the last published CMS facts and the date the change was noticed.`}
+          />
+          <link rel="canonical" href={`https://www.oversightreports.com${setting.route}/${removed.record.ccn}`} />
+        </Helmet>
+        <LtachRemovedNotice record={removed.record} meta={removed.meta} />
+      </>
+    );
+  }
+
   if (error === 'load') {
     // The data fetch failed. This is NOT a missing page: render with no
     // Helmet, so the prerendered stub's title, meta and canonical stay
@@ -180,7 +265,35 @@ export default function PostAcuteProviderPage({ settingId }) {
     // robots-disallowed), render that basic profile instead of a
     // retry-only message, so the rendered page still identifies the
     // provider by name, location, and CCN.
+    // A removed LTACH provider's stub embeds its notice record; render the
+    // notice rather than a load error (the /data/ fetches behind it are
+    // expected to fail for crawlers, and the CCN is not in the data anyway).
+    if (setting.id === 'ltach') {
+      const notice = readEmbeddedRemovedNotice(ccn);
+      if (notice) {
+        return <LtachRemovedNotice record={notice.record} meta={notice.meta} />;
+      }
+    }
     const fallback = readEmbeddedProviderFallback(setting.id, ccn);
+    if (fallback && setting.id === 'ltach' && fallback.measures) {
+      // LTACH stubs embed the full measure set: render the complete v4.1
+      // profile from the fallback, identical to the static stub body.
+      const fbProvider = {
+        ...fallback,
+        quality: fallback.quality || {},
+      };
+      return (
+        <LtachProfile
+          provider={fbProvider}
+          national={fallback.ltachNational || {}}
+          meta={fallback.ltachMeta || {}}
+          context={{
+            stateProviderCount: fallback.ltachStateCount ?? undefined,
+            sameCityCount: fallback.ltachSameCityCount ?? 0,
+          }}
+        />
+      );
+    }
     if (fallback) {
       const fbName = toTitleCase(fallback.name);
       const fbLoc = `${toTitleCase(fallback.city)}, ${fallback.state} ${fallback.zip || ''}`.trim();
@@ -254,6 +367,15 @@ export default function PostAcuteProviderPage({ settingId }) {
   }
 
   if (error || !provider) {
+    // Removed LTACH provider reached without a successful data load (e.g.
+    // client-side navigation onto a stub page): the embedded notice wins
+    // over the not-found message, and the page is not noindexed.
+    if (setting.id === 'ltach') {
+      const notice = readEmbeddedRemovedNotice(ccn);
+      if (notice) {
+        return <LtachRemovedNotice record={notice.record} meta={notice.meta} />;
+      }
+    }
     return (
       <div className="pas">
         <Helmet>
@@ -271,6 +393,40 @@ export default function PostAcuteProviderPage({ settingId }) {
 
   const loc = `${toTitleCase(provider.city)}, ${provider.state} ${provider.zip || ''}`.trim();
   const desc = `${titleName} in ${loc}. CMS ${setting.label.toLowerCase()} data: CCN ${provider.ccn}${provider.phone ? `, ${formatPhone(provider.phone)}` : ''}. Sourced from ${setting.cmsTitle}.`;
+
+  if (settingId === 'ltach') {
+    // v4.1 LTACH profile design (Dec 27, 2026): full CMS measure set from
+    // the shared model, identical to the prerendered static body.
+    return (
+      <>
+        <Helmet>
+          <title>{`${titleName} | ${setting.label} | The Oversight Report`}</title>
+          <meta name="description" content={desc} />
+          <link rel="canonical" href={`https://www.oversightreports.com${setting.route}/${provider.ccn}`} />
+        </Helmet>
+        <div className="pas">
+          <div className="pas-crumb">
+            <Link to="/">Home</Link>
+            <span className="pas-crumb-sep">/</span>
+            <Link to={setting.route}>{setting.label}</Link>
+            <span className="pas-crumb-sep">/</span>
+            <Link to={`${setting.route}/state/${provider.state}`}>{stateLabel(provider.state)}</Link>
+            <span className="pas-crumb-sep">/</span>
+            {titleName}
+          </div>
+        </div>
+        <LtachProfile
+          provider={provider}
+          national={ltachSummary?.national || {}}
+          meta={ltachMetaFromSummary(ltachSummary)}
+          context={{
+            stateProviderCount,
+            sameCityProviders: nearby.map((p) => ({ ccn: p.ccn, name: p.name })),
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <>

@@ -3,5 +3,5 @@ export const POST_ACUTE_CMS_COUNTS = {
   "generated_at": "2026-12-06T02:44:25.464Z",
   "home-health": 12409,
   "irf": 1222,
-  "ltach": 311
+  "ltach": 308
 };
