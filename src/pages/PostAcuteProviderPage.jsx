@@ -13,6 +13,7 @@ import {
   stateLabel,
   toTitleCase,
 } from '../utils/postAcute';
+import { readEmbeddedProviderFallback } from '../utils/postAcuteFallback';
 import '../styles/post-acute-setting.css';
 
 const indexCache = new Map();
@@ -171,10 +172,76 @@ export default function PostAcuteProviderPage({ settingId }) {
   }
 
   if (error === 'load') {
-    // The data fetch failed. This is NOT a missing page: render a plain
-    // retry message with no Helmet, so the prerendered stub's title, meta
-    // and canonical stay intact and no noindex is emitted for a transient
-    // load failure.
+    // The data fetch failed. This is NOT a missing page: render with no
+    // Helmet, so the prerendered stub's title, meta and canonical stay
+    // intact and no noindex is emitted for a transient load failure.
+    // Prerendered stubs embed the provider's basic CMS facts; when they
+    // are present (always true for crawlers, whose /data/ fetches are
+    // robots-disallowed), render that basic profile instead of a
+    // retry-only message, so the rendered page still identifies the
+    // provider by name, location, and CCN.
+    const fallback = readEmbeddedProviderFallback(setting.id, ccn);
+    if (fallback) {
+      const fbName = toTitleCase(fallback.name);
+      const fbLoc = `${toTitleCase(fallback.city)}, ${fallback.state} ${fallback.zip || ''}`.trim();
+      return (
+        <div className="pas">
+          <div className="pas-crumb">
+            <Link to="/">Home</Link>
+            <span className="pas-crumb-sep">/</span>
+            <Link to={setting.route}>{setting.label}</Link>
+            <span className="pas-crumb-sep">/</span>
+            <Link to={`${setting.route}/state/${fallback.state}`}>{stateLabel(fallback.state)}</Link>
+            <span className="pas-crumb-sep">/</span>
+            {fbName}
+          </div>
+          <header className="pas-provider-head">
+            <div>
+              <div className="pas-eyebrow">{setting.label} · CMS Care Compare</div>
+              <h1 className="pas-provider-title">{fbName}</h1>
+              <p className="pas-loc">
+                {toTitleCase(fallback.address)}
+                {fallback.address ? ', ' : ''}
+                {fbLoc}
+              </p>
+              <p className="pas-meta">
+                CCN {fallback.ccn}
+                {fallback.phone ? ` · ${formatPhone(fallback.phone)}` : ''}
+                {fallback.ownership_type ? ` · ${toTitleCase(fallback.ownership_type)}` : ''}
+                {fallback.certification_date ? ` · certified ${formatDateYear(fallback.certification_date) || fallback.certification_date}` : ''}
+                {fallback.beds != null ? ` · ${fallback.beds} beds` : ''}
+              </p>
+              {fallback.quality?.patient_care_star != null && (
+                <div className="pas-flag-row">
+                  <StarDisplay value={fallback.quality.patient_care_star} />
+                  <span className="pas-muted">Quality of patient care</span>
+                </div>
+              )}
+            </div>
+          </header>
+          {fallback.services && (
+            <section className="pas-section">
+              <div className="pas-section-inner">
+                <div className="pas-eyebrow">Services offered</div>
+                <h2>What this agency reports offering.</h2>
+                <ul className="pas-services">
+                  {SERVICE_LABELS.map(([key, label]) => (
+                    <li key={key} className={fallback.services[key] ? 'on' : 'off'}>
+                      <span aria-hidden="true">{fallback.services[key] ? '✓' : '–'}</span>
+                      {label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
+          <div className="pas-state-msg">
+            <p>Live quality measures for {fbName} could not be loaded, so this page is showing the basic CMS record above.</p>
+            <button type="button" className="pas-btn" onClick={() => window.location.reload()}>Retry</button>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="pas">
         <div className="pas-state-msg">

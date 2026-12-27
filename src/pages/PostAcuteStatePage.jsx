@@ -5,6 +5,7 @@ import { getPostAcuteSetting, STATE_NAME } from '../data/postAcuteCatalog';
 import { getCareSetting } from '../data/careSettings';
 import { formatDataAsOf } from '../utils/facilityBriefContent';
 import { formatMetric, formatPhone, toTitleCase } from '../utils/postAcute';
+import { readEmbeddedStateFallback } from '../utils/postAcuteFallback';
 import { HowToReadPanel } from '../components/HowToReadPanel';
 import '../styles/family-ia.css';
 
@@ -56,6 +57,7 @@ export default function PostAcuteStatePage({ settingId }) {
   const stateName = STATE_NAME[code];
 
   const [data, setData] = useState(null);
+  const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -73,6 +75,7 @@ export default function PostAcuteStatePage({ settingId }) {
       .then((json) => {
         if (cancelled) return;
         setData(json);
+        setSnapshot(null);
         setError(null);
         setLoadedCode(code);
         setPage(1);
@@ -81,7 +84,14 @@ export default function PostAcuteStatePage({ settingId }) {
       .catch(() => {
         if (cancelled) return;
         setData(null);
-        setError('not-found');
+        // Crawlers cannot fetch /data/ (robots-disallowed). The prerendered
+        // stub for this route embeds a CMS directory snapshot; render it,
+        // labeled as a snapshot, instead of a false zero count. The reader
+        // refuses snapshots for a different setting or state, so stale data
+        // cannot leak across client-side navigation.
+        const fb = readEmbeddedStateFallback(setting.id, code);
+        setSnapshot(fb);
+        setError(fb ? null : 'not-found');
         setLoadedCode(code);
       });
     fetch(`/data/${setting.dataDir}/national-summary.json`)
@@ -96,15 +106,18 @@ export default function PostAcuteStatePage({ settingId }) {
   const loading = loadedCode !== code;
   const asOfLabel = asOfIso ? formatDataAsOf(asOfIso) : null;
 
+  const effectiveData = data
+    || (snapshot ? { providers: snapshot.providers, count: snapshot.providers.length } : null);
+
   const filtered = useMemo(() => {
-    const list = data?.providers || [];
+    const list = effectiveData?.providers || [];
     const q = search.trim().toLowerCase();
     if (!q) return list;
     return list.filter((p) => {
       const hay = `${p.name} ${p.city} ${p.zip} ${p.ccn}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [data, search]);
+  }, [effectiveData, search]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
   const pageRows = filtered.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE);
@@ -112,7 +125,8 @@ export default function PostAcuteStatePage({ settingId }) {
   if (!setting) return null;
   if (!stateName) return <Navigate to={setting.route} replace />;
 
-  const count = data?.count || 0;
+  const count = effectiveData?.count || 0;
+  const showingSnapshot = !data && !!snapshot && loadedCode === code;
   const title = careSetting ? careSetting.stateTitle(stateName) : `${stateName} ${setting.label}`;
 
   return (
@@ -161,6 +175,14 @@ export default function PostAcuteStatePage({ settingId }) {
       </div>
 
       <section className="ia-state-results" aria-label={`${setting.label} in ${stateName}`}>
+        {showingSnapshot && (
+          <p className="ia-empty" role="note">
+            Directory snapshot: live data could not be loaded, so this is the published CMS
+            directory for {stateName} ({count.toLocaleString('en-US')} listings) as of the last
+            site update. Quality details may be limited.
+          </p>
+        )}
+
         {error && loadedCode === code && (
           <p className="ia-empty">No {setting.label.toLowerCase()} directory found for {stateName}.</p>
         )}
