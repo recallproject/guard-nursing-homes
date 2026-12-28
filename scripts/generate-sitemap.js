@@ -197,6 +197,18 @@ try {
   console.warn('Hospice provider sitemap entries skipped:', err.message);
 }
 
+// Removed hospices keep their URLs (dated "not in current CMS file"
+// notice pages), so they stay in the sitemap.
+try {
+  const hospiceRemoved = JSON.parse(readFileSync(join(publicDir, 'data', 'hospice', 'removed.json'), 'utf8'));
+  for (const r of Array.isArray(hospiceRemoved) ? hospiceRemoved : []) {
+    if (r && r.ccn) {
+      hospiceUrls.push(urlEntry({ loc: `/hospice/${r.ccn}`, priority: '0.6', changefreq: 'monthly' }));
+      hospiceProviderCount++;
+    }
+  }
+} catch { /* no removed list yet */ }
+
 // Hospice chain rollup index + per-chain detail pages
 hospiceUrls.push(urlEntry({ loc: '/hospice/chains', priority: '0.7', changefreq: 'monthly' }));
 let hospiceChainCount = 0;

@@ -645,6 +645,26 @@ try {
 } catch (err) {
   console.log(`  ⚠ hospice pages skipped: ${err.message}`);
 }
+// Removed hospices keep their URLs with a dated, neutral "not in the
+// current CMS file" notice (never a closure claim), mirroring the
+// post-acute removed-provider pages above.
+try {
+  const hospiceRemoved = JSON.parse(readFileSync(join(publicDir, 'data', 'hospice', 'removed.json'), 'utf8'));
+  for (const record of Array.isArray(hospiceRemoved) ? hospiceRemoved : []) {
+    if (!record.ccn || !record.name) continue;
+    const desc = `${record.name} in ${record.city || ''}, ${record.state || ''} is not in the current CMS hospice file. This page records the last published CMS facts and the date the change was noticed.`;
+    createPage(
+      `hospice/${record.ccn}`,
+      `${record.name} — Hospice | The Oversight Report`,
+      desc,
+      `/hospice/${record.ccn}`,
+      `<main><h1>${record.name}</h1><p>${desc}</p></main>`
+    );
+    hospiceCount++;
+  }
+} catch (err) {
+  console.log(`  ⚠ hospice removed-provider pages skipped: ${err.message}`);
+}
 console.log(`  ✓ ${hospiceCount} hospice pages (SEO stubs · client-rendered detail)`);
 
 // ── Home Health / IRF / LTACH provider + state pages ──

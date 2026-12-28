@@ -323,7 +323,7 @@ export function buildIrfProfileModel(provider, national = {}, meta = {}, context
       measureLabel: 'I026',
     }),
     rateRow({
-      label: 'Self-care improvement at or above the expected level at discharge',
+      label: 'Self-care at or above the expected level at discharge',
       rateCode: 'I_011_05_OBS_RATE',
       numCode: 'I_011_05_NUMERATOR',
       denomCode: 'I_011_05_DENOMINATOR',
@@ -331,7 +331,7 @@ export function buildIrfProfileModel(provider, national = {}, meta = {}, context
       measureLabel: 'I011',
     }),
     rateRow({
-      label: 'Mobility improvement at or above the expected level at discharge',
+      label: 'Mobility at or above the expected level at discharge',
       rateCode: 'I_012_06_OBS_RATE',
       numCode: 'I_012_06_NUMERATOR',
       denomCode: 'I_012_06_DENOMINATOR',

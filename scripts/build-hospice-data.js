@@ -22,7 +22,7 @@
 //
 // All thresholds are computed from the actual data in this run, not hardcoded.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,6 +33,36 @@ const OUT_STATES = join(OUT, 'states');
 
 if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
 if (!existsSync(OUT_STATES)) mkdirSync(OUT_STATES, { recursive: true });
+
+// The CMS release the base values in this build come from. Stated on
+// the pages and in the summary so base and detail layers never mix
+// releases.
+const CMS_RELEASE_DATE = '2026-11-20';
+
+// Snapshot the currently published providers before anything is
+// overwritten. Providers published before but absent from the new CMS
+// file keep their URLs with a dated, neutral "not in the current CMS
+// file" notice (never a closure claim), mirroring the post-acute
+// removed-provider treatment in scripts/build-postacute-data.js. Their
+// last published basic facts are carried into removed.json.
+const REMOVED_FIELDS = ['ccn', 'name', 'address', 'city', 'state', 'zip', 'phone', 'ownership_type', 'certification_date'];
+const previousPublished = new Map();
+try {
+  for (const file of readdirSync(OUT_STATES).filter((f) => f.endsWith('.json'))) {
+    const data = JSON.parse(readFileSync(join(OUT_STATES, file), 'utf8'));
+    for (const p of data.providers || []) {
+      if (p.ccn) previousPublished.set(String(p.ccn), p);
+    }
+  }
+} catch { /* first build: nothing published yet */ }
+let existingRemoved = [];
+try {
+  const parsed = JSON.parse(readFileSync(join(OUT, 'removed.json'), 'utf8'));
+  if (Array.isArray(parsed)) existingRemoved = parsed;
+} catch { /* no removed list yet */ }
+if (previousPublished.size) {
+  console.log(`  ${previousPublished.size.toLocaleString()} previously published providers snapshotted for removed-check`);
+}
 
 // === minimal CSV parser — handles quoted fields, commas, escaped quotes ===
 function parseCSV(text) {
@@ -510,7 +540,7 @@ const summary = {
   // both come from this one release; the date is stated on the pages via
   // generated_at and here so the two layers can never silently mix
   // releases (refreshed Dec 27, 2026; prior base was Sep 14, 2026).
-  cms_release_date: '2026-11-20',
+  cms_release_date: CMS_RELEASE_DATE,
   source_window: 'CMS Hospice Care Compare · release dated November 20, 2026',
   total_providers: providers.length,
   total_states: byState.size,
@@ -544,6 +574,30 @@ writeFileSync(join(OUT, 'cahps-benchmarks.json'), JSON.stringify({
   by_state: stateCahps,
 }));
 console.log(`  ${nationalCahps.length} national + ${stateCahps.length} state CAHPS rows`);
+
+// === Removed providers: keep URLs with a dated notice ===
+console.log('Writing removed-provider list...');
+{
+  const newCcns = new Set(providers.map((p) => String(p.ccn)));
+  const removed = new Map();
+  for (const r of existingRemoved) if (r && r.ccn) removed.set(String(r.ccn), r);
+  const noticeDate = new Date().toISOString().slice(0, 10);
+  for (const [ccn, p] of previousPublished) {
+    if (newCcns.has(ccn) || removed.has(ccn)) continue;
+    const entry = {};
+    for (const field of REMOVED_FIELDS) entry[field] = p[field] ?? '';
+    entry.notice_date = noticeDate;
+    entry.absent_from_release = CMS_RELEASE_DATE;
+    removed.set(ccn, entry);
+  }
+  // A provider that reappears in the CMS file leaves the removed list.
+  for (const ccn of [...removed.keys()]) {
+    if (newCcns.has(ccn)) removed.delete(ccn);
+  }
+  const removedList = [...removed.values()].sort((a, b) => a.ccn.localeCompare(b.ccn));
+  writeFileSync(join(OUT, 'removed.json'), JSON.stringify(removedList, null, 2));
+  console.log(`  ${removedList.length.toLocaleString()} removed providers keep notice pages`);
+}
 
 console.log('\n✓ Hospice data build complete');
 console.log(`  Total providers: ${providers.length.toLocaleString()}`);

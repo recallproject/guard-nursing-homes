@@ -26,7 +26,7 @@ import {
   buildLtachRemovedModel,
 } from './ltachProfile.js';
 import { buildIrfProfileModel, buildIrfRemovedModel } from './irfProfile.js';
-import { buildHomeHealthProfileModel } from './homeHealthProfile.js';
+import { buildHomeHealthProfileModel, HH_DTC_DEFINITION } from './homeHealthProfile.js';
 import { parseEmbeddedRemovedNotice } from './postAcuteFallback.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -398,8 +398,8 @@ describe('post-acute full-data beef-up: IRF + Home Health + Hospice (Dec 27, 202
     const summary = loadSummaryFor('irf');
     const model = buildIrfProfileModel(provider, summary.national, loadMetaFor(summary), {});
     const labels = model.functionSection.rows.map((r) => r.label).join(' | ');
-    assert.match(labels, /Self-care improvement at or above the expected level at discharge/);
-    assert.match(labels, /Mobility improvement at or above the expected level at discharge/);
+    assert.match(labels, /Self-care at or above the expected level at discharge/);
+    assert.match(labels, /Mobility at or above the expected level at discharge/);
     assert.doesNotMatch(labels, /goals met or exceeded/);
   });
 
@@ -486,5 +486,56 @@ describe('post-acute full-data beef-up: IRF + Home Health + Hospice (Dec 27, 202
     const pageSource = readFileSync(join(root, 'src/pages/HospiceProviderPage.jsx'), 'utf8');
     assert.match(pageSource, /CMS CAHPS summary star rating/);
     assert.doesNotMatch(pageSource, /hp-star-label">CMS overall star rating/);
+  });
+
+  it('Home Health final pass: the discharge-to-community definition carries all three CMS criteria', () => {
+    assert.match(HH_DTC_DEFINITION, /still alive 31 days after discharge/);
+    assert.match(HH_DTC_DEFINITION, /no unplanned hospitalization during those 31 days/);
+    assert.match(HH_DTC_DEFINITION, /discharged to a home or self-care setting/);
+  });
+
+  it('Hospice final pass: nearby cards show only the labeled CMS CAHPS star, or Not Available', () => {
+    const pageSource = readFileSync(join(root, 'src/pages/HospiceProviderPage.jsx'), 'utf8');
+    // The unlabeled stars derived from the flagged-pattern count are gone.
+    assert.doesNotMatch(pageSource, /flagged_count \?\? 0\) === 0 \? '★★★★'/);
+    assert.match(pageSource, /CAHPS star: Not Available/);
+    assert.match(pageSource, /Screening data not available/);
+    // Data premises (GrokBot verification, Dec 27, 2026): CMS publishes
+    // no CAHPS summary star for these three, and no screening values at
+    // all for Advent.
+    const az = JSON.parse(readFileSync(join(root, 'public/data/hospice/states/AZ.json'), 'utf8'));
+    for (const ccn of ['001565', '031665', '031764']) {
+      const p = az.providers.find((x) => x.ccn === ccn);
+      assert.ok(p, `${ccn} is published`);
+      assert.equal(p.cahps.summary_star_rating, null, `${ccn} has no CMS CAHPS star`);
+    }
+    const advent = az.providers.find((x) => x.ccn === '001565');
+    assert.equal(advent.metrics.live_discharge_pct, null);
+    assert.equal(advent.metrics.gip_pct, null);
+  });
+
+  it('Hospice final pass: screening is labeled as Oversight\u2019s, assisted living is in the care summary, no inpatient-availability claim', () => {
+    const pageSource = readFileSync(join(root, 'src/pages/HospiceProviderPage.jsx'), 'utf8');
+    assert.match(pageSource, /Oversight screening: metrics outside the national distribution/);
+    assert.match(pageSource, /Oversight screening checks flagged/);
+    assert.match(pageSource, /care_provided_assisted_living_pct/);
+    assert.doesNotMatch(pageSource, /Inpatient hospice unit available/);
+    assert.match(pageSource, /Care days in an inpatient hospice unit/);
+  });
+
+  it('Hospice final pass: the 249 removed hospices keep notice records, never closure claims', () => {
+    const removed = JSON.parse(readFileSync(join(root, 'public/data/hospice/removed.json'), 'utf8'));
+    assert.equal(removed.length, 249);
+    for (const r of removed) {
+      assert.ok(r.ccn && r.name && r.state, 'record carries basic facts');
+      assert.equal(r.absent_from_release, '2026-11-20');
+      assert.ok(r.notice_date, 'record carries a notice date');
+      assert.doesNotMatch(JSON.stringify(r), /clos(e|ed|ure)/i);
+    }
+    // A currently published hospice is never on the removed list.
+    assert.ok(!removed.some((r) => r.ccn === '001565'));
+    const pageSource = readFileSync(join(root, 'src/pages/HospiceProviderPage.jsx'), 'utf8');
+    assert.match(pageSource, /not in the current CMS hospice file/);
+    assert.match(pageSource, /not evidence that a hospice has closed/);
   });
 });

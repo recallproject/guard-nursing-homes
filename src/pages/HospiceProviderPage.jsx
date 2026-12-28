@@ -27,6 +27,7 @@ const STATE_NAME = {
 const stateFileCache = new Map();
 const detailsFileCache = new Map();
 let indexCache = null;
+let removedCache = null;
 
 // Module-level cache for public-record feeds. Each entry is `{ data, loadedAt }`.
 const pubRecCache = {
@@ -134,6 +135,7 @@ function pctNum(v) {
 export default function HospiceProviderPage() {
   const { ccn } = useParams();
   const [provider, setProvider] = useState(null);
+  const [removedRecord, setRemovedRecord] = useState(null);
   const [stateData, setStateData] = useState(null);
   const [thresholds, setThresholds] = useState(null);
   const [dataAsOf, setDataAsOf] = useState(null);
@@ -158,6 +160,7 @@ export default function HospiceProviderPage() {
     setLoading(true);
     setError(null);
     setProvider(null);
+    setRemovedRecord(null);
 
     async function load() {
       try {
@@ -169,6 +172,22 @@ export default function HospiceProviderPage() {
         }
         const indexEntry = indexCache.find((p) => String(p.ccn) === String(ccn));
         if (!indexEntry) {
+          // Not in the current published list. Hospices published
+          // before but absent from the current CMS file keep their
+          // URL with a dated, neutral notice (never a closure claim),
+          // mirroring the post-acute removed-provider treatment.
+          try {
+            if (!removedCache) {
+              const rmRes = await fetch('/data/hospice/removed.json');
+              removedCache = rmRes.ok ? await rmRes.json() : [];
+            }
+            const removed = (removedCache || []).find((r) => String(r.ccn) === String(ccn));
+            if (removed && !cancelled) {
+              setRemovedRecord(removed);
+              setLoading(false);
+              return;
+            }
+          } catch { /* fall through to not-found */ }
           if (!cancelled) {
             setError('not-found');
             setLoading(false);
@@ -393,6 +412,69 @@ export default function HospiceProviderPage() {
     );
   }
 
+  if (removedRecord) {
+    const rmName = toTitleCase(removedRecord.name || '');
+    const rmCity = toTitleCase((removedRecord.city || '').trim());
+    const fmtLong = (iso) => (iso
+      ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+      : null);
+    const releaseText = fmtLong(removedRecord.absent_from_release);
+    const noticeText = fmtLong(removedRecord.notice_date);
+    return (
+      <div className="hospice-provider">
+        <Helmet>
+          <title>{`${rmName} | Hospice | The Oversight Report`}</title>
+          <meta
+            name="description"
+            content={`${rmName} is not in the current CMS hospice file. This page records the last published CMS facts and the date the change was noticed.`}
+          />
+          <link rel="canonical" href={`https://www.oversightreports.com/hospice/${removedRecord.ccn}`} />
+        </Helmet>
+        <section className="hp-page-head">
+          <div>
+            <div className="hp-eyebrow">// hospice provider report</div>
+            <h1 className="hp-title">{rmName}</h1>
+            <p className="hp-loc">
+              {removedRecord.address}
+              {' · '}
+              {rmCity}, {removedRecord.state} {removedRecord.zip}
+              {removedRecord.phone ? <> · {removedRecord.phone}</> : null}
+            </p>
+            <div className="hp-meta">CCN {removedRecord.ccn}</div>
+          </div>
+        </section>
+        <section className="hp-section">
+          <div className="hp-section-inner">
+            <div className="hp-section-eyebrow">// not in the current CMS file</div>
+            <h2 className="hp-section-title">This hospice is not in the current CMS hospice file.</h2>
+            <p className="hp-section-desc">
+              {rmName} was published in an earlier CMS hospice release but does not appear in the
+              current CMS hospice file{releaseText ? <> (release dated {releaseText})</> : null}.
+              The change was noticed on {noticeText || 'the date of the current data build'}.
+              The facts above are the last ones CMS published for this hospice.
+            </p>
+            <p className="hp-section-desc">
+              Absence from the current CMS file is not evidence that a hospice has closed. CMS
+              files change between releases for many reasons, including certification and
+              reporting changes. If you are looking for care now, start from the current list.
+            </p>
+            <p>
+              <Link to="/hospice" className="hp-state-cta">Back to hospice search</Link>
+              {removedRecord.state ? (
+                <>
+                  {' '}
+                  <Link to={`/hospice/state/${removedRecord.state}`} className="hp-state-cta">
+                    Hospices in {removedRecord.state}
+                  </Link>
+                </>
+              ) : null}
+            </p>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   if (error === 'not-found' || !provider) {
     return (
       <div className="hospice-provider">
@@ -441,6 +523,10 @@ export default function HospiceProviderPage() {
       label: 'At home',
     },
     {
+      pct: pctNum(metrics.care_provided_assisted_living_pct),
+      label: 'In an assisted living facility',
+    },
+    {
       pct: pctNum(metrics.care_provided_nursing_facility_pct),
       label: 'In a nursing facility',
     },
@@ -467,8 +553,20 @@ export default function HospiceProviderPage() {
   const starsEmpty = '☆'.repeat(Math.max(0, 5 - Math.round(starNum)));
   const hciComposite = pctNum(metrics.hci_composite);
 
-  // Inpatient unit available pill (yes/no, with green/muted styling).
-  const inpatientUnitYes = !!provider.inpatient_unit_available;
+  // Reporting periods for the two headline figures, from the detail
+  // sidecar, so the CAHPS star and the HCI each carry their own dates
+  // beside the figure (Dot review, Dec 27, 2026).
+  const cahpsStarPeriod = cmsDetail?.cahps?.SUMMARY_STAR_RATING?.range || null;
+  const hciPeriod = cmsDetail?.measures?.H_012_00_OBSERVED?.range || null;
+
+  // Care-location utilization comes from the CMS provider file; the
+  // reporting period rides in the detail sidecar. The quick-info row
+  // shows the dated CMS utilization figure itself, not an inferred
+  // "inpatient unit available" claim (Dot review, Dec 27, 2026).
+  const inpatientHospicePct = pctNum(metrics.care_provided_inpatient_hospice_pct);
+  const careLocationPeriod = cmsDetail?.measures?.Care_Provided_Inpatient_Hospice?.range
+    || cmsDetail?.measures?.Care_Provided_Home?.range
+    || null;
 
   // Hospice Visits in Last Days of Life — recommended-care metric.
   const hvldlPct = pctNum(metrics.hvldl_pct);
@@ -662,7 +760,7 @@ export default function HospiceProviderPage() {
             </span>
           </div>
           <div className="hp-qi-row">
-            <span className="k">Patterns flagged</span>
+            <span className="k">Oversight screening checks flagged</span>
             <span className={`v${flagCount > 0 ? ' amber' : ''}`}>{flagCount} of 2</span>
           </div>
           <div className="hp-qi-row" title="% of patients who received a recommended visit during their last 3 days of life.">
@@ -678,11 +776,12 @@ export default function HospiceProviderPage() {
             </span>
           </div>
           <div className="hp-qi-row">
-            <span className="k">Inpatient hospice unit available</span>
+            <span className="k">
+              Care days in an inpatient hospice unit
+              {careLocationPeriod ? <> · CMS period {careLocationPeriod}</> : null}
+            </span>
             <span className="v">
-              <span className={inpatientUnitYes ? 'hp-pill-yes' : 'hp-pill-no'}>
-                {inpatientUnitYes ? 'Yes' : 'No'}
-              </span>
+              {inpatientHospicePct != null ? `${Math.round(inpatientHospicePct)}%` : '—'}
             </span>
           </div>
           <div className="hp-qi-row">
@@ -701,6 +800,11 @@ export default function HospiceProviderPage() {
                 <div className="hp-star-num">{Number(cahpsStars).toFixed(1)} / 5</div>
                 <div className="hp-star-symbols">{starsFilled}{starsEmpty}</div>
                 <div className="hp-star-label">CMS CAHPS summary star rating</div>
+                {cahpsStarPeriod ? (
+                  <div className="hp-star-label" style={{ opacity: 0.75 }}>
+                    Survey period: {cahpsStarPeriod}
+                  </div>
+                ) : null}
               </>
             ) : (
               <>
@@ -714,6 +818,9 @@ export default function HospiceProviderPage() {
             {hciComposite != null ? (
               <div className="hp-star-label" style={{ marginTop: 10 }}>
                 Hospice Care Index (HCI): {hciComposite} of 10
+                {hciPeriod ? (
+                  <div style={{ opacity: 0.75 }}>Reporting period: {hciPeriod}</div>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -948,7 +1055,7 @@ export default function HospiceProviderPage() {
       <section className="hp-section hp-section-light">
         <div className="hp-section-inner">
           <div className="hp-section-eyebrow">// patterns flagged for review</div>
-          <h2 className="hp-section-title">CMS metrics outside the national distribution.</h2>
+          <h2 className="hp-section-title">Oversight screening: metrics outside the national distribution.</h2>
           <p className="hp-section-desc">
             When a hospice's published rates are higher than 9 out of 10 hospices nationally, we
             flag them. It's not an accusation — it's a starting point for asking why.
@@ -1037,6 +1144,7 @@ export default function HospiceProviderPage() {
           <p className="hp-section-desc">
             Share of patient days delivered in each setting. Useful for understanding what your
             loved one's daily care will actually look like.
+            {careLocationPeriod ? <> CMS reporting period: {careLocationPeriod}.</> : null}
           </p>
           <div className="hp-care-locs">
             {careLocs.map((c) => (
@@ -1364,26 +1472,48 @@ export default function HospiceProviderPage() {
             </p>
           ) : (
             <div className="hp-nearby-grid">
-              {nearby.map((n) => (
+              {nearby.map((n) => {
+                // Only the labeled CMS CAHPS summary star may appear on
+                // these cards. An earlier version printed unlabeled
+                // stars derived from the flagged-pattern count, which
+                // read as a CMS rating; CMS publishes no CAHPS star at
+                // all for some hospices (corrected Dec 27, 2026).
+                const starRaw = n.cahps?.summary_star_rating;
+                const starNum = starRaw != null && !Number.isNaN(Number(starRaw)) ? Number(starRaw) : null;
+                // When CMS publishes no value for either screening
+                // measure, the card says so instead of "No patterns
+                // flagged" (which would claim a clean result CMS never
+                // reported).
+                const screeningMissing = n.metrics?.live_discharge_pct == null
+                  && n.metrics?.gip_pct == null;
+                const flaggedCount = n.flags?.flagged_count ?? 0;
+                return (
                 <Link key={n.ccn} to={`/hospice/${n.ccn}`} className="hp-nearby-card">
                   <div className="name">{toTitleCase(n.name || '')}</div>
                   <div className="loc">
                     {toTitleCase((n.city || '').trim())}, {n.state}
                   </div>
                   <div className="quick">
-                    <span className="stars">
-                      {(n.flags?.flagged_count ?? 0) === 0 ? '★★★★' : '★★★'}
-                    </span>
-                    <span
-                      className={`flag${(n.flags?.flagged_count ?? 0) > 0 ? ' amber' : ''}`}
-                    >
-                      {(n.flags?.flagged_count ?? 0) > 0
-                        ? `${n.flags.flagged_count} pattern${n.flags.flagged_count > 1 ? 's' : ''} flagged`
-                        : 'No patterns flagged'}
+                    {starNum != null ? (
+                      <span className="stars">
+                        {'★'.repeat(Math.round(starNum))}
+                        {'☆'.repeat(Math.max(0, 5 - Math.round(starNum)))}
+                        {' '}CMS CAHPS
+                      </span>
+                    ) : (
+                      <span className="stars">CAHPS star: Not Available</span>
+                    )}
+                    <span className={`flag${flaggedCount > 0 ? ' amber' : ''}`}>
+                      {screeningMissing
+                        ? 'Screening data not available'
+                        : flaggedCount > 0
+                          ? `${flaggedCount} pattern${flaggedCount > 1 ? 's' : ''} flagged`
+                          : 'No patterns flagged'}
                     </span>
                   </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
