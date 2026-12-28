@@ -75,6 +75,18 @@ function clean(value) {
   return text === '' || text === '-' ? null : text;
 }
 
+// CMS publishes a few hospice figures with thousands commas (the CHC/GIP
+// and nurse-minutes denominators, per-beneficiary spending, weekend
+// nursing minutes). Left as-is, Number("86,108") is NaN and the page
+// printed "NaN" for those denominators (GrokBot verification, Dec 27,
+// 2026). Strip the commas from numeric scores at parse time so every
+// stored score is directly numeric-parseable.
+function cleanScore(value) {
+  const text = clean(value);
+  if (text == null) return null;
+  return /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text) ? text.replace(/,/g, '') : text;
+}
+
 function padCcn(raw) {
   if (raw == null) return null;
   const text = String(raw).trim().toUpperCase();
@@ -118,7 +130,7 @@ async function main() {
     const footnote = clean(row.footnote);
     if (footnote) providerFootnotes.add(footnote);
     entry.measures[row.measure_code] = {
-      score: clean(row.score),
+      score: cleanScore(row.score),
       footnote,
       range: clean(row.measure_date_range),
       name: clean(row.measure_name),
@@ -134,7 +146,7 @@ async function main() {
     const footnote = clean(row.footnote);
     if (footnote) cahpsFootnotes.add(footnote);
     entry.cahps[row.measure_code] = {
-      score: clean(row.score),
+      score: cleanScore(row.score),
       star: clean(row.star_rating),
       footnote,
       range: clean(row.date),

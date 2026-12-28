@@ -231,7 +231,8 @@ const HH_PROCESS_MEASURES = [
   // a flu shot for the current flu season" (verified against the CMS file
   // Dec 27, 2026). An earlier build mislabeled it as a pressure-sore risk
   // check; the current agencies file publishes no pressure-sore risk-check
-  // measure at all, so that row is emitted empty in buildHomeHealth().
+  // measure at all, and the profile carries no row for it (removed
+  // Dec 27, 2026).
   ['flu_shot_determination', 'how_often_the_home_health_team_determined_whether_patients__4505', 'numerator_for_how_often_the_home_health_team_determined_whe_72da', 'denominator_for_how_often_the_home_health_team_determined_w_81bc', 'footnote_for_how_often_the_home_health_team_determined_whet_5002'],
   ['walking_improvement', 'how_often_patients_got_better_at_walking_or_moving_around', 'numerator_for_how_often_patients_got_better_at_walking_or_m_3b64', 'denominator_for_how_often_patients_got_better_at_walking_or_b3eb', 'footnote_for_how_often_patients_got_better_at_walking_or_mo_e2ff'],
   ['bed_transfer_improvement', 'how_often_patients_got_better_at_getting_in_and_out_of_bed', 'numerator_for_how_often_patients_got_better_at_getting_in_a_e863', 'denominator_for_how_often_patients_got_better_at_getting_in_4b7a', 'footnote_for_how_often_patients_got_better_at_getting_in_an_7940'],
@@ -256,8 +257,8 @@ const HH_CLAIMS_MEASURES = ['dtc', 'ppr', 'pph'];
 // received a flu shot for the current flu season" (Jan 1 to Dec 31, 2025),
 // which is why the agencies-file column name did not match it directly.
 // CMS publishes no pressure-sore risk-check measure in the current
-// agencies file and no date-range row for one, so that row carries no
-// period rather than an invented one.
+// agencies file and no date-range row for one; the profile carries no
+// row for it at all.
 const HH_PERIOD_MATCHERS = [
   ['spending', 'average medicare spending associated'],
   ['flu_shot_determination', 'received a flu shot'],
@@ -392,12 +393,10 @@ function buildHomeHealth(agencies, surveys) {
       value: parseNum(g.quality_of_patient_care_star_rating),
       footnote: hhFootnoteText(g.footnote_for_quality_of_patient_care_star_rating),
     };
-    // The pressure-sore risk-check row is kept distinct from the flu-shot
-    // determination measure above. CMS's current agencies file publishes
-    // no such measure (verified Dec 27, 2026), so the row is explicitly
-    // empty: the profile prints "Not Available" with no period rather
-    // than borrowing the flu measure's data or dates.
-    measures.risk_determination = { rate: null, numerator: null, denominator: null, footnote: null };
+    // The pressure-sore risk-check row is no longer emitted at all
+    // (removed Dec 27, 2026 on GrokBot's suggestion): CMS's current
+    // agencies file publishes no such measure, so a standalone
+    // "Not Available" row only implied a measure CMS does not have.
     providers.push({
       ccn,
       name: blankToNull(g.provider_name) || '',

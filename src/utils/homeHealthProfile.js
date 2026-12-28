@@ -219,14 +219,13 @@ export function buildHomeHealthProfileModel(provider, national = {}, meta = {}, 
   // The "determined whether patients..." measure is the flu-shot
   // determination measure (CMS: "determined whether patients received a
   // flu shot for the current flu season"); an earlier version mislabeled
-  // it as a pressure-sore risk check. The pressure-sore risk row stays as
-  // its own row: CMS's current agencies file publishes no such measure,
-  // so it shows "Not Available" with no period (corrected Dec 27, 2026
-  // after GrokBot's CMS verification).
+  // it as a pressure-sore risk check. A standalone "Not Available"
+  // pressure-sore row was carried for one pass and then removed
+  // entirely (Dec 27, 2026, GrokBot's suggestion): CMS's current
+  // agencies file publishes no such measure, so there is no row for it.
   const PROCESS_DEFS = [
     ['timely_care', 'Care began in a timely manner'],
     ['flu_shot_determination', 'Team determined whether patients received a flu shot for the current flu season'],
-    ['risk_determination', 'Team checked whether patients were at risk for pressure sores'],
     ['walking_improvement', 'Patients got better at walking or moving around'],
     ['bed_transfer_improvement', 'Patients got better at getting in and out of bed'],
     ['bathing_improvement', 'Patients got better at bathing'],
@@ -283,7 +282,7 @@ export function buildHomeHealthProfileModel(provider, national = {}, meta = {}, 
     {
       id: 'safety',
       heading: 'Safety and prevention',
-      ids: ['timely_care', 'flu_shot_determination', 'risk_determination', 'skin_integrity', 'falls_major_injury', 'physician_actions'],
+      ids: ['timely_care', 'flu_shot_determination', 'skin_integrity', 'falls_major_injury', 'physician_actions'],
     },
     {
       id: 'handoffs',

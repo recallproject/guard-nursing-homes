@@ -44,18 +44,32 @@ function footnoteText(raw, defs) {
   return parts.length ? parts.join(' ') : null;
 }
 
+// CMS publishes a few hospice figures with thousands commas; the
+// enrichment script strips them at parse time, and this helper strips
+// them again defensively so a comma can never render as "NaN".
+function num(v) {
+  if (v == null || v === '') return NaN;
+  return Number(String(v).replace(/,/g, ''));
+}
+
 function fmtVal(v, kind) {
-  if (v == null || v === '' || Number.isNaN(Number(v))) return 'Not Available';
-  const n = Number(v);
+  if (v == null || v === '' || Number.isNaN(num(v))) return 'Not Available';
+  const n = num(v);
   if (kind === 'score10') return `${n} of 10`;
   if (kind === 'minutes') return `${n} min`;
   if (kind === 'count') return n.toLocaleString('en-US');
+  if (kind === 'usd') return `$${n.toLocaleString('en-US')}`;
   return `${n}%`;
 }
 
 // Displayed clinical measures: [metrics field, label, CMS base code, kind].
 // The score shown is the value already on the provider record; the
 // denominator, percentile, period, and footnote come from the sidecar.
+// Rows marked 'detail' have no field on the provider record (the main
+// hospice build does not carry them), so their score comes from the
+// sidecar's observed value — same CMS release, same pull. Added
+// Dec 27, 2026 so the section really does show every CMS measure:
+// H_012_02, H_012_07, H_012_09, and H_012_10 were previously omitted.
 const MEASURE_ROWS = [
   ['treatment_preferences_pct', 'Treatment preferences documented', 'H_001_01', 'pct'],
   ['beliefs_values_addressed_pct', 'Beliefs and values addressed', 'H_002_01', 'pct'],
@@ -68,11 +82,15 @@ const MEASURE_ROWS = [
   ['hvldl_pct', 'Hospice visits in the last days of life', 'H_011_01', 'pct'],
   ['hci_composite', 'Hospice Care Index (HCI) overall score', 'H_012_00', 'score10'],
   ['gip_pct', 'Continuous home care / general inpatient days (CHC/GIP)', 'H_012_01', 'pct'],
+  [null, 'Gaps in nursing visits', 'H_012_02', 'pct', 'detail'],
   ['live_discharge_pct', 'Early live discharges', 'H_012_03', 'pct'],
   ['late_live_discharge_pct', 'Late live discharges', 'H_012_04', 'pct'],
   ['burdensome_transitions_t1_pct', 'Burdensome transitions, type 1', 'H_012_05', 'pct'],
   ['burdensome_transitions_t2_pct', 'Burdensome transitions, type 2', 'H_012_06', 'pct'],
+  [null, 'Per-beneficiary Medicare spending', 'H_012_07', 'usd', 'detail'],
   ['nurse_care_minutes_per_rhc_day', 'Nurse care minutes per routine home care day', 'H_012_08', 'minutes'],
+  [null, 'Skilled nursing minutes on weekends', 'H_012_09', 'pct', 'detail'],
+  [null, 'Visits near death', 'H_012_10', 'pct', 'detail'],
 ];
 
 const UTILIZATION_ROWS = [
@@ -84,9 +102,26 @@ const UTILIZATION_ROWS = [
   ['care_provided_inpatient_hospital_pct', 'Care provided in an inpatient hospital', 'Care_Provided_Inpatient_Hospital', 'pct'],
   ['care_provided_inpatient_hospice_pct', 'Care provided in an inpatient hospice unit', 'Care_Provided_Inpatient_Hospice', 'pct'],
   ['care_provided_other_pct', 'Care provided in other locations', 'Care_Provided_other_locations', 'pct'],
-  ['provided_home_care_only_pct', 'Provided routine home care only', 'Provided_Home_Care_only', 'pct'],
-  ['bene_ma_pct', 'Patients in Medicare Advantage', 'Bene_MA_Pct', 'pct'],
-  ['bene_dual_pct', 'Patients with Medicare and Medicaid', 'Bene_Dual_Pct', 'pct'],
+  // The next four are Yes/No answers in the current CMS file, not
+  // percentages (verified against the Nov 20, 2026 release, Dec 27,
+  // 2026). Their values come from the sidecar; the provider record's
+  // legacy *_pct fields stay null for them.
+  ['provided_home_care_only_pct', 'Provided routine home care only', 'Provided_Home_Care_only', 'yesno'],
+  ['provided_home_care_and_other', 'Provided routine home care and other levels of care', 'Provided_Home_Care_and_other', 'yesno'],
+  ['bene_ma_pct', 'Served at least one patient in Medicare Advantage', 'Bene_MA_Pct', 'yesno'],
+  ['bene_dual_pct', 'Served at least one patient with both Medicare and Medicaid', 'Bene_Dual_Pct', 'yesno'],
+];
+
+// Diagnosis mix: share of the hospice's patients with each primary
+// diagnosis, published in the same CMS provider file. Values come from
+// the sidecar (the main build carries no fields for them).
+const DIAGNOSIS_ROWS = [
+  ['Pct_Pts_w_Cancer', 'Cancer'],
+  ['Pct_Pts_w_Dementia', 'Dementia'],
+  ['Pct_Pts_w_Stroke', 'Stroke'],
+  ['Pct_Pts_w_Circ_Heart_Disease', 'Circulatory / heart disease'],
+  ['Pct_Pts_w_Resp_Disease', 'Respiratory disease'],
+  ['Pct_Pts_w_other_conditions', 'Other conditions'],
 ];
 
 const CAHPS_FAMILIES = [
@@ -100,9 +135,11 @@ const CAHPS_FAMILIES = [
   ['TRAINING', 'Training for family caregivers'],
 ];
 
-function DetailRow({ label, value, denominator, percentile, period, footnote }) {
+function DetailRow({ label, value, denominator, denominatorLabel, percentile, period, footnote }) {
   const bits = [];
-  if (denominator != null) bits.push(`Denominator: ${Number(denominator).toLocaleString('en-US')}`);
+  if (denominator != null && !Number.isNaN(num(denominator))) {
+    bits.push(`${denominatorLabel || 'Denominator'}: ${num(denominator).toLocaleString('en-US')}`);
+  }
   if (percentile != null) bits.push(`National percentile: ${percentile}`);
   if (period) bits.push(`Period: ${period}`);
   return (
@@ -127,17 +164,21 @@ export default function HospiceCmsDetail({ provider, detail, meta }) {
   const measures = detail.measures || {};
   const cahps = detail.cahps || {};
 
-  const clinicalRows = MEASURE_ROWS.map(([field, label, base, kind]) => {
+  const clinicalRows = MEASURE_ROWS.map(([field, label, base, kind, source]) => {
     const observed = measures[`${base}_OBSERVED`] || {};
-    const denominator = base === 'H_012_00'
+    const isHci = base === 'H_012_00';
+    const denominator = isHci
       ? measures.H_012_00_NUMBEROFCLAIMS?.score
       : measures[`${base}_DENOMINATOR`]?.score;
     const percentile = measures[`${base}_PERCENTILE`]?.score;
     return {
-      key: field,
+      key: field || base,
       label,
-      value: fmtVal(metrics[field], kind),
+      value: fmtVal(source === 'detail' ? observed.score : metrics[field], kind),
       denominator: denominator ?? null,
+      // CMS defines H_012_00_NUMBEROFCLAIMS as the number of Medicare
+      // claims behind the HCI score, not a denominator.
+      denominatorLabel: isHci ? 'Medicare claims' : undefined,
       percentile: percentile ?? null,
       period: observed.range || null,
       footnote: footnoteText(observed.footnote, HOSPICE_PROVIDER_FOOTNOTES),
@@ -149,13 +190,28 @@ export default function HospiceCmsDetail({ provider, detail, meta }) {
     return {
       key: field,
       label,
-      value: fmtVal(metrics[field], kind),
+      value: kind === 'yesno'
+        ? (entry.score === 'Yes' || entry.score === 'No' ? entry.score : 'Not Available')
+        : fmtVal(metrics[field], kind),
       denominator: null,
       percentile: null,
       period: entry.range || null,
       footnote: footnoteText(entry.footnote, HOSPICE_PROVIDER_FOOTNOTES),
     };
-  }).filter((r) => metrics[r.key] != null || r.period);
+  }).filter((r) => r.value !== 'Not Available' || r.period);
+
+  const diagnosisRows = DIAGNOSIS_ROWS.map(([code, label]) => {
+    const entry = measures[code] || {};
+    return {
+      key: code,
+      label,
+      value: fmtVal(entry.score, 'pct'),
+      denominator: null,
+      percentile: null,
+      period: entry.range || null,
+      footnote: footnoteText(entry.footnote, HOSPICE_PROVIDER_FOOTNOTES),
+    };
+  }).filter((r) => r.period);
 
   const cahpsRows = CAHPS_FAMILIES.map(([family, label]) => {
     const bbv = cahps[`${family}_BBV`];
@@ -208,29 +264,45 @@ export default function HospiceCmsDetail({ provider, detail, meta }) {
           </>
         ) : null}
 
+        {diagnosisRows.length ? (
+          <>
+            <h3 className="hp-detail-h">Patient diagnoses (share of patients)</h3>
+            <div className="hp-detail">
+              {diagnosisRows.map((r) => <DetailRow key={r.key} {...r} />)}
+            </div>
+          </>
+        ) : null}
+
         {cahpsRows.length ? (
           <>
             <h3 className="hp-detail-h">Family survey (CAHPS Hospice): all three boxes</h3>
             <div className="hp-detail">
-              {cahpsRows.map((r) => (
+              {cahpsRows.map((r) => {
+                // A box score can be a CMS text value instead of a
+                // number (the emotional/spiritual-support middle box is
+                // "Not Applicable" in the current file); only numeric
+                // boxes get a percent sign.
+                const box = (v) => (v == null ? null : Number.isNaN(num(v)) ? String(v) : `${num(v)}%`);
+                return (
                 <div className="hp-detail-row" key={r.key}>
                   <div className="hp-detail-main">
                     <span className="k">{r.label}</span>
                     <span className="v">
-                      {r.tbv != null ? `${r.tbv}% top` : 'Not Available'}
+                      {r.tbv != null ? (Number.isNaN(num(r.tbv)) ? String(r.tbv) : `${num(r.tbv)}% top`) : 'Not Available'}
                     </span>
                   </div>
                   <div className="hp-detail-sub">
                     {[
-                      r.bbv != null ? `Bottom box: ${r.bbv}%` : null,
-                      r.mbv != null ? `Middle box: ${r.mbv}%` : null,
-                      r.tbv != null ? `Top box: ${r.tbv}%` : null,
+                      r.bbv != null ? `Bottom box: ${box(r.bbv)}` : null,
+                      r.mbv != null ? `Middle box: ${box(r.mbv)}` : null,
+                      r.tbv != null ? `Top box: ${box(r.tbv)}` : null,
                       r.period ? `Period: ${r.period}` : null,
                     ].filter(Boolean).join(' · ')}
                   </div>
                   {r.footnote ? <div className="hp-detail-note">CMS footnote: {r.footnote}</div> : null}
                 </div>
-              ))}
+                );
+              })}
               {summaryStar ? (
                 <div className="hp-detail-row">
                   <div className="hp-detail-main">

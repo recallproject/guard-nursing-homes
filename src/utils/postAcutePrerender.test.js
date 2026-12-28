@@ -434,13 +434,11 @@ describe('post-acute full-data beef-up: IRF + Home Health + Hospice (Dec 27, 202
     assert.match(fluRow.label, /flu shot/);
     assert.equal(fluRow.value, '31.0%');
     assert.match(fluRow.sourceLine, /Period: January 01, 2025-December 31, 2025/);
-    // The pressure-sore risk row is its own row: CMS publishes no such
-    // measure in the current file, so no value and no period.
-    const riskRow = safety.rows.find((r) => r.id === 'risk_determination');
-    assert.match(riskRow.label, /at risk for pressure sores/);
-    assert.equal(riskRow.value, null);
-    assert.match(riskRow.missingText, /Not Available/);
-    assert.ok(!riskRow.sourceLine || !/Period:/.test(riskRow.sourceLine));
+    // There is no pressure-sore risk row at all: CMS publishes no such
+    // measure in the current file, and the standalone "Not Available"
+    // row was removed (Dec 27, 2026, GrokBot's suggestion).
+    assert.ok(!model.process.groups.some((g) => g.rows.some((r) => r.id === 'risk_determination')));
+    assert.ok(!homeHealthProfileBodyContent(provider, summary.national, loadMetaFor(summary), {}).includes('at risk for pressure sores'));
   });
 
   it('Home Health correction pass: skin-integrity row explains the CMS rate/count pairing', () => {
@@ -461,7 +459,7 @@ describe('post-acute full-data beef-up: IRF + Home Health + Hospice (Dec 27, 202
     const model = buildHomeHealthProfileModel(provider, summary.national, loadMetaFor(summary), {});
     assert.deepEqual(model.process.groups.map((g) => g.id), ['recovery', 'safety', 'handoffs']);
     assert.equal(model.process.groups[0].rows.length, 6);
-    assert.equal(model.process.groups[1].rows.length, 6);
+    assert.equal(model.process.groups[1].rows.length, 5);
     assert.equal(model.process.groups[2].rows.length, 2);
     const body = homeHealthProfileBodyContent(provider, summary.national, loadMetaFor(summary), {});
     assert.match(body, /Recovery and improvement/);

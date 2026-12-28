@@ -145,7 +145,14 @@ for (const row of providerRows) {
   if (!KEEP_MEASURES.has(code)) continue;
   const ccn = row['CMS Certification Number (CCN)'];
   if (!ccn) continue;
-  const score = parseFloat(row['Score']);
+  // CMS publishes a few figures with thousands commas (the H_012_01 /
+  // H_012_08 denominators, per-beneficiary spending); strip commas
+  // before parsing or parseFloat truncates at the comma. The Yes/No
+  // codes (Provided_Home_Care_only, Bene_MA_Pct, Bene_Dual_Pct) parse
+  // to NaN here and stay null in metrics by design: in the current CMS
+  // file they are Yes/No answers, not percentages, and the detail layer
+  // (scripts/enrich-hospice-data.js sidecar) carries them as Yes/No.
+  const score = parseFloat(String(row['Score'] ?? '').replace(/,/g, ''));
   if (Number.isNaN(score)) continue;
   if (!measuresByCcn.has(ccn)) measuresByCcn.set(ccn, {});
   measuresByCcn.get(ccn)[code] = score;

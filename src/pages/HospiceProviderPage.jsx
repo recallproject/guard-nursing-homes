@@ -91,13 +91,13 @@ const TEN_QUESTIONS = [
   'Who owns this hospice — is it a non-profit, for-profit chain, or PE-backed?',
 ];
 
-// Display labels for the 8 CAHPS top-box (TBV) measures.
+// Display labels for the CAHPS top-box (TBV) measures. CMS publishes 7
+// since it removed the training-family measure in May 2026.
 // `field` maps to the per-provider `cahps` object keys. `code` maps to the
 // CAHPS benchmark file (national / by_state) for state + national averages.
 const CAHPS_MEASURES = [
   { code: 'SYMPTOMS_TBV',    field: 'pain_management_pct',     label: 'Help for pain & symptoms' },
   { code: 'TIMELY_CARE_TBV', field: 'timely_care_pct',         label: 'Getting timely care' },
-  { code: 'TRAINING_TBV',    field: 'training_family_pct',     label: 'Training family to care' },
   { code: 'EMO_REL_TBV',     field: 'emotional_support_pct',   label: 'Emotional & spiritual support' },
   { code: 'RATING_TBV',      field: 'overall_rating_pct',      label: 'Overall rating of hospice' },
   { code: 'TEAM_COMM_TBV',   field: 'communication_pct',       label: 'Communication with family' },
@@ -206,7 +206,18 @@ export default function HospiceProviderPage() {
         setProvider(match);
         setStateData(st);
         setThresholds(ns?.thresholds ?? null);
-        setDataAsOf(ns?.generated_at ? formatDataAsOf(String(ns.generated_at).slice(0, 10)) : null);
+        // Header/footer date is the CMS release date (e.g. November 20,
+        // 2026), not the build/pull date: the pages state which CMS
+        // release the values come from (GrokBot note, Dec 27, 2026).
+        setDataAsOf(
+          ns?.cms_release_date
+            ? new Date(`${ns.cms_release_date}T00:00:00`).toLocaleDateString('en-US', {
+                month: 'long', day: 'numeric', year: 'numeric',
+              })
+            : ns?.generated_at
+              ? formatDataAsOf(String(ns.generated_at).slice(0, 10))
+              : null,
+        );
         setCahpsBenchmarks(cahps);
         setLoading(false);
       } catch (err) {
@@ -492,7 +503,8 @@ export default function HospiceProviderPage() {
   if (flagCount === 0) {
     summarySentences.push(
       <span key="ok">
-        No CMS-published patterns are flagged at this hospice in the most recent reporting window.
+        No patterns are flagged at this hospice under Oversight's screening thresholds in the
+        most recent reporting window.
         That doesn't mean it's the right fit for your family — it means published rates fall inside
         the national distribution.
       </span>,
@@ -503,7 +515,8 @@ export default function HospiceProviderPage() {
     if (gipFlagged) which.push('CHC/GIP utilization');
     summarySentences.push(
       <span key="flagged">
-        {which.length} CMS-published pattern{which.length !== 1 ? 's' : ''} flagged for closer review:{' '}
+        {which.length} pattern{which.length !== 1 ? 's' : ''} flagged by Oversight's screening
+        thresholds for closer review:{' '}
         <strong>{which.join(' and ')}</strong>. Above the national 90th percentile. Neither finding
         is an allegation of misconduct — both are starting points for a conversation with the
         provider.
@@ -637,7 +650,7 @@ export default function HospiceProviderPage() {
             </span>
           </div>
           <div className="hp-qi-row">
-            <span className="k">Live discharge rate</span>
+            <span className="k">Early live discharge rate</span>
             <span className={`v${ldFlagged ? ' amber' : ''}`}>
               {liveDischarge != null ? `${liveDischarge.toFixed(1)}%` : '—'}
             </span>
@@ -708,7 +721,7 @@ export default function HospiceProviderPage() {
             <h2>What the data says about {displayName}.</h2>
             <p>{summarySentences}</p>
             <p>
-              Published patterns are starting points for asking why — not findings of misconduct.
+              These screening patterns are starting points for asking why — not findings of misconduct.
               The data below is sourced from CMS Hospice Care Compare, the CMS Hospice Care Index,
               and CMS Hospice CAHPS family surveys.
             </p>
@@ -728,9 +741,10 @@ export default function HospiceProviderPage() {
           <h2 className="hp-section-title">Family experience at hospices in {stateName}.</h2>
           <p className="hp-section-desc">
             CMS surveys family caregivers 1–3 months after the patient passed away. Each score below
-            is the <strong>percentage of families who gave the top rating (9 or 10 out of 10)</strong>{' '}
-            on that measure — so a higher score means more families said the hospice did well on
-            that question.
+            is a <strong>top-box score: the share of families who gave the most positive response</strong>{' '}
+            on that measure. For the overall rating that means 9 or 10 out of 10; the other measures
+            use their own top responses, such as “always” or “definitely recommend” — so a higher
+            score means more families said the hospice did well on that question.
           </p>
 
           {provider.cahps && provider.cahps.overall_rating_pct != null ? (
@@ -828,7 +842,7 @@ export default function HospiceProviderPage() {
                     return !v;
                   })}
                 >
-                  <span>// All 8 family-experience scores · click to expand</span>
+                  <span>// All {cahpsRows.length} family-experience scores · click to expand</span>
                   <span>{showCahpsTable ? '↑' : '↓'}</span>
                 </button>
                 {showCahpsTable && (
@@ -871,8 +885,8 @@ export default function HospiceProviderPage() {
                 <div className="h1">Family-experience scores for this hospice are suppressed.</div>
                 <div className="h2">
                   CMS suppressed family-experience scores for this hospice — typically because fewer
-                  than 50 family surveys were returned. State and national averages on each of the 8
-                  CMS Hospice CAHPS top-box measures are shown below.
+                  than 50 family surveys were returned. State and national averages on each of the
+                  {cahpsRows.length} CMS Hospice CAHPS top-box measures are shown below.
                 </div>
               </div>
 
@@ -887,7 +901,7 @@ export default function HospiceProviderPage() {
                     return !v;
                   })}
                 >
-                  <span>// All 8 family-experience scores · click to expand</span>
+                  <span>// All {cahpsRows.length} family-experience scores · click to expand</span>
                   <span>{showCahpsTable ? '↑' : '↓'}</span>
                 </button>
                 {showCahpsTable && (
@@ -921,8 +935,9 @@ export default function HospiceProviderPage() {
           )}
 
           <p className="hp-cahps-foot">
-            Top-box scoring per CMS Hospice CAHPS methodology — % of families rating 9 or 10 out of
-            10 on each measure. State averages are the published CMS state-level CAHPS aggregates.
+            Top-box scoring per CMS Hospice CAHPS methodology — each score is the share of families
+            giving the most positive response on that measure (for the overall rating, 9 or 10 out
+            of 10). State averages are the published CMS state-level CAHPS aggregates.
             Sample sizes vary by hospice; CMS suppresses results where the response count is below
             their reporting threshold.
           </p>
