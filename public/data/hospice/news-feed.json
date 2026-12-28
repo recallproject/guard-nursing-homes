@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-27T18:30:35.148Z",
+  "generated_at": "2026-12-28T23:19:09.555Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-23T13:47:59.000Z",
+      "last_pubdate": "2026-12-28T20:56:47.000Z",
       "error": null
     },
     {
@@ -19,7 +19,7 @@
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-24T19:15:00.000Z",
+      "last_pubdate": "2026-12-28T11:00:00.000Z",
       "error": null
     }
   ],
@@ -32,6 +32,17 @@
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-137rdc",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-28T20:56:47.000Z",
+      "headline": "Top 5 Most-Read Palliative Care News Stories in 2026",
+      "summary": "Sustainability was the most significant theme in the palliative care space during 2026. This year, providers sought ways to expand access through stronger reimbursement and innovative palliative care delivery models. Palliative care changes took shape in Medicaid, home health...",
+      "url": "https://hospicenews.com/2026/12/28/top-5-most-read-palliative-care-news-stories-in-2026/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-5rv07b",
       "source": "Hospice News",
@@ -137,17 +148,6 @@
       "headline": "Arrowfly Announces Winners of 2026 Aspect Marketing & Advertising Awards",
       "summary": "Arrowfly is proud to announce the winners of the 2026 Aspect Marketing & Advertising Awards. With submissions across the categories of Behavioral Health, Home Health & Home Care, Hospice & Palliative Care, Senior Housing & Senior Living, and Skilled Nursing, the dedication to...",
       "url": "https://hospicenews.com/2026/12/17/arrowfly-announces-winners-of-2026-aspect-marketing-advertising-awards/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-q9xd0q",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-17T15:25:41.000Z",
-      "headline": "Ennoble Care CEO: Quality, People, Scale a Recipe for Hospice Success",
-      "summary": "Patients are the reason that hospice exists, and high-quality care must be providers’ top priority, according to Kush Das, CEO of Ennoble Care. This month in the Elevate podcast, Hospice News speaks with Das about Ennoble Care’s roots as an Accountable Care Organization (ACO)...",
-      "url": "https://hospicenews.com/2026/12/17/ennoble-care-ceo-quality-people-scale-a-recipe-for-hospice-success/",
       "matched_ccns": [],
       "match_confidence": "none"
     }
