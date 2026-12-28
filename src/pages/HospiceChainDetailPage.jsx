@@ -123,9 +123,9 @@ export default function HospiceChainDetailPage() {
         case 'state_asc':
           return ((a.state || '~~') + (a.name || '~')).localeCompare((b.state || '~~') + (b.name || '~'));
         case 'rating_asc':
-          return (a.cms_overall_rating ?? 99) - (b.cms_overall_rating ?? 99);
+          return (a.cahps_summary_star_rating ?? 99) - (b.cahps_summary_star_rating ?? 99);
         case 'rating_desc':
-          return (b.cms_overall_rating ?? -1) - (a.cms_overall_rating ?? -1);
+          return (b.cahps_summary_star_rating ?? -1) - (a.cahps_summary_star_rating ?? -1);
         case 'flagged_desc':
           return (b.flagged_count || 0) - (a.flagged_count || 0);
         default:
@@ -224,8 +224,8 @@ export default function HospiceChainDetailPage() {
             <div className="hc-stat-value">{formatNumber(detail.state_count)}</div>
           </div>
           <div className="hc-stat">
-            <div className="hc-stat-label">Avg CMS rating</div>
-            <div className="hc-stat-value">{formatRating(detail.avg_cms_rating)}</div>
+            <div className="hc-stat-label">Avg CAHPS summary stars</div>
+            <div className="hc-stat-value">{formatRating(detail.avg_cahps_summary_star_rating)}</div>
           </div>
           <div className="hc-stat">
             <div className="hc-stat-label">Avg HCI composite</div>
@@ -314,8 +314,8 @@ export default function HospiceChainDetailPage() {
               >
                 <option value="state_asc">State, then name</option>
                 <option value="name_asc">Name (A→Z)</option>
-                <option value="rating_asc">CMS rating (low first)</option>
-                <option value="rating_desc">CMS rating (high first)</option>
+                <option value="rating_asc">CAHPS summary stars (low first)</option>
+                <option value="rating_desc">CAHPS summary stars (high first)</option>
                 <option value="flagged_desc">Flagged count (high first)</option>
               </select>
             </div>
@@ -329,7 +329,7 @@ export default function HospiceChainDetailPage() {
                   <th>Name</th>
                   <th>City</th>
                   <th>State</th>
-                  <th className="hc-num hc-hide-mobile">CMS</th>
+                  <th className="hc-num hc-hide-mobile">CAHPS stars</th>
                   <th className="hc-num hc-hide-mobile">HCI</th>
                   <th className="hc-num hc-hide-mobile">CAHPS</th>
                   <th className="hc-num">Flagged</th>
@@ -356,7 +356,7 @@ export default function HospiceChainDetailPage() {
                     <td>{m.city || '—'}</td>
                     <td>{m.state || '—'}</td>
                     <td className="hc-num hc-hide-mobile">
-                      {m.cms_overall_rating != null ? Number(m.cms_overall_rating).toFixed(0) : '—'}
+                      {m.cahps_summary_star_rating != null ? Number(m.cahps_summary_star_rating).toFixed(0) : '—'}
                     </td>
                     <td className="hc-num hc-hide-mobile">
                       {m.hci_composite != null ? Number(m.hci_composite).toFixed(1) : '—'}

@@ -687,6 +687,11 @@ for (const setting of postAcuteSettings) {
       pulledAt: settingSummary.pulled_at || settingSummary.generated_at || null,
       footnotesPresent: settingSummary.footnotes_present || [],
       footnoteUsage: settingSummary.footnote_usage || {},
+      // Only settings whose summary carries footnote caveats (IRF) get
+      // the key, so other settings' embedded fallback data is unchanged.
+      ...(settingSummary.footnote_caveats ? {
+        footnoteCaveats: settingSummary.footnote_caveats,
+      } : {}),
       // Home health's model also needs the per-measure reporting periods
       // and the survey period from its summary.
       ...(setting.id === 'home-health' ? {

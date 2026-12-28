@@ -18,6 +18,7 @@ function Row({ row }) {
         <span className="lp-v">{row.value != null ? row.value : (row.missingText || 'Not Available')}</span>
       </div>
       {row.footnoteNote && row.value != null ? <p className="lp-expl">CMS footnote: {row.footnoteNote}</p> : null}
+      {row.note ? <p className="lp-expl">{row.note}</p> : null}
       {row.sourceLine ? <p className="lp-src">{row.sourceLine}</p> : null}
     </>
   );
@@ -113,8 +114,12 @@ export default function HomeHealthProfile({ provider, national, meta, context })
       <section id="process" aria-label="Care process and improvement measures">
         <p className="lp-eyebrow">Care measures</p>
         <h2>How care was delivered, and how patients improved</h2>
-        {m.process.rows.map((r) => <Row key={r.label} row={r} />)}
-        <p className="lp-fnote">{m.process.missingNote}</p>
+        {m.process.groups.map((g) => (
+          <div key={g.id}>
+            <h3>{g.heading}</h3>
+            {g.rows.map((r) => <Row key={r.label} row={r} />)}
+          </div>
+        ))}
       </section>
 
       <section id="survey" aria-label="Patient survey results">

@@ -224,6 +224,7 @@ describe('post-acute full-data beef-up: IRF + Home Health + Hospice (Dec 27, 202
       pulledAt: summary.pulled_at,
       footnotesPresent: summary.footnotes_present,
       footnoteUsage: summary.footnote_usage,
+      footnoteCaveats: summary.footnote_caveats,
       measurePeriods: summary.measure_periods,
       surveyPeriod: summary.survey_period,
     };
@@ -360,8 +361,15 @@ describe('post-acute full-data beef-up: IRF + Home Health + Hospice (Dec 27, 202
     const summary = JSON.parse(readFileSync(join(root, 'public/data/hospice/details-summary.json'), 'utf8'));
     assert.ok(summary.providers_enriched >= 6400);
     // Every published hospice is accounted for: enriched, or recorded as
-    // having no rows in the current CMS files.
-    assert.equal(summary.providers_enriched + summary.published_ccns_without_current_rows, 6669);
+    // having no rows in the current CMS files. The published total follows
+    // the refreshed base data (6,470 in the Nov 20, 2026 CMS release).
+    const hospiceSummary = JSON.parse(
+      readFileSync(join(root, 'public/data/hospice/national-summary.json'), 'utf8')
+    );
+    assert.equal(
+      summary.providers_enriched + summary.published_ccns_without_current_rows,
+      hospiceSummary.total_providers
+    );
     // A hospice with an HCI percentile and CAHPS box values.
     const withDetail = Object.values(details.providers).find(
       (p) => p.measures?.H_012_01_PERCENTILE?.score != null && p.cahps?.RATING_MBV?.score != null
@@ -370,5 +378,115 @@ describe('post-acute full-data beef-up: IRF + Home Health + Hospice (Dec 27, 202
     assert.ok(withDetail.measures.H_001_01_DENOMINATOR !== undefined);
     assert.ok(withDetail.measures.H_012_01_OBSERVED.range);
     assert.ok(withDetail.cahps.RATING_TBV.score != null);
+  });
+
+  it('IRF correction pass: legacy field carries the true Discharge Function Score (I_026)', () => {
+    const provider = loadProvider('irf', 'AL', '013025');
+    // I_026 observed rate is 87.81; the legacy I_011 self-care rate (82.44)
+    // must not sit under the discharge function name anywhere.
+    assert.equal(provider.measures.I_026_01_OBS_RATE.score, '87.81');
+    assert.equal(provider.quality.discharge_function_score, 87.81);
+    const summary = loadSummaryFor('irf');
+    const model = buildIrfProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    const dfsRow = model.functionSection.rows.find((r) => r.label.includes('Discharge Function Score'));
+    assert.ok(dfsRow);
+    assert.equal(dfsRow.value, '87.8%');
+  });
+
+  it('IRF correction pass: function labels use the CMS at-or-above-expected wording', () => {
+    const provider = loadProvider('irf', 'AL', '013025');
+    const summary = loadSummaryFor('irf');
+    const model = buildIrfProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    const labels = model.functionSection.rows.map((r) => r.label).join(' | ');
+    assert.match(labels, /Self-care improvement at or above the expected level at discharge/);
+    assert.match(labels, /Mobility improvement at or above the expected level at discharge/);
+    assert.doesNotMatch(labels, /goals met or exceeded/);
+  });
+
+  it('IRF correction pass: discharge-to-community definition carries the full CMS criteria', () => {
+    const provider = loadProvider('irf', 'AL', '013025');
+    const summary = loadSummaryFor('irf');
+    const model = buildIrfProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    const dtcCard = model.cards.find((c) => c.label.includes('Discharged to the community'));
+    assert.match(dtcCard.definition, /home or self-care setting/);
+    assert.match(dtcCard.definition, /still alive 31 days after discharge/);
+    assert.match(dtcCard.definition, /no unplanned hospitalization during those 31 days/);
+  });
+
+  it('IRF correction pass: the function footnote note names footnote 3 as a published-value caveat', () => {
+    const summary = loadSummaryFor('irf');
+    // Footnote 3 occurs in the current IRF file on published function rows.
+    assert.ok((summary.footnote_caveats?.function || []).includes('3'));
+    const provider = loadProvider('irf', 'AL', '013025');
+    const model = buildIrfProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    assert.match(model.functionSection.missingNote, /results are based on a shorter time period than required \(footnote 3\)/);
+    assert.match(model.functionSection.missingNote, /caveat on a real number/);
+  });
+
+  it('Home Health correction pass: the flu-shot row is labeled correctly, with its CMS period', () => {
+    const provider = loadProvider('home-health', 'AL', '017000');
+    assert.equal(provider.measures.flu_shot_determination.rate, 30.96);
+    const summary = loadSummaryFor('home-health');
+    assert.equal(summary.measure_periods.flu_shot_determination, 'January 01, 2025-December 31, 2025');
+    const model = buildHomeHealthProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    const safety = model.process.groups.find((g) => g.id === 'safety');
+    const fluRow = safety.rows.find((r) => r.id === 'flu_shot_determination');
+    assert.match(fluRow.label, /flu shot/);
+    assert.equal(fluRow.value, '31.0%');
+    assert.match(fluRow.sourceLine, /Period: January 01, 2025-December 31, 2025/);
+    // The pressure-sore risk row is its own row: CMS publishes no such
+    // measure in the current file, so no value and no period.
+    const riskRow = safety.rows.find((r) => r.id === 'risk_determination');
+    assert.match(riskRow.label, /at risk for pressure sores/);
+    assert.equal(riskRow.value, null);
+    assert.match(riskRow.missingText, /Not Available/);
+    assert.ok(!riskRow.sourceLine || !/Period:/.test(riskRow.sourceLine));
+  });
+
+  it('Home Health correction pass: skin-integrity row explains the CMS rate/count pairing', () => {
+    const provider = loadProvider('home-health', 'AL', '017000');
+    const summary = loadSummaryFor('home-health');
+    const model = buildHomeHealthProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    const safety = model.process.groups.find((g) => g.id === 'safety');
+    const skinRow = safety.rows.find((r) => r.id === 'skin_integrity');
+    assert.equal(skinRow.value, '0.0%');
+    assert.equal(skinRow.sub, '4 of 1,221 episodes');
+    assert.match(skinRow.note, /not simply the numerator divided by the denominator/);
+    assert.match(skinRow.note, /shown exactly as CMS reports them/);
+  });
+
+  it('Home Health correction pass: measures render grouped as recovery, safety, and handoffs', () => {
+    const provider = loadProvider('home-health', 'AL', '017000');
+    const summary = loadSummaryFor('home-health');
+    const model = buildHomeHealthProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    assert.deepEqual(model.process.groups.map((g) => g.id), ['recovery', 'safety', 'handoffs']);
+    assert.equal(model.process.groups[0].rows.length, 6);
+    assert.equal(model.process.groups[1].rows.length, 6);
+    assert.equal(model.process.groups[2].rows.length, 2);
+    const body = homeHealthProfileBodyContent(provider, summary.national, loadMetaFor(summary), {});
+    assert.match(body, /Recovery and improvement/);
+    assert.match(body, /Safety and prevention/);
+    assert.match(body, /Handoffs and care coordination/);
+    assert.match(body, /Team determined whether patients received a flu shot/);
+    assert.match(body, /not simply the numerator divided by the denominator/);
+  });
+
+  it('Hospice correction pass: refreshed base, CAHPS star shown as CMS\u2019s, no derived "CMS overall" figure', () => {
+    const hospiceSummary = JSON.parse(
+      readFileSync(join(root, 'public/data/hospice/national-summary.json'), 'utf8')
+    );
+    // Base and detail layer come from the same CMS release.
+    assert.equal(hospiceSummary.cms_release_date, '2026-11-20');
+    assert.equal(hospiceSummary.total_providers, 6470);
+    const provider = loadProvider('hospice', 'AZ', '001500');
+    // No Oversight-derived figure under a CMS name anywhere on the record.
+    assert.equal(provider.cms_overall_rating, undefined);
+    // Agave Hospice (001500): CMS CAHPS summary star is 3; the Hospice
+    // Care Index composite is 10 of 10, shown as its own measure.
+    assert.equal(provider.cahps.summary_star_rating, 3);
+    assert.equal(provider.metrics.hci_composite, 10);
+    const pageSource = readFileSync(join(root, 'src/pages/HospiceProviderPage.jsx'), 'utf8');
+    assert.match(pageSource, /CMS CAHPS summary star rating/);
+    assert.doesNotMatch(pageSource, /hp-star-label">CMS overall star rating/);
   });
 });

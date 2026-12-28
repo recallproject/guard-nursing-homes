@@ -300,9 +300,12 @@ for (const entry of chainsByKey.values()) {
     }
     if (p.state) states.add(p.state);
 
-    const cms = p.cms_overall_rating;
-    if (cms !== null && cms !== undefined && cms !== '' && !Number.isNaN(Number(cms))) {
-      cmsRatings.push(Number(cms));
+    // The CMS CAHPS summary star rating — the only CMS star rating
+    // hospices have. (An Oversight HCI-derived figure was averaged here
+    // as an "avg CMS rating" until Dec 27, 2026.)
+    const cahpsStar = p.cahps?.summary_star_rating;
+    if (cahpsStar !== null && cahpsStar !== undefined && cahpsStar !== '' && !Number.isNaN(Number(cahpsStar))) {
+      cmsRatings.push(Number(cahpsStar));
     }
     const hci = p.metrics?.hci_composite;
     if (hci !== null && hci !== undefined && !Number.isNaN(Number(hci))) {
@@ -325,7 +328,7 @@ for (const entry of chainsByKey.values()) {
       state: p.state || null,
       zip: p.zip || null,
       ownership_type: p.ownership_type || null,
-      cms_overall_rating: cms ?? null,
+      cahps_summary_star_rating: cahpsStar ?? null,
       hci_composite: hci ?? null,
       cahps_overall_rating_pct: overallRating ?? null,
       flagged_count: fc,
@@ -345,7 +348,7 @@ for (const entry of chainsByKey.values()) {
     facility_count: facilityCount,
     state_count: states.size,
     states: [...states].sort(),
-    avg_cms_rating: avg(cmsRatings),
+    avg_cahps_summary_star_rating: avg(cmsRatings),
     avg_hci_composite: avg(hciScores),
     avg_cahps_overall: avg(cahpsScores),
     flagged_facility_count: withFlags,

@@ -1,42 +1,45 @@
 {
-  "generated_at": "2026-09-14T15:56:23.096Z",
-  "source_window": "CMS Hospice Care Compare · most recent provider data",
-  "total_providers": 6669,
+  "generated_at": "2026-12-28T01:38:00.339Z",
+  "cms_release_date": "2026-11-20",
+  "source_window": "CMS Hospice Care Compare · release dated November 20, 2026",
+  "total_providers": 6470,
   "total_states": 55,
-  "total_flagged": 980,
-  "total_flagged_pct": 14.694856800119958,
+  "total_flagged": 985,
+  "total_flagged_pct": 15.224111282843895,
   "thresholds": {
-    "live_discharge_p90": 14.8,
-    "live_discharge_median": 6.7,
-    "gip_p90": 1.3,
+    "live_discharge_p90": 14.7,
+    "live_discharge_median": 6.8,
+    "gip_p90": 1.2,
     "gip_median": 0
   },
   "coverage": {
-    "cms_overall_rating": 5278,
-    "cms_overall_rating_pct": 79.14230019493176,
-    "cahps_overall_rating": 3204,
-    "cahps_overall_rating_pct": 48.043184885290145,
-    "cahps_any_measure": 3204,
-    "cahps_any_measure_pct": 48.043184885290145
+    "oversight_hci_star_equivalent": 5403,
+    "oversight_hci_star_equivalent_pct": 83.50850077279752,
+    "cahps_summary_star_rating": 2159,
+    "cahps_summary_star_rating_pct": 33.369397217928906,
+    "cahps_overall_rating": 3227,
+    "cahps_overall_rating_pct": 49.876352395672335,
+    "cahps_any_measure": 3227,
+    "cahps_any_measure_pct": 49.876352395672335
   },
   "by_state": [
     {
       "state": "AZ",
-      "count": 237,
-      "flagged_count": 16,
-      "flagged_pct": 6.751054852320674
+      "count": 231,
+      "flagged_count": 12,
+      "flagged_pct": 5.194805194805195
     },
     {
       "state": "AL",
       "count": 85,
-      "flagged_count": 12,
-      "flagged_pct": 14.117647058823529
+      "flagged_count": 10,
+      "flagged_pct": 11.76470588235294
     },
     {
       "state": "AK",
-      "count": 6,
-      "flagged_count": 1,
-      "flagged_pct": 16.666666666666664
+      "count": 7,
+      "flagged_count": 2,
+      "flagged_pct": 28.57142857142857
     },
     {
       "state": "AR",
@@ -46,15 +49,15 @@
     },
     {
       "state": "CA",
-      "count": 1913,
-      "flagged_count": 142,
-      "flagged_pct": 7.422895974908521
+      "count": 1746,
+      "flagged_count": 145,
+      "flagged_pct": 8.304696449026345
     },
     {
       "state": "CO",
-      "count": 88,
-      "flagged_count": 14,
-      "flagged_pct": 15.909090909090908
+      "count": 87,
+      "flagged_count": 15,
+      "flagged_pct": 17.24137931034483
     },
     {
       "state": "CT",
@@ -65,32 +68,32 @@
     {
       "state": "DE",
       "count": 11,
-      "flagged_count": 5,
-      "flagged_pct": 45.45454545454545
+      "flagged_count": 4,
+      "flagged_pct": 36.36363636363637
     },
     {
       "state": "DC",
       "count": 5,
-      "flagged_count": 3,
-      "flagged_pct": 60
+      "flagged_count": 2,
+      "flagged_pct": 40
     },
     {
       "state": "FL",
-      "count": 61,
-      "flagged_count": 40,
-      "flagged_pct": 65.57377049180327
+      "count": 62,
+      "flagged_count": 35,
+      "flagged_pct": 56.451612903225815
     },
     {
       "state": "GA",
-      "count": 261,
-      "flagged_count": 43,
-      "flagged_pct": 16.47509578544061
+      "count": 260,
+      "flagged_count": 42,
+      "flagged_pct": 16.153846153846153
     },
     {
       "state": "HI",
-      "count": 11,
-      "flagged_count": 0,
-      "flagged_pct": 0
+      "count": 12,
+      "flagged_count": 1,
+      "flagged_pct": 8.333333333333332
     },
     {
       "state": "ID",
@@ -100,159 +103,159 @@
     },
     {
       "state": "IL",
-      "count": 149,
-      "flagged_count": 40,
-      "flagged_pct": 26.845637583892618
+      "count": 150,
+      "flagged_count": 33,
+      "flagged_pct": 22
     },
     {
       "state": "IN",
-      "count": 102,
-      "flagged_count": 20,
-      "flagged_pct": 19.607843137254903
+      "count": 106,
+      "flagged_count": 23,
+      "flagged_pct": 21.69811320754717
     },
     {
       "state": "IA",
       "count": 71,
-      "flagged_count": 14,
-      "flagged_pct": 19.718309859154928
+      "flagged_count": 16,
+      "flagged_pct": 22.535211267605636
     },
     {
       "state": "KS",
-      "count": 85,
+      "count": 83,
       "flagged_count": 13,
-      "flagged_pct": 15.294117647058824
+      "flagged_pct": 15.66265060240964
     },
     {
       "state": "KY",
       "count": 23,
-      "flagged_count": 19,
-      "flagged_pct": 82.6086956521739
+      "flagged_count": 18,
+      "flagged_pct": 78.26086956521739
     },
     {
       "state": "LA",
       "count": 118,
-      "flagged_count": 24,
-      "flagged_pct": 20.33898305084746
+      "flagged_count": 25,
+      "flagged_pct": 21.1864406779661
     },
     {
       "state": "ME",
       "count": 17,
-      "flagged_count": 3,
-      "flagged_pct": 17.647058823529413
+      "flagged_count": 4,
+      "flagged_pct": 23.52941176470588
     },
     {
       "state": "MD",
       "count": 26,
-      "flagged_count": 9,
-      "flagged_pct": 34.61538461538461
+      "flagged_count": 7,
+      "flagged_pct": 26.923076923076923
     },
     {
       "state": "MA",
-      "count": 77,
+      "count": 76,
       "flagged_count": 14,
-      "flagged_pct": 18.181818181818183
+      "flagged_pct": 18.421052631578945
     },
     {
       "state": "MI",
-      "count": 173,
-      "flagged_count": 31,
-      "flagged_pct": 17.91907514450867
+      "count": 172,
+      "flagged_count": 29,
+      "flagged_pct": 16.86046511627907
     },
     {
       "state": "MN",
       "count": 81,
-      "flagged_count": 5,
-      "flagged_pct": 6.172839506172839
+      "flagged_count": 4,
+      "flagged_pct": 4.938271604938271
     },
     {
       "state": "MS",
       "count": 84,
-      "flagged_count": 12,
-      "flagged_pct": 14.285714285714285
+      "flagged_count": 15,
+      "flagged_pct": 17.857142857142858
     },
     {
       "state": "MO",
-      "count": 132,
-      "flagged_count": 16,
-      "flagged_pct": 12.121212121212121
+      "count": 133,
+      "flagged_count": 17,
+      "flagged_pct": 12.781954887218044
     },
     {
       "state": "MT",
       "count": 32,
-      "flagged_count": 3,
-      "flagged_pct": 9.375
+      "flagged_count": 4,
+      "flagged_pct": 12.5
     },
     {
       "state": "NE",
       "count": 43,
-      "flagged_count": 2,
-      "flagged_pct": 4.651162790697675
+      "flagged_count": 5,
+      "flagged_pct": 11.627906976744185
     },
     {
       "state": "NV",
-      "count": 183,
-      "flagged_count": 17,
-      "flagged_pct": 9.289617486338798
+      "count": 164,
+      "flagged_count": 13,
+      "flagged_pct": 7.926829268292683
     },
     {
       "state": "NH",
       "count": 23,
-      "flagged_count": 5,
-      "flagged_pct": 21.73913043478261
+      "flagged_count": 6,
+      "flagged_pct": 26.08695652173913
     },
     {
       "state": "NJ",
-      "count": 61,
-      "flagged_count": 15,
-      "flagged_pct": 24.59016393442623
+      "count": 60,
+      "flagged_count": 14,
+      "flagged_pct": 23.333333333333332
     },
     {
       "state": "NM",
       "count": 52,
-      "flagged_count": 10,
-      "flagged_pct": 19.230769230769234
+      "flagged_count": 14,
+      "flagged_pct": 26.923076923076923
     },
     {
       "state": "NY",
       "count": 39,
-      "flagged_count": 17,
-      "flagged_pct": 43.58974358974359
+      "flagged_count": 15,
+      "flagged_pct": 38.46153846153847
     },
     {
       "state": "NC",
       "count": 76,
-      "flagged_count": 32,
-      "flagged_pct": 42.10526315789473
+      "flagged_count": 33,
+      "flagged_pct": 43.42105263157895
     },
     {
       "state": "ND",
       "count": 13,
-      "flagged_count": 1,
-      "flagged_pct": 7.6923076923076925
+      "flagged_count": 2,
+      "flagged_pct": 15.384615384615385
     },
     {
       "state": "OH",
-      "count": 169,
-      "flagged_count": 46,
-      "flagged_pct": 27.218934911242602
+      "count": 167,
+      "flagged_count": 42,
+      "flagged_pct": 25.149700598802394
     },
     {
       "state": "OK",
-      "count": 135,
+      "count": 137,
       "flagged_count": 15,
-      "flagged_pct": 11.11111111111111
+      "flagged_pct": 10.948905109489052
     },
     {
       "state": "OR",
       "count": 66,
-      "flagged_count": 8,
-      "flagged_pct": 12.121212121212121
+      "flagged_count": 13,
+      "flagged_pct": 19.696969696969695
     },
     {
       "state": "PA",
-      "count": 179,
-      "flagged_count": 40,
-      "flagged_pct": 22.3463687150838
+      "count": 177,
+      "flagged_count": 33,
+      "flagged_pct": 18.64406779661017
     },
     {
       "state": "PR",
@@ -263,38 +266,38 @@
     {
       "state": "RI",
       "count": 11,
-      "flagged_count": 1,
-      "flagged_pct": 9.090909090909092
+      "flagged_count": 2,
+      "flagged_pct": 18.181818181818183
     },
     {
       "state": "SC",
-      "count": 88,
-      "flagged_count": 16,
-      "flagged_pct": 18.181818181818183
+      "count": 90,
+      "flagged_count": 18,
+      "flagged_pct": 20
     },
     {
       "state": "SD",
       "count": 16,
-      "flagged_count": 5,
-      "flagged_pct": 31.25
+      "flagged_count": 1,
+      "flagged_pct": 6.25
     },
     {
       "state": "TN",
       "count": 61,
-      "flagged_count": 9,
-      "flagged_pct": 14.754098360655737
+      "flagged_count": 10,
+      "flagged_pct": 16.39344262295082
     },
     {
       "state": "TX",
-      "count": 1053,
-      "flagged_count": 143,
-      "flagged_pct": 13.580246913580247
+      "count": 1043,
+      "flagged_count": 152,
+      "flagged_pct": 14.57334611697028
     },
     {
       "state": "UT",
-      "count": 82,
-      "flagged_count": 5,
-      "flagged_pct": 6.097560975609756
+      "count": 80,
+      "flagged_count": 7,
+      "flagged_pct": 8.75
     },
     {
       "state": "VT",
@@ -310,33 +313,33 @@
     },
     {
       "state": "VA",
-      "count": 110,
-      "flagged_count": 22,
-      "flagged_pct": 20
+      "count": 109,
+      "flagged_count": 30,
+      "flagged_pct": 27.522935779816514
     },
     {
       "state": "WA",
-      "count": 50,
-      "flagged_count": 8,
-      "flagged_pct": 16
+      "count": 52,
+      "flagged_count": 9,
+      "flagged_pct": 17.307692307692307
     },
     {
       "state": "WV",
       "count": 18,
-      "flagged_count": 7,
-      "flagged_pct": 38.88888888888889
+      "flagged_count": 6,
+      "flagged_pct": 33.33333333333333
     },
     {
       "state": "WI",
-      "count": 85,
-      "flagged_count": 15,
-      "flagged_pct": 17.647058823529413
+      "count": 86,
+      "flagged_count": 13,
+      "flagged_pct": 15.11627906976744
     },
     {
       "state": "WY",
-      "count": 21,
+      "count": 22,
       "flagged_count": 10,
-      "flagged_pct": 47.61904761904761
+      "flagged_pct": 45.45454545454545
     },
     {
       "state": "GU",
@@ -355,38 +358,32 @@
     {
       "state": "KY",
       "count": 23,
-      "flagged_count": 19,
-      "flagged_pct": 82.6086956521739
+      "flagged_count": 18,
+      "flagged_pct": 78.26086956521739
     },
     {
       "state": "FL",
-      "count": 61,
-      "flagged_count": 40,
-      "flagged_pct": 65.57377049180327
+      "count": 62,
+      "flagged_count": 35,
+      "flagged_pct": 56.451612903225815
     },
     {
       "state": "WY",
-      "count": 21,
+      "count": 22,
       "flagged_count": 10,
-      "flagged_pct": 47.61904761904761
-    },
-    {
-      "state": "NY",
-      "count": 39,
-      "flagged_count": 17,
-      "flagged_pct": 43.58974358974359
+      "flagged_pct": 45.45454545454545
     },
     {
       "state": "NC",
       "count": 76,
-      "flagged_count": 32,
-      "flagged_pct": 42.10526315789473
+      "flagged_count": 33,
+      "flagged_pct": 43.42105263157895
     },
     {
-      "state": "MD",
-      "count": 26,
-      "flagged_count": 9,
-      "flagged_pct": 34.61538461538461
+      "state": "NY",
+      "count": 39,
+      "flagged_count": 15,
+      "flagged_pct": 38.46153846153847
     },
     {
       "state": "CT",
@@ -401,16 +398,22 @@
       "flagged_pct": 28.26086956521739
     },
     {
-      "state": "OH",
-      "count": 169,
-      "flagged_count": 46,
-      "flagged_pct": 27.218934911242602
+      "state": "VA",
+      "count": 109,
+      "flagged_count": 30,
+      "flagged_pct": 27.522935779816514
     },
     {
-      "state": "IL",
-      "count": 149,
-      "flagged_count": 40,
-      "flagged_pct": 26.845637583892618
+      "state": "MD",
+      "count": 26,
+      "flagged_count": 7,
+      "flagged_pct": 26.923076923076923
+    },
+    {
+      "state": "NM",
+      "count": 52,
+      "flagged_count": 14,
+      "flagged_pct": 26.923076923076923
     }
   ],
   "framework_source": "California State Auditor Report 2021-123 (March 2022)"

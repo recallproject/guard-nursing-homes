@@ -406,12 +406,11 @@ function starsGlyph(v) {
   return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
 }
 
-// Resolve the CMS overall rating from either the new top-level field or the
-// older nested metric, returning the first non-null match.
+// The CMS CAHPS summary star rating — the only CMS star rating hospices
+// have. (An Oversight figure derived from the Hospice Care Index was
+// resolved here and labeled a CMS rating until Dec 27, 2026.)
 function getCmsRating(p) {
-  return (
-    p?.cms_overall_rating ?? p?.metrics?.cms_star ?? p?.metrics?.cms_rating ?? null
-  );
+  return p?.cahps?.summary_star_rating ?? null;
 }
 
 // Resolve the inpatient-unit availability from either the new top-level field
@@ -936,7 +935,7 @@ export default function HospiceComparePage() {
             >
               <option>Composite score</option>
               <option>Distance</option>
-              <option>CMS rating</option>
+              <option>CAHPS summary stars</option>
               <option>Family experience</option>
             </select>
           </div>
@@ -1072,7 +1071,7 @@ export default function HospiceComparePage() {
           {/* Section: Quality & rating */}
           <SectionHeader label="Quality & rating" />
           <Row
-            label="CMS overall rating"
+            label="CMS CAHPS summary star rating"
             cells={ranked.map((p) => {
               const v = getCmsRating(p);
               if (v == null) {
@@ -1296,8 +1295,8 @@ export default function HospiceComparePage() {
           <div>
             <h3>What this comparison shows.</h3>
             <p>
-              Hospices are ranked by a composite of CMS quality rating, family-experience scores, and patterns
-              flagged in federal data. The top of the list pairs the highest CMS rating with the cleanest
+              Hospices are ranked by a composite of CMS quality measures, family-experience scores, and patterns
+              flagged in federal data. The top of the list pairs the highest CAHPS summary star rating with the cleanest
               CAHPS scores and the fewest flagged patterns.
             </p>
             <p>

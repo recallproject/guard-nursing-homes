@@ -225,7 +225,14 @@ function pivotMeasures(rows, keep) {
 // count. Column names are the datastore API's truncated field names.
 const HH_PROCESS_MEASURES = [
   ['timely_care', 'how_often_the_home_health_team_began_their_patients_care_in_d440', 'numerator_for_how_often_the_home_health_team_began_their_pa_ada1', 'denominator_for_how_often_the_home_health_team_began_their__9354', 'footnote_for_how_often_the_home_health_team_began_their_pat_6aee'],
-  ['risk_determination', 'how_often_the_home_health_team_determined_whether_patients__4505', 'numerator_for_how_often_the_home_health_team_determined_whe_72da', 'denominator_for_how_often_the_home_health_team_determined_w_81bc', 'footnote_for_how_often_the_home_health_team_determined_whet_5002'],
+  // The "determined whether patients..." column set is the influenza
+  // immunization determination measure: the official CMS CSV header is
+  // "How often the home health team determined whether patients received
+  // a flu shot for the current flu season" (verified against the CMS file
+  // Dec 27, 2026). An earlier build mislabeled it as a pressure-sore risk
+  // check; the current agencies file publishes no pressure-sore risk-check
+  // measure at all, so that row is emitted empty in buildHomeHealth().
+  ['flu_shot_determination', 'how_often_the_home_health_team_determined_whether_patients__4505', 'numerator_for_how_often_the_home_health_team_determined_whe_72da', 'denominator_for_how_often_the_home_health_team_determined_w_81bc', 'footnote_for_how_often_the_home_health_team_determined_whet_5002'],
   ['walking_improvement', 'how_often_patients_got_better_at_walking_or_moving_around', 'numerator_for_how_often_patients_got_better_at_walking_or_m_3b64', 'denominator_for_how_often_patients_got_better_at_walking_or_b3eb', 'footnote_for_how_often_patients_got_better_at_walking_or_mo_e2ff'],
   ['bed_transfer_improvement', 'how_often_patients_got_better_at_getting_in_and_out_of_bed', 'numerator_for_how_often_patients_got_better_at_getting_in_a_e863', 'denominator_for_how_often_patients_got_better_at_getting_in_4b7a', 'footnote_for_how_often_patients_got_better_at_getting_in_an_7940'],
   ['bathing_improvement', 'how_often_patients_got_better_at_bathing', 'numerator_for_how_often_patients_got_better_at_bathing', 'denominator_for_how_often_patients_got_better_at_bathing', 'footnote_for_how_often_patients_got_better_at_bathing'],
@@ -244,11 +251,16 @@ const HH_CLAIMS_MEASURES = ['dtc', 'ppr', 'pph'];
 // Measure reporting periods from the CMS Measure Date Range file, matched
 // to measure ids by a distinctive substring of the CMS measure name.
 // First match wins: the physician-actions name also contains "in a timely
-// manner," so it is matched before timely care. CMS publishes no separate
-// date-range row for the pressure-sore risk determination measure, so
-// that measure carries no period rather than an invented one.
+// manner," so it is matched before timely care. The flu-shot determination
+// measure's date-range row names it "made sure that their patients have
+// received a flu shot for the current flu season" (Jan 1 to Dec 31, 2025),
+// which is why the agencies-file column name did not match it directly.
+// CMS publishes no pressure-sore risk-check measure in the current
+// agencies file and no date-range row for one, so that row carries no
+// period rather than an invented one.
 const HH_PERIOD_MATCHERS = [
   ['spending', 'average medicare spending associated'],
+  ['flu_shot_determination', 'received a flu shot'],
   ['physician_actions', 'medication issues in a timely manner'],
   ['skin_integrity', 'changes in skin integrity'],
   ['discharge_function', 'discharge function score'],
@@ -380,6 +392,12 @@ function buildHomeHealth(agencies, surveys) {
       value: parseNum(g.quality_of_patient_care_star_rating),
       footnote: hhFootnoteText(g.footnote_for_quality_of_patient_care_star_rating),
     };
+    // The pressure-sore risk-check row is kept distinct from the flu-shot
+    // determination measure above. CMS's current agencies file publishes
+    // no such measure (verified Dec 27, 2026), so the row is explicitly
+    // empty: the profile prints "Not Available" with no period rather
+    // than borrowing the flu measure's data or dates.
+    measures.risk_determination = { rate: null, numerator: null, denominator: null, footnote: null };
     providers.push({
       ccn,
       name: blankToNull(g.provider_name) || '',
@@ -444,6 +462,7 @@ function buildIrf(general, qualityRows, nationalRows) {
     'I_013_01_OBS_RATE',
     'I_022_01_OBS_RATE',
     'I_006_01_SIR',
+    'I_026_01_OBS_RATE',
   ]);
   const measures = pivotMeasures(qualityRows, keep);
   const all = pivotAllMeasures(qualityRows);
@@ -467,7 +486,11 @@ function buildIrf(general, qualityRows, nationalRows) {
       quality: {
         dtc_risk_standardized_pct: parseNum(m.I_019_02_DTC_RS_RATE),
         ppr_30day_pct: parseNum(m.I_017_01_PPR_PD_RSRR),
-        discharge_function_score: parseNum(m.I_011_05_OBS_RATE),
+        // The Discharge Function Score is I_026. (An earlier build mapped
+        // the legacy I_011 self-care rate here; corrected Dec 27, 2026
+        // after GrokBot's CMS verification flagged the wrong value, e.g.
+        // 82.44 self-care shown where the true I_026 score was 87.81.)
+        discharge_function_score: parseNum(m.I_026_01_OBS_RATE),
         falls_major_injury_pct: parseNum(m.I_013_01_OBS_RATE),
         pressure_ulcer_pct: parseNum(m.I_022_01_OBS_RATE),
         cauti_sir: parseNum(m.I_006_01_SIR),
@@ -482,6 +505,7 @@ function buildIrf(general, qualityRows, nationalRows) {
     national: nationalByCode(nationalRows),
     footnotesPresent: all.footnotesPresent,
     footnoteUsage: footnoteUsageByFamily(qualityRows, IRF_FOOTNOTE_FAMILIES),
+    footnoteCaveats: footnoteCaveatsByFamily(qualityRows, IRF_FOOTNOTE_FAMILIES),
   };
 }
 
@@ -558,6 +582,37 @@ function footnoteUsageByFamily(rows, families = LTACH_FOOTNOTE_FAMILIES) {
   }
   const out = {};
   for (const [key, set] of Object.entries(usage)) out[key] = [...set].sort();
+  return out;
+}
+
+// Companion to footnoteUsageByFamily: footnote codes attached to PUBLISHED
+// values, grouped by the same families. A footnote can sit next to a real
+// number as a caveat (in the current IRF file, footnote 3 — shorter
+// reporting period — does this for the function measures) without ever
+// being a reason for a missing value, so the missing-value computation
+// above never sees it. The profile's section notes name these caveats
+// separately so no footnote that occurs in a family goes unmentioned.
+function footnoteCaveatsByFamily(rows, families = IRF_FOOTNOTE_FAMILIES) {
+  const caveats = {};
+  for (const key of Object.keys(families)) caveats[key] = new Set();
+  for (const row of rows) {
+    const code = blankToNull(row.measure_code) || '';
+    const score = blankToNull(row.score);
+    const missing = score == null || score === '-' || /^not available$/i.test(score);
+    if (missing) continue;
+    const footnoteRaw = blankToNull(row.footnote);
+    if (!footnoteRaw || footnoteRaw === '-') continue;
+    for (const [key, prefixes] of Object.entries(families)) {
+      if (prefixes.some((p) => code.startsWith(p))) {
+        for (const part of footnoteRaw.split(',')) {
+          const p = part.trim();
+          if (p) caveats[key].add(p);
+        }
+      }
+    }
+  }
+  const out = {};
+  for (const [key, set] of Object.entries(caveats)) out[key] = [...set].sort();
   return out;
 }
 
@@ -727,6 +782,7 @@ async function buildIrfSetting() {
       national: irf.national,
       footnotes_present: irf.footnotesPresent,
       footnote_usage: irf.footnoteUsage,
+      footnote_caveats: irf.footnoteCaveats,
       cms_release_date: releaseDate,
       pulled_at: pulledAtIso,
     },

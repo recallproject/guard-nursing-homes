@@ -79,7 +79,7 @@ function fmtItemDate(iso) {
 }
 
 const TEN_QUESTIONS = [
-  "What's your CMS overall star rating, and how does it compare to others in our area?",
+  "What's your CAHPS summary star rating, and how does it compare to others in our area?",
   'How is pain managed at home — and who do I call at 2 a.m.?',
   'How often will the nurse, social worker, and chaplain visit?',
   'If symptoms get worse, can my loved one come into a hospice facility, and what does that cost?',
@@ -129,17 +129,6 @@ function fmtDate(d) {
 function pctNum(v) {
   if (v === null || v === undefined || Number.isNaN(v)) return null;
   return Number(v);
-}
-
-// Compute a coarse star rating proxy from flagged_count when CMS overall stars
-// aren't on the provider record. (CMS overall hospice star rating isn't yet
-// joined into the per-provider record — surfaced in Phase 2.)
-function deriveStarProxy(provider) {
-  // If both flags are clean, lean higher; if both flagged, lean lower.
-  const f = provider?.flags?.flagged_count ?? 0;
-  if (f >= 2) return 2.5;
-  if (f === 1) return 3.5;
-  return 4.0;
 }
 
 export default function HospiceProviderPage() {
@@ -454,14 +443,18 @@ export default function HospiceProviderPage() {
     },
   ];
 
-  // CMS overall star rating (1–5). May be null if CMS hasn't published one
-  // for this hospice — we then fall back to a coarse composite proxy from
-  // flagged_count so the page still has a number to anchor on, and label it.
-  const cmsStars = provider.cms_overall_rating;
-  const hasCmsStars = cmsStars != null && !Number.isNaN(Number(cmsStars));
-  const starNum = hasCmsStars ? Number(cmsStars) : deriveStarProxy(provider);
+  // The only CMS star rating for a hospice is the CAHPS summary star
+  // rating (family survey). CMS publishes no overall star rating for
+  // hospices; an earlier version of this page bucketed the Hospice Care
+  // Index composite into stars and labeled the result a "CMS overall
+  // star rating," which was wrong (corrected Dec 27, 2026). The HCI
+  // composite is shown below as its own measure, out of 10.
+  const cahpsStars = provider.cahps?.summary_star_rating;
+  const hasCahpsStars = cahpsStars != null && !Number.isNaN(Number(cahpsStars));
+  const starNum = hasCahpsStars ? Number(cahpsStars) : 0;
   const starsFilled = '★'.repeat(Math.round(starNum));
   const starsEmpty = '☆'.repeat(Math.max(0, 5 - Math.round(starNum)));
+  const hciComposite = pctNum(metrics.hci_composite);
 
   // Inpatient unit available pill (yes/no, with green/muted styling).
   const inpatientUnitYes = !!provider.inpatient_unit_available;
@@ -690,21 +683,26 @@ export default function HospiceProviderPage() {
       <section className="hp-rating-block">
         <div className="hp-rating-card">
           <div className="hp-star-block">
-            {hasCmsStars ? (
+            {hasCahpsStars ? (
               <>
-                <div className="hp-star-num">{Number(cmsStars).toFixed(1)} / 5</div>
+                <div className="hp-star-num">{Number(cahpsStars).toFixed(1)} / 5</div>
                 <div className="hp-star-symbols">{starsFilled}{starsEmpty}</div>
-                <div className="hp-star-label">CMS overall star rating</div>
+                <div className="hp-star-label">CMS CAHPS summary star rating</div>
               </>
             ) : (
               <>
                 <div className="hp-star-num">—</div>
                 <div className="hp-star-symbols">{'☆☆☆☆☆'}</div>
                 <div className="hp-star-label">
-                  CMS hasn't published a rating for this hospice
+                  CMS hasn't published a CAHPS summary star rating for this hospice
                 </div>
               </>
             )}
+            {hciComposite != null ? (
+              <div className="hp-star-label" style={{ marginTop: 10 }}>
+                Hospice Care Index (HCI): {hciComposite} of 10
+              </div>
+            ) : null}
           </div>
           <div className="hp-summary">
             <h2>What the data says about {displayName}.</h2>

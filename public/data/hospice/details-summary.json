@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-28T00:38:10.484Z",
+  "generated_at": "2026-12-28T01:49:30.260Z",
   "cms_release_date": "2026-11-20",
-  "pulled_at": "2026-12-28T00:38:10.484Z",
-  "providers_enriched": 6420,
-  "published_ccns_without_current_rows": 249,
+  "pulled_at": "2026-12-28T01:49:30.260Z",
+  "providers_enriched": 6470,
+  "published_ccns_without_current_rows": 0,
   "states": [
     {
       "state": "AK",
-      "count": 6
+      "count": 7
     },
     {
       "state": "AL",
@@ -19,15 +19,15 @@
     },
     {
       "state": "AZ",
-      "count": 223
+      "count": 231
     },
     {
       "state": "CA",
-      "count": 1742
+      "count": 1746
     },
     {
       "state": "CO",
-      "count": 86
+      "count": 87
     },
     {
       "state": "CT",
@@ -43,7 +43,7 @@
     },
     {
       "state": "FL",
-      "count": 61
+      "count": 62
     },
     {
       "state": "GA",
@@ -55,11 +55,11 @@
     },
     {
       "state": "HI",
-      "count": 11
+      "count": 12
     },
     {
       "state": "IA",
-      "count": 70
+      "count": 71
     },
     {
       "state": "ID",
@@ -67,11 +67,11 @@
     },
     {
       "state": "IL",
-      "count": 149
+      "count": 150
     },
     {
       "state": "IN",
-      "count": 102
+      "count": 106
     },
     {
       "state": "KS",
@@ -99,7 +99,7 @@
     },
     {
       "state": "MI",
-      "count": 170
+      "count": 172
     },
     {
       "state": "MN",
@@ -107,7 +107,7 @@
     },
     {
       "state": "MO",
-      "count": 132
+      "count": 133
     },
     {
       "state": "MP",
@@ -147,7 +147,7 @@
     },
     {
       "state": "NV",
-      "count": 162
+      "count": 164
     },
     {
       "state": "NY",
@@ -155,11 +155,11 @@
     },
     {
       "state": "OH",
-      "count": 166
+      "count": 167
     },
     {
       "state": "OK",
-      "count": 134
+      "count": 137
     },
     {
       "state": "OR",
@@ -167,7 +167,7 @@
     },
     {
       "state": "PA",
-      "count": 176
+      "count": 177
     },
     {
       "state": "PR",
@@ -179,7 +179,7 @@
     },
     {
       "state": "SC",
-      "count": 88
+      "count": 90
     },
     {
       "state": "SD",
@@ -191,7 +191,7 @@
     },
     {
       "state": "TX",
-      "count": 1032
+      "count": 1043
     },
     {
       "state": "UT",
@@ -211,11 +211,11 @@
     },
     {
       "state": "WA",
-      "count": 49
+      "count": 52
     },
     {
       "state": "WI",
-      "count": 85
+      "count": 86
     },
     {
       "state": "WV",
@@ -223,7 +223,7 @@
     },
     {
       "state": "WY",
-      "count": 21
+      "count": 22
     }
   ],
   "provider_footnotes_present": [

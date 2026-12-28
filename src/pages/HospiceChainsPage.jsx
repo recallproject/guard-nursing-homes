@@ -7,8 +7,8 @@ const ROWS_PER_PAGE = 50;
 
 const SORT_OPTIONS = [
   { key: 'facility_count_desc', label: 'Facility count (most first)' },
-  { key: 'rating_asc', label: 'CMS rating (lowest first)' },
-  { key: 'rating_desc', label: 'CMS rating (highest first)' },
+  { key: 'rating_asc', label: 'CAHPS summary stars (lowest first)' },
+  { key: 'rating_desc', label: 'CAHPS summary stars (highest first)' },
   { key: 'flagged_desc', label: 'Flagged % (highest first)' },
   { key: 'name_asc', label: 'Name (A→Z)' },
 ];
@@ -77,9 +77,9 @@ export default function HospiceChainsPage() {
           return (b.facility_count || 0) - (a.facility_count || 0)
             || (a.chain_name || '').localeCompare(b.chain_name || '');
         case 'rating_asc':
-          return (a.avg_cms_rating ?? 99) - (b.avg_cms_rating ?? 99);
+          return (a.avg_cahps_summary_star_rating ?? 99) - (b.avg_cahps_summary_star_rating ?? 99);
         case 'rating_desc':
-          return (b.avg_cms_rating ?? -1) - (a.avg_cms_rating ?? -1);
+          return (b.avg_cahps_summary_star_rating ?? -1) - (a.avg_cahps_summary_star_rating ?? -1);
         case 'flagged_desc':
           return (b.flagged_pct || 0) - (a.flagged_pct || 0);
         case 'name_asc':
@@ -211,7 +211,7 @@ export default function HospiceChainsPage() {
                     <th>Chain</th>
                     <th className="hc-num">Facilities</th>
                     <th className="hc-num hc-hide-mobile">States</th>
-                    <th className="hc-num hc-hide-mobile">Avg CMS rating</th>
+                    <th className="hc-num hc-hide-mobile">Avg CAHPS stars</th>
                     <th className="hc-num hc-hide-mobile">Avg HCI</th>
                     <th className="hc-num">Flagged %</th>
                   </tr>
@@ -237,7 +237,7 @@ export default function HospiceChainsPage() {
                       </td>
                       <td className="hc-num">{formatNumber(c.facility_count)}</td>
                       <td className="hc-num hc-hide-mobile">{formatNumber(c.state_count)}</td>
-                      <td className="hc-num hc-hide-mobile">{formatRating(c.avg_cms_rating)}</td>
+                      <td className="hc-num hc-hide-mobile">{formatRating(c.avg_cahps_summary_star_rating)}</td>
                       <td className="hc-num hc-hide-mobile">{formatRating(c.avg_hci_composite)}</td>
                       <td className="hc-num">{formatPct(c.flagged_pct)}</td>
                     </tr>

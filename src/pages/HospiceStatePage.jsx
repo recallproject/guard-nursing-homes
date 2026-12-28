@@ -139,8 +139,11 @@ export default function HospiceStatePage() {
           av = a.city || ''; bv = b.city || '';
           return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
         case 'rating':
-          av = a.cms_overall_rating ?? -1;
-          bv = b.cms_overall_rating ?? -1;
+          // The CMS CAHPS summary star rating — the only CMS star rating
+          // hospices have. (An Oversight HCI-derived figure was shown
+          // here as a "CMS rating" until Dec 27, 2026.)
+          av = a.cahps?.summary_star_rating ?? -1;
+          bv = b.cahps?.summary_star_rating ?? -1;
           return sortDir === 'asc' ? av - bv : bv - av;
         case 'cahps': {
           av = (a.cahps && a.cahps.overall_rating_pct != null) ? a.cahps.overall_rating_pct : -1;
@@ -265,7 +268,7 @@ export default function HospiceStatePage() {
             Hospice providers in <em>{stateName}</em>
           </h1>
           <p className="hs-sub">
-            Every Medicare-certified hospice in {stateName}. CMS overall star rating, family-experience scores, and
+            Every Medicare-certified hospice in {stateName}. CMS CAHPS summary star rating, family-experience scores, and
             patterns flagged for review when this provider's rates exceed the national 90th percentile.
             {asOfLabel ? <> CMS data as of {asOfLabel}.</> : null}
           </p>
@@ -339,7 +342,7 @@ export default function HospiceStatePage() {
                     </th>
                     <th>Ownership</th>
                     <th className="hs-th-sortable hs-th-center" onClick={() => handleSort('rating')}>
-                      CMS rating{sortIcon('rating')}
+                      CAHPS stars{sortIcon('rating')}
                     </th>
                     <th className="hs-th-sortable hs-th-center" onClick={() => handleSort('cahps')}>
                       CAHPS overall{sortIcon('cahps')}
@@ -371,7 +374,7 @@ export default function HospiceStatePage() {
                         <td className="hs-city-cell">{p.city || '—'}</td>
                         <td className="hs-own-cell">{ownershipLabel(p)}</td>
                         <td className="hs-stars-cell">
-                          <StarBadge stars={p.cms_overall_rating} />
+                          <StarBadge stars={p.cahps?.summary_star_rating} />
                         </td>
                         <td className="hs-cahps-cell">
                           {p.cahps && p.cahps.overall_rating_pct != null
@@ -429,8 +432,8 @@ export default function HospiceStatePage() {
                     </div>
                     <div className="hs-card-grid-stats">
                       <div className="hs-card-stat">
-                        <div className="hs-card-stat-lbl">CMS rating</div>
-                        <div className="hs-card-stat-val"><StarBadge stars={p.cms_overall_rating} /></div>
+                        <div className="hs-card-stat-lbl">CAHPS summary</div>
+                        <div className="hs-card-stat-val"><StarBadge stars={p.cahps?.summary_star_rating} /></div>
                       </div>
                       <div className="hs-card-stat">
                         <div className="hs-card-stat-lbl">CAHPS overall</div>

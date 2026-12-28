@@ -115,18 +115,6 @@ function surveyReason(codesRaw) {
   return parts.join('; ');
 }
 
-function missingNoteFromTexts(texts, sectionLabel) {
-  const unique = [...new Set((texts || []).filter(Boolean))];
-  if (!unique.length) {
-    return `If CMS publishes no value for a measure in this section, the page prints CMS's reason instead of a number. Where CMS publishes no value, its own label for the missing value is "Not Available." A missing number never means zero, and it never means the agency did well or badly.`;
-  }
-  const lowered = unique.map((t) => {
-    const trimmed = t.replace(/\.\s*$/, '');
-    return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
-  });
-  return `Missing values in this section: when CMS publishes no number for a measure above, the page prints CMS's reason instead of a number. For this agency, the reasons attached to missing values are: ${lowered.join('; ')}. A missing number never means zero, and it never means the agency did well or badly.`;
-}
-
 // ── model ───────────────────────────────────────────────────────────────────
 
 // meta:    { cmsReleaseDate, pulledAt, measurePeriods, surveyPeriod }
@@ -228,8 +216,16 @@ export function buildHomeHealthProfileModel(provider, national = {}, meta = {}, 
   }
 
   // ── process and improvement rows ──
+  // The "determined whether patients..." measure is the flu-shot
+  // determination measure (CMS: "determined whether patients received a
+  // flu shot for the current flu season"); an earlier version mislabeled
+  // it as a pressure-sore risk check. The pressure-sore risk row stays as
+  // its own row: CMS's current agencies file publishes no such measure,
+  // so it shows "Not Available" with no period (corrected Dec 27, 2026
+  // after GrokBot's CMS verification).
   const PROCESS_DEFS = [
     ['timely_care', 'Care began in a timely manner'],
+    ['flu_shot_determination', 'Team determined whether patients received a flu shot for the current flu season'],
     ['risk_determination', 'Team checked whether patients were at risk for pressure sores'],
     ['walking_improvement', 'Patients got better at walking or moving around'],
     ['bed_transfer_improvement', 'Patients got better at getting in and out of bed'],
@@ -243,6 +239,13 @@ export function buildHomeHealthProfileModel(provider, national = {}, meta = {}, 
     ['toh_provider', 'Reconciled medication list sent to the next care provider'],
     ['toh_patient', 'Reconciled medication list given to the patient or family'],
   ];
+  // CMS publishes the skin-integrity rate separately from the episode
+  // counts and calculates it under the measure's own rules; it is not the
+  // numerator divided by the denominator, so CMS can publish 0.0% next to
+  // a small nonzero count (for example 4 of 1,221 episodes). The note
+  // beside the row says so, so the pairing does not read as an error.
+  const SKIN_INTEGRITY_NOTE =
+    'CMS publishes this rate separately from the episode counts beside it, and calculates it under the measure\'s own rules; it is not simply the numerator divided by the denominator, so the published rate can read 0.0% even when the count beside it is not zero. Both figures are shown exactly as CMS reports them.';
   const processRows = PROCESS_DEFS.map(([id, label]) => {
     const m = measures[id] || {};
     const period = periods[id] || null;
@@ -251,23 +254,49 @@ export function buildHomeHealthProfileModel(provider, national = {}, meta = {}, 
     if (natVal != null) sourceParts.push(`National: ${fmtPct(natVal)} (same period)`);
     if (period) sourceParts.push(`Period: ${period}`);
     if (m.rate == null) {
-      return { label, ...textMissing(m.footnote), sub: null, sourceLine: sourceParts.join(' · ') || null };
+      return { id, label, ...textMissing(m.footnote), sub: null, sourceLine: sourceParts.join(' · ') || null };
     }
     const num = fmtInt(m.numerator);
     const den = fmtInt(m.denominator);
     return {
+      id,
       label,
       value: fmtPct(m.rate),
       missingText: null,
       footnoteNote: m.footnote || null,
       sub: num != null && den != null ? `${num} of ${den} episodes` : null,
+      note: id === 'skin_integrity' ? SKIN_INTEGRITY_NOTE : null,
       sourceLine: sourceParts.join(' · ') || null,
     };
   });
-  const processMissingNote = missingNoteFromTexts(
-    PROCESS_DEFS.map(([id]) => (measures[id]?.rate == null ? measures[id]?.footnote : null)),
-    'process'
-  );
+  // Dot's grouping (Dec 27, 2026 review): the long measures table is
+  // split into recovery, safety, and handoffs groups. Missing-data
+  // reasons ride on each row itself (the row prints "Not Available" plus
+  // CMS's reason, and any footnote prints beside the value), so there is
+  // no separate missing-data block under the table.
+  const PROCESS_GROUPS = [
+    {
+      id: 'recovery',
+      heading: 'Recovery and improvement',
+      ids: ['walking_improvement', 'bed_transfer_improvement', 'bathing_improvement', 'breathing_improvement', 'medication_improvement', 'discharge_function'],
+    },
+    {
+      id: 'safety',
+      heading: 'Safety and prevention',
+      ids: ['timely_care', 'flu_shot_determination', 'risk_determination', 'skin_integrity', 'falls_major_injury', 'physician_actions'],
+    },
+    {
+      id: 'handoffs',
+      heading: 'Handoffs and care coordination',
+      ids: ['toh_provider', 'toh_patient'],
+    },
+  ];
+  const rowsById = Object.fromEntries(processRows.map((r) => [r.id, r]));
+  const processGroups = PROCESS_GROUPS.map((g) => ({
+    id: g.id,
+    heading: g.heading,
+    rows: g.ids.map((id) => rowsById[id]).filter(Boolean),
+  }));
 
   // ── HHCAHPS survey rows ──
   function surveyStarRow({ label, star, pct, pctLabel, starFootnote, pctFootnote }) {
@@ -430,7 +459,7 @@ export function buildHomeHealthProfileModel(provider, national = {}, meta = {}, 
     cards,
     spending,
     outcomeNote,
-    process: { rows: processRows, missingNote: processMissingNote },
+    process: { groups: processGroups },
     surveySection: { rows: surveyRows, sourceLine: surveySourceLine, footnoteDictionary: surveyFootnoteDictionary },
     questions: HH_QUESTIONS,
     notCovered: HH_NOT_COVERED,

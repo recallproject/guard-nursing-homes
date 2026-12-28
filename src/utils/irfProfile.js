@@ -50,7 +50,7 @@ export const IRF_SCOPE_TEXT =
   'Scope: all results on this page are reported at the Medicare-provider level, for this CCN as a whole. CMS does not split these figures by campus, so where a provider number covers more than one campus, the figures combine them.';
 
 export const IRF_DTC_DEFINITION =
-  'Discharge to Community: the share of patients discharged to a community setting (home or self-care, with or without home health services) instead of another institution, based on Medicare claims. "Risk-standardized" means CMS adjusts for how sick each facility\'s patients were, so facilities can be compared fairly. It does not mean the adjusted figure is a raw count of patients who went home; the adjusted figure is the comparison number, the observed figure is this facility\'s raw result.';
+  'Discharge to Community: the share of patients discharged to a community setting (home or self-care, with or without home health services) instead of another institution, based on Medicare claims. CMS counts a discharge toward this measure only when all three are true: the patient was discharged to a home or self-care setting, the patient was still alive 31 days after discharge, and the patient had no unplanned hospitalization during those 31 days. "Risk-standardized" means CMS adjusts for how sick each facility\'s patients were, so facilities can be compared fairly. It does not mean the adjusted figure is a raw count of patients who went home; the adjusted figure is the comparison number, the observed figure is this facility\'s raw result.';
 
 export const IRF_PPR_DEFINITION =
   'Readmissions to any hospital within 30 days after discharge that CMS classifies as potentially preventable. "Potentially preventable" is a CMS claims definition, based on the diagnoses involved; it is not a judgment that any single readmission was someone\'s fault. "Risk-standardized" means CMS adjusts for how sick each facility\'s patients were, so facilities can be compared fairly.';
@@ -106,15 +106,25 @@ function fmtFixed(n, digits) {
   return n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
-function missingNoteFor(codes, sectionLabel) {
-  return codes.length
+function missingNoteFor(codes, sectionLabel, caveatCodes = []) {
+  const base = codes.length
     ? `Missing values in this section: when CMS publishes no number for a measure above, the page prints CMS's reason instead of a number. In the current CMS file, the reasons that appear for ${sectionLabel} are ${codes.map((c) => `${IRF_FOOTNOTE_DEFINITIONS[c] || 'see footnote'} (footnote ${c})`).join(', ')}. Where CMS publishes no value for a measure, its own label for the missing value is "Not Available." A missing number never means zero, and it never means the facility did well or badly.`
     : 'Missing values in this section: when CMS publishes no number for a measure above, the page prints CMS\'s reason instead of a number. Where CMS publishes no value for a measure, its own label for the missing value is "Not Available." A missing number never means zero, and it never means the facility did well or badly.';
+  // Footnotes that occur in this family only next to published values
+  // (in the current file, footnote 3 on the function measures) are
+  // caveats on real numbers, not missing-value reasons; name them too so
+  // the note accounts for every footnote the family carries.
+  const extra = (caveatCodes || []).filter((c) => !codes.includes(c));
+  if (!extra.length) return base;
+  const caveatText = extra
+    .map((c) => `${IRF_FOOTNOTE_DEFINITIONS[c] || 'see footnote'} (footnote ${c})`)
+    .join(', ');
+  return `${base} A footnote can also sit next to a published value in this section as a caveat on a real number: in the current CMS file, ${caveatText} appear${extra.length === 1 ? 's' : ''} that way for ${sectionLabel}.`;
 }
 
 // ── model ───────────────────────────────────────────────────────────────────
 
-// meta:    { cmsReleaseDate, pulledAt, footnotesPresent, footnoteUsage }
+// meta:    { cmsReleaseDate, pulledAt, footnotesPresent, footnoteUsage, footnoteCaveats }
 // context: { stateProviderCount, sameCityProviders: [{ccn, name}] }
 export function buildIrfProfileModel(provider, national = {}, meta = {}, context = {}) {
   const M = provider.measures || {};
@@ -313,7 +323,7 @@ export function buildIrfProfileModel(provider, national = {}, meta = {}, context
       measureLabel: 'I026',
     }),
     rateRow({
-      label: 'Self-care goals met or exceeded at discharge',
+      label: 'Self-care improvement at or above the expected level at discharge',
       rateCode: 'I_011_05_OBS_RATE',
       numCode: 'I_011_05_NUMERATOR',
       denomCode: 'I_011_05_DENOMINATOR',
@@ -321,7 +331,7 @@ export function buildIrfProfileModel(provider, national = {}, meta = {}, context
       measureLabel: 'I011',
     }),
     rateRow({
-      label: 'Mobility goals met or exceeded at discharge',
+      label: 'Mobility improvement at or above the expected level at discharge',
       rateCode: 'I_012_06_OBS_RATE',
       numCode: 'I_012_06_NUMERATOR',
       denomCode: 'I_012_06_DENOMINATOR',
@@ -387,11 +397,13 @@ export function buildIrfProfileModel(provider, national = {}, meta = {}, context
 
   const handoffMissingNote = missingNoteFor(
     (meta.footnoteUsage && meta.footnoteUsage.handoffs) || [],
-    'handoffs like these'
+    'handoffs like these',
+    (meta.footnoteCaveats && meta.footnoteCaveats.handoffs) || []
   );
   const functionMissingNote = missingNoteFor(
     (meta.footnoteUsage && meta.footnoteUsage.function) || [],
-    'function and safety measures like these'
+    'function and safety measures like these',
+    (meta.footnoteCaveats && meta.footnoteCaveats.function) || []
   );
 
   // ── footnote dictionary paragraph ──

@@ -59,6 +59,9 @@ function ltachMetaFromSummary(summary) {
     pulledAt: summary.pulled_at || summary.generated_at || null,
     footnotesPresent: summary.footnotes_present || [],
     footnoteUsage: summary.footnote_usage || {},
+    ...(summary.footnote_caveats ? {
+      footnoteCaveats: summary.footnote_caveats,
+    } : {}),
   };
 }
 

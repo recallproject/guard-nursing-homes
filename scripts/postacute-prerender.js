@@ -314,8 +314,9 @@ function lpRow(row) {
   const fnote = row.footnoteNote && row.value != null
     ? `<p class="lp-expl">CMS footnote: ${escapeHtml(row.footnoteNote)}</p>`
     : '';
+  const note = row.note ? `<p class="lp-expl">${escapeHtml(row.note)}</p>` : '';
   const src = row.sourceLine ? `<p class="lp-src">${escapeHtml(row.sourceLine)}</p>` : '';
-  return `<div class="lp-row"><div>${escapeHtml(row.label)}${sub}</div>${value}</div>${fnote}${src}`;
+  return `<div class="lp-row"><div>${escapeHtml(row.label)}${sub}</div>${value}</div>${fnote}${note}${src}`;
 }
 
 function lpCard(card) {
@@ -679,8 +680,7 @@ export function homeHealthProfileBodyContent(provider, national, meta, context) 
   <section id="process" aria-label="Care process and improvement measures">
     <p class="lp-eyebrow">Care measures</p>
     <h2>How care was delivered, and how patients improved</h2>
-    ${m.process.rows.map((r) => lpRow(r)).join('\n    ')}
-    <p class="lp-fnote">${escapeHtml(m.process.missingNote)}</p>
+    ${m.process.groups.map((g) => `<h3>${escapeHtml(g.heading)}</h3>\n    ${g.rows.map((r) => lpRow(r)).join('\n    ')}`).join('\n    ')}
   </section>
 
   <section id="survey" aria-label="Patient survey results">

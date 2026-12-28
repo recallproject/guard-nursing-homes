@@ -90,7 +90,9 @@ console.log(`  ${providerRows.length.toLocaleString()} measure rows`);
 // NOTE on requested-but-absent codes (verified against actual CSV — 67 distinct codes):
 //   - H_011_01_OBSERVED is "Hospice Visits in the Last Days of Life" (HVLDL), NOT
 //     "Hospice Care Index composite". The HCI composite is H_012_00_OBSERVED.
-//     We capture both and use H_012_00_OBSERVED for cms_overall_rating derivation.
+//     We capture both. H_012_00_OBSERVED is surfaced as the Hospice Care
+//     Index composite, its own measure; it is never presented as a CMS
+//     star rating (corrected Dec 27, 2026).
 //   - H_011_01_PERCENTILE, H_001_02_OBSERVED, H_002_02_OBSERVED, Total_Beneficiaries
 //     do NOT exist in the CMS Provider file. They are intentionally not extracted.
 const KEEP_MEASURES = new Set([
@@ -105,7 +107,7 @@ const KEEP_MEASURES = new Set([
   'H_012_08_OBSERVED',  // Nurse care minutes per RHC day
 
   // ── Hospice Care Index — composite + percentile ─────────────────────────────
-  'H_012_00_OBSERVED',   // HCI composite (0-10 scale) — derives cms_overall_rating
+  'H_012_00_OBSERVED',   // HCI composite (0-10 scale) — the Hospice Care Index, shown as its own measure
   'H_011_01_OBSERVED',   // HVLDL — Hospice Visits in the Last Days of Life
   'H_011_01_DENOMINATOR',
 
@@ -314,13 +316,15 @@ function parentOrg(ccn) {
   return owners[0] || null;
 }
 
-// Derive a 1-5 star CMS overall rating from the Hospice Care Index composite score
-// (H_012_00_OBSERVED, 0-10 scale). CMS does not publish a single "overall rating"
-// for hospices in any of the public Provider distributions — only the HCI composite
-// and the CAHPS Summary Star Rating. We bucket the HCI composite into stars per the
-// rubric provided in the task spec. If CMS later publishes an explicit rating in a
-// separate file, this function should be replaced with a direct lookup.
-function deriveCmsOverallRating(hciComposite) {
+// Bucket the Hospice Care Index composite (H_012_00_OBSERVED, 0-10 scale)
+// into a 1-5 INTERNAL equivalent used only for sorting and composite
+// scoring inside Oversight. CMS does not publish a single "overall
+// rating" for hospices in any public Provider distribution — only the
+// HCI composite and the CAHPS Summary Star Rating — so this derived
+// figure must never be labeled a CMS rating on any page (corrected
+// Dec 27, 2026). Pages show the CMS CAHPS summary star rating as CMS's
+// star and the HCI composite as its own measure.
+function deriveOversightHciStarEquivalent(hciComposite) {
   if (hciComposite == null || Number.isNaN(hciComposite)) return null;
   if (hciComposite >= 9.0)  return 5;
   if (hciComposite >= 8.0)  return 4;
@@ -359,9 +363,10 @@ for (const g of generalInfo) {
     parent: parentOrg(ccn),
     ownership_flags: ownershipFlags(ccn),
 
-    // Derived: 1-5 star rating from HCI composite (H_012_00_OBSERVED).
-    // See deriveCmsOverallRating() docstring above.
-    cms_overall_rating: deriveCmsOverallRating(hciComposite),
+    // Internal only: 1-5 bucket of the HCI composite, for Oversight
+    // sorting/scoring. NOT a CMS rating; never label it as one.
+    // See deriveOversightHciStarEquivalent() above.
+    oversight_hci_star_equivalent: deriveOversightHciStarEquivalent(hciComposite),
 
     // Derived: any reported inpatient-hospice care = facility operates an IPU.
     inpatient_unit_available: careInpatientHospicePct != null && careInpatientHospicePct > 0,
@@ -376,7 +381,7 @@ for (const g of generalInfo) {
       nurse_care_minutes_per_rhc_day: measures.H_012_08_OBSERVED ?? null,
 
       // ── Hospice Care Index ──────────────────────────────────────────────
-      hci_composite: hciComposite,                              // 0-10 scale, source for cms_overall_rating
+      hci_composite: hciComposite,                              // 0-10 scale, the Hospice Care Index composite
       hvldl_pct: measures.H_011_01_OBSERVED ?? null,            // % patients with hospice visits in last days of life
 
       // ── Process-of-care quality measures ────────────────────────────────
@@ -489,19 +494,27 @@ const cahpsCoverageAny = providers.filter(p => {
           'respect_pct','emotional_support_pct','pain_management_pct','training_family_pct']
     .some(k => c[k] != null);
 }).length;
-const cmsRatingCoverage = providers.filter(p => p.cms_overall_rating != null).length;
+const hciStarEquivalentCoverage = providers.filter(p => p.oversight_hci_star_equivalent != null).length;
+const cahpsSummaryStarCoverage = providers.filter(p => p.cahps?.summary_star_rating != null).length;
 
 const summary = {
   generated_at: new Date().toISOString(),
-  source_window: 'CMS Hospice Care Compare · most recent provider data',
+  // Base values and the CMS detail layer (scripts/enrich-hospice-data.js)
+  // both come from this one release; the date is stated on the pages via
+  // generated_at and here so the two layers can never silently mix
+  // releases (refreshed Dec 27, 2026; prior base was Sep 14, 2026).
+  cms_release_date: '2026-11-20',
+  source_window: 'CMS Hospice Care Compare · release dated November 20, 2026',
   total_providers: providers.length,
   total_states: byState.size,
   total_flagged: totalFlagged,
   total_flagged_pct: (totalFlagged / providers.length) * 100,
   thresholds: THRESHOLDS,
   coverage: {
-    cms_overall_rating: cmsRatingCoverage,
-    cms_overall_rating_pct: (cmsRatingCoverage / providers.length) * 100,
+    oversight_hci_star_equivalent: hciStarEquivalentCoverage,
+    oversight_hci_star_equivalent_pct: (hciStarEquivalentCoverage / providers.length) * 100,
+    cahps_summary_star_rating: cahpsSummaryStarCoverage,
+    cahps_summary_star_rating_pct: (cahpsSummaryStarCoverage / providers.length) * 100,
     cahps_overall_rating: cahpsCoverageOverall,
     cahps_overall_rating_pct: (cahpsCoverageOverall / providers.length) * 100,
     cahps_any_measure: cahpsCoverageAny,
@@ -529,6 +542,7 @@ console.log('\n✓ Hospice data build complete');
 console.log(`  Total providers: ${providers.length.toLocaleString()}`);
 console.log(`  Flagged for review: ${totalFlagged.toLocaleString()} (${(totalFlagged / providers.length * 100).toFixed(1)}%)`);
 console.log(`  States covered: ${byState.size}`);
-console.log(`  CMS overall rating populated: ${cmsRatingCoverage.toLocaleString()} (${(cmsRatingCoverage / providers.length * 100).toFixed(1)}%)`);
+console.log(`  Oversight HCI star equivalent populated (internal only): ${hciStarEquivalentCoverage.toLocaleString()} (${(hciStarEquivalentCoverage / providers.length * 100).toFixed(1)}%)`);
+console.log(`  CMS CAHPS summary star rating populated: ${cahpsSummaryStarCoverage.toLocaleString()} (${(cahpsSummaryStarCoverage / providers.length * 100).toFixed(1)}%)`);
 console.log(`  CAHPS overall_rating_pct populated: ${cahpsCoverageOverall.toLocaleString()} (${(cahpsCoverageOverall / providers.length * 100).toFixed(1)}%)`);
 console.log(`  CAHPS any measure populated: ${cahpsCoverageAny.toLocaleString()} (${(cahpsCoverageAny / providers.length * 100).toFixed(1)}%)`);

@@ -278,7 +278,7 @@ function scoreProvider(p) {
       chain,
     },
     metrics: {
-      cms_overall_rating: p.cms_overall_rating ?? null,
+      cahps_summary_star_rating: p.cahps?.summary_star_rating ?? null,
       hvldl_pct: m.hvldl_pct ?? null,
       hci_composite: m.hci_composite ?? null,
       gip_pct: m.gip_pct ?? null,
