@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { formatDataAsOf } from '../utils/facilityBriefContent';
+import HospiceCmsDetail from '../components/HospiceCmsDetail';
 import '../styles/hospice-provider.css';
 
 // State abbreviation -> display name (covers all 50 + DC + territories used in data).
@@ -24,6 +25,7 @@ const STATE_NAME = {
 // In-memory cache of state files (keyed by state code) so navigating between
 // providers in the same state doesn't refetch the (potentially multi-MB) blob.
 const stateFileCache = new Map();
+const detailsFileCache = new Map();
 let indexCache = null;
 
 // Module-level cache for public-record feeds. Each entry is `{ data, loadedAt }`.
@@ -147,6 +149,8 @@ export default function HospiceProviderPage() {
   const [thresholds, setThresholds] = useState(null);
   const [dataAsOf, setDataAsOf] = useState(null);
   const [cahpsBenchmarks, setCahpsBenchmarks] = useState(null);
+  const [cmsDetail, setCmsDetail] = useState(null);
+  const [cmsDetailMeta, setCmsDetailMeta] = useState(null);
   const [showCahpsTable, setShowCahpsTable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -231,6 +235,39 @@ export default function HospiceProviderPage() {
       cancelled = true;
     };
   }, [ccn]);
+
+  // CMS measure detail sidecar (per-measure footnotes and periods,
+  // denominators, percentile ranks, CAHPS middle/bottom boxes) written by
+  // scripts/enrich-hospice-data.js. Additive layer: loaded independently
+  // so a missing sidecar never blocks the page.
+  useEffect(() => {
+    const stateCode = stateData?.state;
+    if (!provider?.ccn || !stateCode) {
+      setCmsDetail(null);
+      setCmsDetailMeta(null);
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        let file = detailsFileCache.get(stateCode);
+        if (!file) {
+          const res = await fetch(`/data/hospice/details/${stateCode}.json`);
+          file = res.ok ? await res.json() : null;
+          detailsFileCache.set(stateCode, file);
+        }
+        if (cancelled) return;
+        setCmsDetail(file?.providers?.[provider.ccn] || null);
+        setCmsDetailMeta(file ? { cmsReleaseDate: file.cms_release_date, pulledAt: file.pulled_at } : null);
+      } catch {
+        if (!cancelled) {
+          setCmsDetail(null);
+          setCmsDetailMeta(null);
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [provider, stateData]);
 
   // Plausible: provider page view (fires once provider data is loaded so that
   // we have ccn / state / flagged in the props).
@@ -680,6 +717,11 @@ export default function HospiceProviderPage() {
           </div>
         </div>
       </section>
+
+      {/* CMS MEASURE DETAIL — footnotes, periods, denominators, CAHPS boxes */}
+      {cmsDetail ? (
+        <HospiceCmsDetail provider={provider} detail={cmsDetail} meta={cmsDetailMeta} />
+      ) : null}
 
       {/* FAMILY EXPERIENCE — CAHPS */}
       <section className="hp-section">

@@ -2,16 +2,16 @@
   "counts": {
     "generated_at": "2026-12-06T02:44:25.464Z",
     "home-health": 12409,
-    "irf": 1222,
+    "irf": 1228,
     "ltach": 308
   },
   "samples": [
     {
-      "setting": "home-health",
-      "ccn": "027001",
-      "name": "PROVIDENCE AT HOME WITH COMPASSUS HH ANCHORAGE",
-      "city": "ANCHORAGE",
-      "state": "AK"
+      "setting": "ltach",
+      "ccn": "012006",
+      "name": "INFIRMARY LTAC HOSPITAL",
+      "city": "MOBILE",
+      "state": "AL"
     },
     {
       "setting": "irf",
@@ -21,11 +21,11 @@
       "state": "AL"
     },
     {
-      "setting": "ltach",
-      "ccn": "012006",
-      "name": "INFIRMARY LTAC HOSPITAL",
-      "city": "MOBILE",
-      "state": "AL"
+      "setting": "home-health",
+      "ccn": "027001",
+      "name": "PROVIDENCE AT HOME WITH COMPASSUS HH ANCHORAGE",
+      "city": "ANCHORAGE",
+      "state": "AK"
     }
   ]
 }

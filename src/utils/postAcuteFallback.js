@@ -64,14 +64,17 @@ export function readEmbeddedStateFallback(settingId, stateCode) {
   return parseEmbeddedStateFallback(el.textContent, { settingId, stateCode });
 }
 
-// Embedded removed-provider notice for LTACH stub pages. A provider that
-// was in the previous CMS file but is not in the current one keeps its URL
-// with a dated, neutral "not in current CMS file" notice; the stub embeds
-// the record in a <script type="application/json" id="ltach-removed-notice">
-// block (see scripts/postacute-prerender.js) so the SPA renders the notice
-// instead of a not-found message.
+// Embedded removed-provider notice for post-acute stub pages. A provider
+// that was in the previous CMS file but is not in the current one keeps
+// its URL with a dated, neutral "not in current CMS file" notice; the stub
+// embeds the record in a <script type="application/json"> block (LTACH
+// pages use id="ltach-removed-notice"; IRF and home health pages use
+// id="postacute-removed-notice" — see scripts/postacute-prerender.js) so
+// the SPA renders the notice instead of a not-found message.
 
-export function parseEmbeddedRemovedNotice(text, { ccn } = {}) {
+const REMOVED_NOTICE_SETTINGS = new Set(['ltach', 'irf', 'home-health']);
+
+export function parseEmbeddedRemovedNotice(text, { ccn, settingId } = {}) {
   if (!text) return null;
   let data;
   try {
@@ -80,16 +83,21 @@ export function parseEmbeddedRemovedNotice(text, { ccn } = {}) {
     return null;
   }
   if (!data || typeof data !== 'object') return null;
-  if (data.setting !== 'ltach') return null;
+  if (!REMOVED_NOTICE_SETTINGS.has(data.setting)) return null;
+  if (settingId && data.setting !== settingId) return null;
   const record = data.removed;
   if (!record || !record.ccn || !record.name) return null;
   if (ccn && String(record.ccn).toUpperCase() !== String(ccn).toUpperCase()) return null;
   return { record, meta: data.meta || {} };
 }
 
-export function readEmbeddedRemovedNotice(ccn) {
+export function readEmbeddedRemovedNotice(ccn, settingId) {
   if (typeof document === 'undefined') return null;
-  const el = document.getElementById('ltach-removed-notice');
-  if (!el) return null;
-  return parseEmbeddedRemovedNotice(el.textContent, { ccn });
+  for (const id of ['ltach-removed-notice', 'postacute-removed-notice']) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const parsed = parseEmbeddedRemovedNotice(el.textContent, { ccn, settingId });
+    if (parsed) return parsed;
+  }
+  return null;
 }

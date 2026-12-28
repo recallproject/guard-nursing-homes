@@ -1,0 +1,250 @@
+{
+  "generated_at": "2026-12-28T00:38:10.484Z",
+  "cms_release_date": "2026-11-20",
+  "pulled_at": "2026-12-28T00:38:10.484Z",
+  "providers_enriched": 6420,
+  "published_ccns_without_current_rows": 249,
+  "states": [
+    {
+      "state": "AK",
+      "count": 6
+    },
+    {
+      "state": "AL",
+      "count": 85
+    },
+    {
+      "state": "AR",
+      "count": 46
+    },
+    {
+      "state": "AZ",
+      "count": 223
+    },
+    {
+      "state": "CA",
+      "count": 1742
+    },
+    {
+      "state": "CO",
+      "count": 86
+    },
+    {
+      "state": "CT",
+      "count": 28
+    },
+    {
+      "state": "DC",
+      "count": 5
+    },
+    {
+      "state": "DE",
+      "count": 11
+    },
+    {
+      "state": "FL",
+      "count": 61
+    },
+    {
+      "state": "GA",
+      "count": 260
+    },
+    {
+      "state": "GU",
+      "count": 2
+    },
+    {
+      "state": "HI",
+      "count": 11
+    },
+    {
+      "state": "IA",
+      "count": 70
+    },
+    {
+      "state": "ID",
+      "count": 56
+    },
+    {
+      "state": "IL",
+      "count": 149
+    },
+    {
+      "state": "IN",
+      "count": 102
+    },
+    {
+      "state": "KS",
+      "count": 83
+    },
+    {
+      "state": "KY",
+      "count": 23
+    },
+    {
+      "state": "LA",
+      "count": 118
+    },
+    {
+      "state": "MA",
+      "count": 76
+    },
+    {
+      "state": "MD",
+      "count": 26
+    },
+    {
+      "state": "ME",
+      "count": 17
+    },
+    {
+      "state": "MI",
+      "count": 170
+    },
+    {
+      "state": "MN",
+      "count": 81
+    },
+    {
+      "state": "MO",
+      "count": 132
+    },
+    {
+      "state": "MP",
+      "count": 1
+    },
+    {
+      "state": "MS",
+      "count": 84
+    },
+    {
+      "state": "MT",
+      "count": 32
+    },
+    {
+      "state": "NC",
+      "count": 76
+    },
+    {
+      "state": "ND",
+      "count": 13
+    },
+    {
+      "state": "NE",
+      "count": 43
+    },
+    {
+      "state": "NH",
+      "count": 23
+    },
+    {
+      "state": "NJ",
+      "count": 60
+    },
+    {
+      "state": "NM",
+      "count": 52
+    },
+    {
+      "state": "NV",
+      "count": 162
+    },
+    {
+      "state": "NY",
+      "count": 39
+    },
+    {
+      "state": "OH",
+      "count": 166
+    },
+    {
+      "state": "OK",
+      "count": 134
+    },
+    {
+      "state": "OR",
+      "count": 66
+    },
+    {
+      "state": "PA",
+      "count": 176
+    },
+    {
+      "state": "PR",
+      "count": 42
+    },
+    {
+      "state": "RI",
+      "count": 11
+    },
+    {
+      "state": "SC",
+      "count": 88
+    },
+    {
+      "state": "SD",
+      "count": 16
+    },
+    {
+      "state": "TN",
+      "count": 61
+    },
+    {
+      "state": "TX",
+      "count": 1032
+    },
+    {
+      "state": "UT",
+      "count": 80
+    },
+    {
+      "state": "VA",
+      "count": 109
+    },
+    {
+      "state": "VI",
+      "count": 3
+    },
+    {
+      "state": "VT",
+      "count": 9
+    },
+    {
+      "state": "WA",
+      "count": 49
+    },
+    {
+      "state": "WI",
+      "count": 85
+    },
+    {
+      "state": "WV",
+      "count": 18
+    },
+    {
+      "state": "WY",
+      "count": 21
+    }
+  ],
+  "provider_footnotes_present": [
+    "1",
+    "1,5",
+    "12",
+    "13",
+    "14",
+    "2",
+    "2,5",
+    "5",
+    "8"
+  ],
+  "cahps_footnotes_present": [
+    "10",
+    "11",
+    "15",
+    "6",
+    "6,7",
+    "6,9",
+    "7",
+    "9"
+  ]
+}

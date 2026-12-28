@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T02:44:25.446Z",
+  "generated_at": "2026-12-28T00:30:29.059Z",
   "source": {
     "window": "CMS Inpatient Rehabilitation Facility Compare",
     "datasets": [
@@ -17,7 +17,7 @@
       }
     ]
   },
-  "total_providers": 1222,
+  "total_providers": 1228,
   "total_states": 52,
   "by_state": [
     {
@@ -34,7 +34,7 @@
     },
     {
       "state": "AZ",
-      "count": 25
+      "count": 26
     },
     {
       "state": "CA",
@@ -58,7 +58,7 @@
     },
     {
       "state": "FL",
-      "count": 89
+      "count": 92
     },
     {
       "state": "GA",
@@ -78,7 +78,7 @@
     },
     {
       "state": "IL",
-      "count": 41
+      "count": 42
     },
     {
       "state": "IN",
@@ -94,7 +94,7 @@
     },
     {
       "state": "LA",
-      "count": 56
+      "count": 55
     },
     {
       "state": "MA",
@@ -186,7 +186,7 @@
     },
     {
       "state": "SC",
-      "count": 29
+      "count": 30
     },
     {
       "state": "SD",
@@ -198,11 +198,11 @@
     },
     {
       "state": "TX",
-      "count": 157
+      "count": 159
     },
     {
       "state": "UT",
-      "count": 11
+      "count": 10
     },
     {
       "state": "VA",
@@ -230,12 +230,12 @@
     }
   ],
   "national": {
-    "I_006_01_NATL_SIR": 1,
-    "I_011_05_NATL_OBS_RATE": 65.26,
-    "I_012_06_NATL_OBS_RATE": 62.48,
+    "I_006_01_NATL_SIR": 0.995,
+    "I_011_05_NATL_OBS_RATE": 65.81,
+    "I_012_06_NATL_OBS_RATE": 63,
     "I_013_01_NATL_OBS_RATE": 0.15,
-    "I_015_01_NATL_SIR": 0.34,
-    "I_016_01_NATL_OBS_RATE": 77.1,
+    "I_015_01_NATL_SIR": 0.332,
+    "I_016_01_NATL_OBS_RATE": 76.5,
     "I_017_01_PPR_PD_NATL_OBS_RATE": 9.43,
     "I_017_01_PPR_PD_N_BETTER_NATL": 31,
     "I_017_01_PPR_PD_N_NO_DIFF_NATL": 1084,
@@ -252,10 +252,48 @@
     "I_019_02_DTC_N_TOO_SMALL": 14,
     "I_019_02_DTC_N_WORSE_NATL": 171,
     "I_020_01_NATL_MSPB_SCORE": 1,
-    "I_021_01_NATL_OBS_RATE": 98.41,
-    "I_022_01_NATL_OBS_RATE": 0.85,
-    "I_024_01_NATL_OBS_RATE": 97.48,
-    "I_025_02_NATL_OBS_RATE": 98.67,
-    "I_026_01_NATL_OBS_RATE": 69.27
-  }
+    "I_021_01_NATL_OBS_RATE": 98.36,
+    "I_022_01_NATL_OBS_RATE": 0.81,
+    "I_024_01_NATL_OBS_RATE": 97.68,
+    "I_025_02_NATL_OBS_RATE": 98.7,
+    "I_026_01_NATL_OBS_RATE": 72.38
+  },
+  "footnotes_present": [
+    "1",
+    "2",
+    "3",
+    "5",
+    "6",
+    "7"
+  ],
+  "footnote_usage": {
+    "outcomes": [
+      "1",
+      "2",
+      "5"
+    ],
+    "infections": [
+      "2",
+      "5",
+      "6",
+      "7"
+    ],
+    "function": [
+      "1",
+      "2"
+    ],
+    "handoffs": [
+      "1",
+      "2",
+      "3",
+      "5"
+    ],
+    "spending": [
+      "1",
+      "2",
+      "5"
+    ]
+  },
+  "cms_release_date": "2026-12-16",
+  "pulled_at": "2026-12-28T00:30:28.705Z"
 }

@@ -1,4 +1,6 @@
 import { buildLtachProfileModel, buildLtachRemovedModel } from '../src/utils/ltachProfile.js';
+import { buildIrfProfileModel, buildIrfRemovedModel } from '../src/utils/irfProfile.js';
+import { buildHomeHealthProfileModel, buildHomeHealthRemovedModel } from '../src/utils/homeHealthProfile.js';
 
 // Static SEO content for Home Health / IRF / LTACH provider and state pages.
 //
@@ -125,12 +127,15 @@ export function postAcuteBodyContent(provider, setting) {
 // for crawlers, since /data/ is robots-disallowed), so the rendered page
 // shows a basic profile instead of a retry-only message.
 //
-// For LTACH, the fallback also carries the full measure set, the national
-// figures, and the build meta, so the fallback render is the complete v4.1
-// profile (buildLtachProfileModel), identical to the static body. Callers
-// pass ltachExtras = { national, meta, stateProviderCount, sameCityCount }
-// for the ltach setting; other settings ignore it.
-export function postAcuteFallbackData(provider, setting, ltachExtras = null) {
+// For the profiled settings (LTACH, IRF, home health), the fallback also
+// carries the full measure set, the national figures, and the build meta,
+// so the fallback render is the complete profile (the shared model),
+// identical to the static body. Callers pass extras for those settings:
+//   ltach:       { national, meta, stateProviderCount, sameCityCount }
+//   irf:         { national, meta, stateProviderCount, sameCityCount }
+//   home-health: { national, meta, stateProviderCount, sameCityCount }
+// where the home-health meta also carries measurePeriods + surveyPeriod.
+export function postAcuteFallbackData(provider, setting, extras = null) {
   const base = {
     setting: setting.id,
     ccn: provider.ccn,
@@ -149,19 +154,37 @@ export function postAcuteFallbackData(provider, setting, ltachExtras = null) {
     },
     services: provider.services || null,
   };
-  if (setting.id === 'ltach' && ltachExtras) {
+  if (setting.id === 'ltach' && extras) {
     base.cms_region = provider.cms_region || null;
     base.measures = provider.measures || {};
-    base.ltachNational = ltachExtras.national || {};
-    base.ltachMeta = ltachExtras.meta || {};
-    base.ltachStateCount = ltachExtras.stateProviderCount ?? null;
-    base.ltachSameCityCount = ltachExtras.sameCityCount ?? 0;
+    base.ltachNational = extras.national || {};
+    base.ltachMeta = extras.meta || {};
+    base.ltachStateCount = extras.stateProviderCount ?? null;
+    base.ltachSameCityCount = extras.sameCityCount ?? 0;
+  }
+  if (setting.id === 'irf' && extras) {
+    base.cms_region = provider.cms_region || null;
+    base.quality = provider.quality || {};
+    base.measures = provider.measures || {};
+    base.irfNational = extras.national || {};
+    base.irfMeta = extras.meta || {};
+    base.irfStateCount = extras.stateProviderCount ?? null;
+    base.irfSameCityCount = extras.sameCityCount ?? 0;
+  }
+  if (setting.id === 'home-health' && extras) {
+    base.quality = provider.quality || {};
+    base.survey = provider.survey || null;
+    base.measures = provider.measures || {};
+    base.hhNational = extras.national || {};
+    base.hhMeta = extras.meta || {};
+    base.hhStateCount = extras.stateProviderCount ?? null;
+    base.hhSameCityCount = extras.sameCityCount ?? 0;
   }
   return base;
 }
 
-export function postAcuteFallbackScript(provider, setting, ltachExtras = null) {
-  const json = JSON.stringify(postAcuteFallbackData(provider, setting, ltachExtras))
+export function postAcuteFallbackScript(provider, setting, extras = null) {
+  const json = JSON.stringify(postAcuteFallbackData(provider, setting, extras))
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026');
@@ -486,6 +509,243 @@ export function postAcuteStateSeoTitle(setting, stateCode) {
   return `${stateName} ${setting.reportLabel.replace(' Report', '')} Directory | The Oversight Report`;
 }
 
+// ── IRF and Home Health profiles (static rendering of the shared models) ──
+//
+// Same pattern as the LTACH v4.1 profile above: buildIrfProfileModel /
+// buildHomeHealthProfileModel produce the model, this renders it to
+// static HTML, and the SPA components render the identical model.
+
+function lpSpendingBlock(spending, { summaryText, valueLabel, episodesLabel, missingPrefix }) {
+  if (spending && spending.score) {
+    return `
+    <details class="lp-spending">
+      <summary>${escapeHtml(summaryText)}</summary>
+      <div class="lp-spend-body">
+        <div class="lp-lbl">${escapeHtml(valueLabel)}</div>
+        <div class="lp-big">${escapeHtml(spending.score)}</div>
+        ${spending.nationalText ? `<span class="lp-verdict">${escapeHtml(spending.nationalText)}</span>` : ''}
+        <p class="lp-expl">${escapeHtml(spending.explainer)}</p>
+        ${spending.episodes ? `<div class="lp-row"><div>${escapeHtml(episodesLabel)}<small>Stays CMS counted for this provider in this measure and period</small></div><span class="lp-v">${escapeHtml(spending.episodes)}</span></div>` : ''}
+        <p class="lp-src">${escapeHtml(spending.sourceLine)}</p>
+      </div>
+    </details>`;
+  }
+  if (spending && spending.missingText) {
+    return `<p class="lp-fnote">${escapeHtml(missingPrefix)}: ${escapeHtml(spending.missingText)}.</p>`;
+  }
+  return '';
+}
+
+function lpOverviewSection(m, eyebrowLabel, extraLine) {
+  const place = [m.city, m.state].filter(Boolean).join(', ');
+  return `
+  <section id="overview" aria-label="Overview">
+    <p class="lp-eyebrow">${escapeHtml(eyebrowLabel)}${m.county ? ` · ${escapeHtml(m.county)} County, ${escapeHtml(m.stateName)}` : ''}</p>
+    <h1>${escapeHtml(m.name)}</h1>
+    <p class="lp-addr">${escapeHtml(m.address)}<br>${escapeHtml(place)} ${escapeHtml(m.zip)}</p>
+    <p class="lp-meta">${escapeHtml(m.phone)} · CCN ${escapeHtml(m.ccn)}</p>
+    <p class="lp-scope">${escapeHtml(m.scopeText)}</p>
+    ${extraLine ? `<p class="lp-scope">${escapeHtml(extraLine)}</p>` : ''}
+    <div class="lp-facts">
+      ${m.facts.map((f) => `<div class="lp-fact"><b>${escapeHtml(f.value)}</b>${f.label ? `<span>${escapeHtml(f.label)}</span>` : ''}</div>`).join('\n      ')}
+    </div>
+    <p class="lp-fresh">${escapeHtml(m.freshness)}</p>
+    <p class="lp-src">${escapeHtml(m.identityNote)}</p>
+  </section>`;
+}
+
+function lpQuestionsSection(m, setting, audienceLabel) {
+  return `
+  <section id="questions" aria-label="Questions to ask">
+    <p class="lp-eyebrow">For families and discharge planners</p>
+    <h2>Questions to ask, and what the data cannot tell you</h2>
+    <h3>General questions to ask any ${escapeHtml(audienceLabel)}</h3>
+    <ul class="lp-ask">
+      ${m.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join('\n      ')}
+    </ul>
+    <h3>What CMS data does not cover</h3>
+    <p>${escapeHtml(m.notCovered)}</p>
+    <h3>Other options</h3>
+    <p>${escapeHtml(m.otherOptions.intro)} <a href="/${escapeHtml(setting.route)}/state/${escapeHtml(m.state)}">${escapeHtml(m.otherOptions.directoryText)}</a></p>
+  </section>
+
+  <section aria-label="Source">
+    <p class="lp-eyebrow">Source and method</p>
+    <p class="lp-src">${escapeHtml(m.sourceText)}</p>
+  </section>`;
+}
+
+export function irfProfileBodyContent(provider, national, meta, context) {
+  const m = buildIrfProfileModel(provider, national, meta, context);
+  const setting = POSTACUTE_SETTINGS.find((s) => s.id === 'irf');
+
+  const spending = lpSpendingBlock(m.spending, {
+    summaryText: "Medicare spending for this facility's stays: cost context, not a quality grade",
+    valueLabel: 'Medicare spending per episode',
+    episodesLabel: 'Medicare spending episodes counted for this facility',
+    missingPrefix: "Medicare spending for this facility's stays",
+  });
+
+  const infectionRows = m.infections.rows.map((row) => {
+    const base = lpRow({ label: row.label, value: row.value, missingText: row.missingText, sub: row.countsText, footnoteNote: row.footnoteNote });
+    const verdict = row.verdictLine ? `<p class="lp-src">${escapeHtml(row.verdictLine)}</p>` : '';
+    return base + verdict;
+  }).join('\n    ');
+
+  return `<style>${LTACH_PROFILE_CSS}</style>
+<div class="lp">
+  <nav class="lp-jump" aria-label="Page sections">
+    <a href="#overview">Overview</a>
+    <a href="#glance">Outcomes</a>
+    <a href="#infections">Infections</a>
+    <a href="#function">Function</a>
+    <a href="#handoffs">Handoffs</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  ${lpOverviewSection(m, 'Inpatient rehabilitation facility', null)}
+
+  <section id="glance" aria-label="At a glance">
+    <p class="lp-eyebrow">At a glance</p>
+    <h2>The outcomes families ask about first</h2>
+    <div class="lp-cards">
+    ${m.cards.map(lpCard).join('\n    ')}
+    </div>
+    <p class="lp-fnote">${escapeHtml(m.outcomeNote)}</p>
+    ${spending}
+  </section>
+
+  <section id="infections" aria-label="Infections">
+    <p class="lp-eyebrow">Safety</p>
+    <h2>Infections (standardized infection ratios)</h2>
+    <details class="lp-defs">
+      <summary>What is a standardized infection ratio (SIR)?</summary>
+      <p class="lp-expl">${escapeHtml(m.infections.definition)}</p>
+    </details>
+    ${infectionRows}
+    <p class="lp-src">${escapeHtml(m.infections.sourceLine)}</p>
+    <p class="lp-fnote">${escapeHtml(m.infections.caveat)}</p>
+  </section>
+
+  <section id="function" aria-label="Function and safety outcomes">
+    <p class="lp-eyebrow">Recovery</p>
+    <h2>Function and safety outcomes</h2>
+    ${m.functionSection.rows.map((r) => lpRow(r)).join('\n    ')}
+    <p class="lp-fnote">${escapeHtml(m.functionSection.missingNote)}</p>
+  </section>
+
+  <section id="handoffs" aria-label="Care process and transitions">
+    <p class="lp-eyebrow">Handoffs</p>
+    <h2>Care process and discharge handoffs</h2>
+    ${m.handoffs.rows.map((r) => lpRow(r)).join('\n    ')}
+    <p class="lp-fnote">${escapeHtml(m.handoffs.missingNote)}</p>
+    <p class="lp-fnote">${escapeHtml(m.handoffs.footnoteDictionary)}</p>
+  </section>
+  ${lpQuestionsSection(m, setting, 'inpatient rehab facility (not specific to this facility)')}
+</div>`;
+}
+
+export function homeHealthProfileBodyContent(provider, national, meta, context) {
+  const m = buildHomeHealthProfileModel(provider, national, meta, context);
+  const setting = POSTACUTE_SETTINGS.find((s) => s.id === 'home-health');
+
+  const spending = lpSpendingBlock(m.spending, {
+    summaryText: "Medicare spending for this agency's episodes: cost context, not a quality grade",
+    valueLabel: 'Medicare spending per episode',
+    episodesLabel: 'Home health episodes counted for this agency',
+    missingPrefix: "Medicare spending for this agency's episodes",
+  });
+
+  return `<style>${LTACH_PROFILE_CSS}</style>
+<div class="lp">
+  <nav class="lp-jump" aria-label="Page sections">
+    <a href="#overview">Overview</a>
+    <a href="#glance">Outcomes</a>
+    <a href="#process">Care measures</a>
+    <a href="#survey">Survey</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  ${lpOverviewSection(m, 'Home health agency', m.servicesLine)}
+
+  <section id="glance" aria-label="At a glance">
+    <p class="lp-eyebrow">At a glance</p>
+    <h2>The outcomes families ask about first</h2>
+    <div class="lp-cards">
+    ${m.cards.map(lpCard).join('\n    ')}
+    </div>
+    <p class="lp-fnote">${escapeHtml(m.outcomeNote)}</p>
+    ${spending}
+  </section>
+
+  <section id="process" aria-label="Care process and improvement measures">
+    <p class="lp-eyebrow">Care measures</p>
+    <h2>How care was delivered, and how patients improved</h2>
+    ${m.process.rows.map((r) => lpRow(r)).join('\n    ')}
+    <p class="lp-fnote">${escapeHtml(m.process.missingNote)}</p>
+  </section>
+
+  <section id="survey" aria-label="Patient survey results">
+    <p class="lp-eyebrow">Patient survey</p>
+    <h2>What patients and families reported (HHCAHPS)</h2>
+    ${m.surveySection.rows.map((r) => lpRow(r)).join('\n    ')}
+    <p class="lp-src">${escapeHtml(m.surveySection.sourceLine)}</p>
+    <p class="lp-fnote">${escapeHtml(m.surveySection.footnoteDictionary)}</p>
+  </section>
+  ${lpQuestionsSection(m, setting, 'home health agency (not specific to this agency)')}
+</div>`;
+}
+
+// ── removed providers, all settings ─────────────────────────────────────────
+
+const REMOVED_MODEL_BUILDERS = {
+  ltach: buildLtachRemovedModel,
+  irf: buildIrfRemovedModel,
+  'home-health': buildHomeHealthRemovedModel,
+};
+
+const REMOVED_EYEBROW_LABELS = {
+  ltach: 'Long-term acute care hospital',
+  irf: 'Inpatient rehabilitation facility',
+  'home-health': 'Home health agency',
+};
+
+const REMOVED_DIRECTORY_SUFFIX = {
+  ltach: 'for hospitals in the current CMS file.',
+  irf: 'for facilities in the current CMS file.',
+  'home-health': 'for agencies in the current CMS file.',
+};
+
+// Embedded record for a removed provider's stub page, any setting. LTACH
+// keeps its original element id; the other settings use the shared id.
+// The SPA reads it when the CCN is absent from the current data, so the
+// rendered page shows the same dated notice as the static body.
+export function postAcuteRemovedFallbackScript(setting, record, meta) {
+  const json = JSON.stringify({ setting: setting.id, removed: record, meta: meta || {} })
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+  const id = setting.id === 'ltach' ? 'ltach-removed-notice' : 'postacute-removed-notice';
+  return `<script type="application/json" id="${id}">${json}</script>`;
+}
+
+export function postAcuteRemovedBodyContent(setting, record, meta) {
+  if (setting.id === 'ltach') return ltachRemovedBodyContent(record, meta);
+  const build = REMOVED_MODEL_BUILDERS[setting.id] || buildLtachRemovedModel;
+  const m = build(record, meta);
+  const directoryName = setting.id === 'irf' ? `${m.stateName} inpatient rehab` : `${m.stateName} home health`;
+  return `<style>${LTACH_PROFILE_CSS}</style>
+<div class="lp">
+  <section aria-label="Not in current CMS file">
+    <p class="lp-eyebrow">${escapeHtml(REMOVED_EYEBROW_LABELS[setting.id] || '')} · ${escapeHtml(m.county ? `${m.county} County, ` : '')}${escapeHtml(m.stateName)}</p>
+    <h1>${escapeHtml(m.name)}</h1>
+    <p class="lp-meta">CCN ${escapeHtml(m.ccn)}</p>
+    <h2>${escapeHtml(m.heading)}</h2>
+    <p>${escapeHtml(m.notice)}</p>
+    ${m.facts.length ? `<div class="lp-facts">${m.facts.map((f) => `<div class="lp-fact"><b style="font-size:14px;">${escapeHtml(f.value)}</b><span>${escapeHtml(f.label)}</span></div>`).join('')}</div>` : ''}
+    <p><a href="/${escapeHtml(setting.route)}/state/${escapeHtml(m.state)}">See the ${escapeHtml(directoryName)} directory</a> ${escapeHtml(REMOVED_DIRECTORY_SUFFIX[setting.id] || '')}</p>
+    <p class="lp-src">${escapeHtml(m.sourceText)}</p>
+  </section>
+</div>`;
+}
 export function postAcuteStateSeoDescription(setting, stateCode, count) {
   const stateName = US_STATE_NAMES[stateCode] || stateCode;
   return `${count} Medicare-certified ${setting.singular} listings in ${stateName} with CMS quality data, ownership, and services. Sourced from ${setting.compareSource}. Free.`;

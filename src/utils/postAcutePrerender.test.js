@@ -5,12 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import {
   POSTACUTE_SETTINGS,
+  homeHealthProfileBodyContent,
+  irfProfileBodyContent,
   ltachProfileBodyContent,
   ltachRemovedBodyContent,
   ltachRemovedFallbackScript,
   postAcuteBodyContent,
   postAcuteFallbackData,
   postAcuteFallbackScript,
+  postAcuteRemovedBodyContent,
+  postAcuteRemovedFallbackScript,
   postAcuteSeoDescription,
   postAcuteSeoTitle,
   postAcuteStateBodyContent,
@@ -21,6 +25,9 @@ import {
   buildLtachProfileModel,
   buildLtachRemovedModel,
 } from './ltachProfile.js';
+import { buildIrfProfileModel, buildIrfRemovedModel } from './irfProfile.js';
+import { buildHomeHealthProfileModel } from './homeHealthProfile.js';
+import { parseEmbeddedRemovedNotice } from './postAcuteFallback.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -204,5 +211,164 @@ describe('LTACH v4.1 profile (Dec 27, 2026)', () => {
     assert.match(names, /SOUTHEAST REGIONAL MEDICAL CENTER/);
     assert.match(names, /ADVANCED SPECIALTY HOSPITAL OF TOLEDO/);
     assert.match(names, /CENTRAL UTAH REHABILITATION HOSPITAL/);
+  });
+});
+
+describe('post-acute full-data beef-up: IRF + Home Health + Hospice (Dec 27, 2026)', () => {
+  function loadSummaryFor(dataDir) {
+    return JSON.parse(readFileSync(join(root, `public/data/${dataDir}/national-summary.json`), 'utf8'));
+  }
+  function loadMetaFor(summary) {
+    return {
+      cmsReleaseDate: summary.cms_release_date,
+      pulledAt: summary.pulled_at,
+      footnotesPresent: summary.footnotes_present,
+      footnoteUsage: summary.footnote_usage,
+      measurePeriods: summary.measure_periods,
+      surveyPeriod: summary.survey_period,
+    };
+  }
+
+  it('renders the full IRF profile for Acute Rehabilitation Hospital of Plano (673055)', () => {
+    const provider = loadProvider('irf', 'TX', '673055');
+    assert.equal(Object.keys(provider.measures).length, 65); // all 15 CMS families
+    const summary = loadSummaryFor('irf');
+    const tx = JSON.parse(readFileSync(join(root, 'public/data/irf/states/TX.json'), 'utf8'));
+    const body = irfProfileBodyContent(provider, summary.national, loadMetaFor(summary), {
+      stateProviderCount: tx.providers.length,
+      sameCityProviders: [],
+    });
+    assert.match(body, /Acute Rehabilitation Hospital Of Plano/);
+    assert.match(body, /66\.3%/); // DTC risk-standardized
+    assert.match(body, /CMS: no different than the national rate/);
+    assert.match(body, /Discharge Function Score/);
+    assert.match(body, /79\.0%/); // I_026 observed rate
+    assert.match(body, /C\. difficile intestinal infections \(CDI\)/); // I_015 is CDI, not CLABSI
+    assert.doesNotMatch(body, /CLABSI/);
+    assert.match(body, /Medicare spending per episode/);
+    assert.match(body, /1\.06/); // MSPB score
+    assert.match(body, /CMS release date: Dec 16, 2026/);
+    // CAUTI is missing for this facility with footnotes 6 and 7.
+    assert.match(body, /Not Available/);
+    assert.match(body, /results cannot be calculated for this reporting period \(footnote 7\)/);
+  });
+
+  it('prints the IRF footnote dictionary with the IRF waiver definition', () => {
+    const provider = loadProvider('irf', 'TX', '673055');
+    const summary = loadSummaryFor('irf');
+    const model = buildIrfProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    assert.match(model.handoffs.footnoteDictionary, /2, data not available for this reporting period/);
+    assert.match(model.handoffs.footnoteDictionary, /8, this inpatient rehabilitation facility isn't required to submit quality data/);
+    // Footnotes 4 and 8 do not appear in the current IRF file.
+    assert.match(model.handoffs.footnoteDictionary, /footnotes 4 and 8 do not appear/);
+  });
+
+  it('keeps removed IRF providers as dated neutral notices, never closure claims', () => {
+    const removed = JSON.parse(readFileSync(join(root, 'public/data/irf/removed.json'), 'utf8'));
+    assert.equal(removed.length, 3);
+    const summary = loadSummaryFor('irf');
+    const setting = settingFor('irf');
+    for (const record of removed) {
+      const model = buildIrfRemovedModel(record, loadMetaFor(summary));
+      assert.equal(model.heading, 'Not in the current CMS file');
+      assert.match(model.notice, /does not say the facility has closed/);
+      const body = postAcuteRemovedBodyContent(setting, record, loadMetaFor(summary));
+      assert.match(body, /Not in the current CMS file/);
+      assert.doesNotMatch(body, /closed permanently|shut down|is now closed/i);
+      const script = postAcuteRemovedFallbackScript(setting, record, loadMetaFor(summary));
+      assert.match(script, /id="postacute-removed-notice"/);
+      const parsed = parseEmbeddedRemovedNotice(
+        script.replace(/<script[^>]*>/, '').replace(/<\/script>/, ''),
+        { ccn: record.ccn, settingId: 'irf' }
+      );
+      assert.equal(parsed.record.ccn, record.ccn);
+    }
+    const names = removed.map((r) => r.name).join(' ');
+    assert.match(names, /PALMS OF PASADENA HOSPITAL/);
+    assert.match(names, /UTAH VALLEY SPECIALTY HOSPITAL/);
+    assert.match(names, /BOGALUSA REHABILITATION HOSPITAL/);
+  });
+
+  it('renders the full Home Health profile with claims detail and survey boxes', () => {
+    const tx = JSON.parse(readFileSync(join(root, 'public/data/home-health/states/TX.json'), 'utf8'));
+    const provider = tx.providers.find(
+      (p) => p.survey?.summary_star != null && p.survey?.discussed_medicines_star != null && p.measures?.dtc?.rate != null
+    );
+    assert.ok(provider, 'expected a TX agency with survey stars and DTC data');
+    // All five previously dropped families are present in the data layer.
+    for (const id of ['spending', 'skin_integrity', 'falls_major_injury', 'toh_provider', 'toh_patient', 'physician_actions']) {
+      assert.ok(provider.measures[id], `missing measure family ${id}`);
+    }
+    assert.ok(provider.survey.discussed_medicines_star != null);
+    const summary = loadSummaryFor('home-health');
+    const body = homeHealthProfileBodyContent(provider, summary.national, loadMetaFor(summary), {
+      stateProviderCount: tx.providers.length,
+      sameCityProviders: [],
+    });
+    assert.match(body, /Remained at home after discharge \(Discharge to Community\)/);
+    assert.match(body, /Quality of Patient Care star rating/);
+    assert.match(body, /Team discussed medicines, pain, and home safety/);
+    assert.match(body, /Period: January 01, 2023-December 31, 2025/); // PPR period from the CMS date-range file
+    assert.match(body, /Survey period: April 1, 2025 to March 31, 2026/);
+    assert.match(body, /CMS release date: Oct 21, 2026/);
+    assert.match(body, /Medicare spending per episode/);
+  });
+
+  it('prints "Not Available" with the CMS footnote text for missing Home Health values', () => {
+    const tx = JSON.parse(readFileSync(join(root, 'public/data/home-health/states/TX.json'), 'utf8'));
+    const base = tx.providers.find((p) => p.measures?.dtc?.rate != null);
+    assert.ok(base);
+    const provider = {
+      ...base,
+      measures: {
+        ...base.measures,
+        dtc: {
+          ...base.measures.dtc,
+          rate: null,
+          footnote: 'The number of patient episodes for this measure is too small to report.',
+        },
+      },
+    };
+    const summary = loadSummaryFor('home-health');
+    const model = buildHomeHealthProfileModel(provider, summary.national, loadMetaFor(summary), {});
+    const dtcCard = model.cards.find((c) => c.label.includes('Discharge to Community'));
+    assert.equal(dtcCard.value, null);
+    assert.match(dtcCard.missingText, /Not Available/);
+    assert.match(dtcCard.missingText, /too small to report/);
+  });
+
+  it('embeds the full Home Health fallback so the SPA renders the same profile', () => {
+    const setting = settingFor('home-health');
+    const tx = JSON.parse(readFileSync(join(root, 'public/data/home-health/states/TX.json'), 'utf8'));
+    const provider = tx.providers[0];
+    const summary = loadSummaryFor('home-health');
+    const data = postAcuteFallbackData(provider, setting, {
+      national: summary.national,
+      meta: loadMetaFor(summary),
+      stateProviderCount: tx.providers.length,
+      sameCityCount: 0,
+    });
+    assert.equal(data.measures.dtc.rate, provider.measures.dtc.rate);
+    assert.equal(data.survey.summary_star, provider.survey.summary_star);
+    assert.ok(data.hhMeta.measurePeriods.dtc);
+  });
+
+  it('has the hospice enrichment sidecar with denominators, percentiles, and CAHPS boxes', () => {
+    const detailsPath = join(root, 'public/data/hospice/details/TX.json');
+    const details = JSON.parse(readFileSync(detailsPath, 'utf8'));
+    assert.ok(Object.keys(details.providers).length > 100);
+    const summary = JSON.parse(readFileSync(join(root, 'public/data/hospice/details-summary.json'), 'utf8'));
+    assert.ok(summary.providers_enriched >= 6400);
+    // Every published hospice is accounted for: enriched, or recorded as
+    // having no rows in the current CMS files.
+    assert.equal(summary.providers_enriched + summary.published_ccns_without_current_rows, 6669);
+    // A hospice with an HCI percentile and CAHPS box values.
+    const withDetail = Object.values(details.providers).find(
+      (p) => p.measures?.H_012_01_PERCENTILE?.score != null && p.cahps?.RATING_MBV?.score != null
+    );
+    assert.ok(withDetail, 'expected a TX hospice with percentile + CAHPS middle-box detail');
+    assert.ok(withDetail.measures.H_001_01_DENOMINATOR !== undefined);
+    assert.ok(withDetail.measures.H_012_01_OBSERVED.range);
+    assert.ok(withDetail.cahps.RATING_TBV.score != null);
   });
 });

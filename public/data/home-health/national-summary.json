@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T02:44:25.414Z",
+  "generated_at": "2026-12-28T00:30:44.819Z",
   "source": {
     "window": "CMS Home Health Care Compare",
     "datasets": [
@@ -10,6 +10,18 @@
       {
         "id": "ccn4-8vby",
         "title": "Home Health Care - Patient Survey (HHCAHPS)"
+      },
+      {
+        "id": "c886-nwpj",
+        "title": "Home Health Care - Measure Date Range"
+      },
+      {
+        "id": "fa88-6ff2",
+        "title": "Home Health Care - Patient Survey (HHCAHPS) Measure Dates"
+      },
+      {
+        "id": "97z8-de96",
+        "title": "Home Health Care - National Data"
       }
     ]
   },
@@ -240,5 +252,63 @@
   "coverage": {
     "patient_care_star": 8126,
     "survey_summary_star": 4510
-  }
+  },
+  "national": {
+    "timely_care": 96.59,
+    "risk_determination": 63.29,
+    "walking_improvement": 88.63,
+    "bed_transfer_improvement": 89.8,
+    "bathing_improvement": 90.73,
+    "breathing_improvement": 91.54,
+    "medication_improvement": 88.28,
+    "skin_integrity": 0.23,
+    "physician_actions": 94.41,
+    "falls_major_injury": 0.93,
+    "discharge_function": 71.67,
+    "toh_provider": 81.9,
+    "toh_patient": 92.44,
+    "spending": 1,
+    "dtc_observed": 78.03,
+    "dtc_counts": {
+      "better": 4275,
+      "no_different": 4419,
+      "worse": 1702,
+      "too_small": 1905
+    },
+    "ppr_observed": 4.13,
+    "ppr_counts": {
+      "better": 56,
+      "no_different": 9565,
+      "worse": 123,
+      "too_small": 3520
+    },
+    "pph_observed": 10.83,
+    "pph_counts": {
+      "better": 823,
+      "no_different": 8303,
+      "worse": 697,
+      "too_small": 2208
+    }
+  },
+  "measure_periods": {
+    "spending": "January 01, 2023-December 31, 2024",
+    "skin_integrity": "January 01, 2025-December 31, 2025",
+    "discharge_function": "January 01, 2025-December 31, 2025",
+    "falls_major_injury": "January 01, 2025-December 31, 2025",
+    "ppr": "January 01, 2023-December 31, 2025",
+    "bathing_improvement": "January 01, 2025-December 31, 2025",
+    "bed_transfer_improvement": "January 01, 2025-December 31, 2025",
+    "medication_improvement": "January 01, 2025-December 31, 2025",
+    "walking_improvement": "January 01, 2025-December 31, 2025",
+    "dtc": "January 01, 2024-December 31, 2025",
+    "pph": "January 01, 2025-December 31, 2025",
+    "breathing_improvement": "January 01, 2025-December 31, 2025",
+    "timely_care": "January 01, 2025-December 31, 2025",
+    "physician_actions": "January 01, 2025-December 31, 2025",
+    "toh_patient": "January 01, 2025-December 31, 2025",
+    "toh_provider": "January 01, 2025-December 31, 2025"
+  },
+  "survey_period": "April 1, 2025 to March 31, 2026",
+  "cms_release_date": "2026-10-21",
+  "pulled_at": "2026-12-28T00:30:43.660Z"
 }

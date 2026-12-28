@@ -13,11 +13,15 @@ import { afterCareBodyContent } from './after-care-prerender.js';
 import { careAtHomeBodyContent } from './care-at-home-prerender.js';
 import {
   POSTACUTE_SETTINGS,
+  homeHealthProfileBodyContent,
+  irfProfileBodyContent,
   ltachProfileBodyContent,
   ltachRemovedBodyContent,
   ltachRemovedFallbackScript,
   postAcuteBodyContent,
   postAcuteFallbackScript,
+  postAcuteRemovedBodyContent,
+  postAcuteRemovedFallbackScript,
   postAcuteSeoDescription,
   postAcuteSeoTitle,
   postAcuteStateBodyContent,
@@ -655,10 +659,10 @@ console.log(`  ✓ ${hospiceCount} hospice pages (SEO stubs · client-rendered d
 let postAcuteProviderCount = 0;
 let postAcuteStateCount = 0;
 // POSTACUTE_ONLY selects which settings get prerendered pages. Unset
-// defaults to LTACH only (the production release scope, Dec 2026).
-// POSTACUTE_ONLY=all widens to every setting; a single setting id or a
-// comma-separated list selects just those settings.
-const postAcuteOnly = (process.env.POSTACUTE_ONLY || 'ltach').trim().toLowerCase();
+// defaults to all settings (LTACH, IRF, and home health all render the
+// full profile design). A single setting id or a comma-separated list
+// selects just those settings.
+const postAcuteOnly = (process.env.POSTACUTE_ONLY || 'all').trim().toLowerCase();
 const postAcuteSettings = postAcuteOnly === 'all'
   ? POSTACUTE_SETTINGS
   : POSTACUTE_SETTINGS.filter(s => postAcuteOnly.split(',').map(v => v.trim()).includes(s.id));
@@ -666,20 +670,31 @@ console.log(`  · POSTACUTE_ONLY=${postAcuteOnly}: generating ${postAcuteSetting
 for (const setting of postAcuteSettings) {
   const settingStatesDir = join(publicDir, 'data', setting.dataDir, 'states');
   try {
-    // LTACH pages render the v4.1 profile design from the shared model;
-    // the summary carries the national figures and build meta it needs.
-    let ltachSummary = null;
-    if (setting.id === 'ltach') {
-      try {
-        ltachSummary = JSON.parse(readFileSync(join(publicDir, 'data', 'ltach', 'national-summary.json'), 'utf8'));
-      } catch { ltachSummary = null; }
-    }
-    const ltachMeta = ltachSummary ? {
-      cmsReleaseDate: ltachSummary.cms_release_date || null,
-      pulledAt: ltachSummary.pulled_at || ltachSummary.generated_at || null,
-      footnotesPresent: ltachSummary.footnotes_present || [],
-      footnoteUsage: ltachSummary.footnote_usage || {},
+    // Profiled settings (LTACH, IRF, home health) render the full profile
+    // design from their shared models; each setting's summary carries the
+    // national figures and build meta the model needs.
+    const PROFILE_BUILDERS = {
+      ltach: ltachProfileBodyContent,
+      irf: irfProfileBodyContent,
+      'home-health': homeHealthProfileBodyContent,
+    };
+    let settingSummary = null;
+    try {
+      settingSummary = JSON.parse(readFileSync(join(publicDir, 'data', setting.dataDir, 'national-summary.json'), 'utf8'));
+    } catch { settingSummary = null; }
+    const settingMeta = settingSummary ? {
+      cmsReleaseDate: settingSummary.cms_release_date || null,
+      pulledAt: settingSummary.pulled_at || settingSummary.generated_at || null,
+      footnotesPresent: settingSummary.footnotes_present || [],
+      footnoteUsage: settingSummary.footnote_usage || {},
+      // Home health's model also needs the per-measure reporting periods
+      // and the survey period from its summary.
+      ...(setting.id === 'home-health' ? {
+        measurePeriods: settingSummary.measure_periods || {},
+        surveyPeriod: settingSummary.survey_period || null,
+      } : {}),
     } : {};
+    const profileBuilder = PROFILE_BUILDERS[setting.id] || null;
     const stateFiles = readdirSync(settingStatesDir).filter(f => f.endsWith('.json'));
     for (const file of stateFiles) {
       const stateCode = file.replace('.json', '');
@@ -696,7 +711,7 @@ for (const setting of postAcuteSettings) {
       postAcuteStateCount++;
       for (const p of providers) {
         if (!p.ccn || !p.name) continue;
-        if (setting.id === 'ltach' && ltachSummary) {
+        if (profileBuilder && settingSummary) {
           const sameCity = providers.filter(
             (q) => q.ccn !== p.ccn && q.city && p.city && q.city.toUpperCase() === p.city.toUpperCase()
           );
@@ -705,8 +720,8 @@ for (const setting of postAcuteSettings) {
             sameCityProviders: sameCity.map((q) => ({ ccn: q.ccn, name: q.name })),
           };
           const extras = {
-            national: ltachSummary.national || {},
-            meta: ltachMeta,
+            national: settingSummary.national || {},
+            meta: settingMeta,
             stateProviderCount: providers.length,
             sameCityCount: sameCity.length,
           };
@@ -715,7 +730,7 @@ for (const setting of postAcuteSettings) {
             postAcuteSeoTitle(p, setting),
             postAcuteSeoDescription(p, setting),
             `/${setting.route}/${p.ccn}`,
-            ltachProfileBodyContent(p, ltachSummary.national || {}, ltachMeta, context),
+            profileBuilder(p, settingSummary.national || {}, settingMeta, context),
             { extraHead: postAcuteFallbackScript(p, setting, extras) }
           );
         } else {
@@ -731,26 +746,29 @@ for (const setting of postAcuteSettings) {
         postAcuteProviderCount++;
       }
     }
-    // Removed LTACH providers keep their URLs with a dated, neutral
+    // Removed providers keep their URLs with a dated, neutral
     // "not in current CMS file" notice (never a closure claim).
-    if (setting.id === 'ltach') {
-      try {
-        const removed = JSON.parse(readFileSync(join(publicDir, 'data', 'ltach', 'removed.json'), 'utf8'));
-        for (const record of Array.isArray(removed) ? removed : []) {
-          if (!record.ccn || !record.name) continue;
-          createPage(
-            `${setting.route}/${record.ccn}`,
-            `${record.name} — LTACH Report | The Oversight Report`,
-            `${record.name} in ${record.city || ''}, ${record.state || ''} is not in the current CMS Long-Term Care Hospital file. This page records the last published CMS facts and the date the change was noticed.`,
-            `/${setting.route}/${record.ccn}`,
-            ltachRemovedBodyContent(record, ltachMeta),
-            { extraHead: ltachRemovedFallbackScript(record, ltachMeta) }
-          );
-          postAcuteProviderCount++;
-        }
-      } catch (err) {
-        console.log(`  ⚠ ltach removed-provider pages skipped: ${err.message}`);
+    const REMOVED_FILE_LABELS = {
+      ltach: 'Long-Term Care Hospital',
+      irf: 'Inpatient Rehabilitation Facility',
+      'home-health': 'Home Health',
+    };
+    try {
+      const removed = JSON.parse(readFileSync(join(publicDir, 'data', setting.dataDir, 'removed.json'), 'utf8'));
+      for (const record of Array.isArray(removed) ? removed : []) {
+        if (!record.ccn || !record.name) continue;
+        createPage(
+          `${setting.route}/${record.ccn}`,
+          `${record.name} — ${setting.reportLabel} | The Oversight Report`,
+          `${record.name} in ${record.city || ''}, ${record.state || ''} is not in the current CMS ${REMOVED_FILE_LABELS[setting.id] || setting.label} file. This page records the last published CMS facts and the date the change was noticed.`,
+          `/${setting.route}/${record.ccn}`,
+          postAcuteRemovedBodyContent(setting, record, settingMeta),
+          { extraHead: postAcuteRemovedFallbackScript(setting, record, settingMeta) }
+        );
+        postAcuteProviderCount++;
       }
+    } catch (err) {
+      console.log(`  ⚠ ${setting.dataDir} removed-provider pages skipped: ${err.message}`);
     }
   } catch (err) {
     console.log(`  ⚠ ${setting.dataDir} pages skipped: ${err.message}`);

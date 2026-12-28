@@ -977,3 +977,44 @@
   line-height: 1.55;
 }
 .hospice-provider .hp-footnote strong { color: var(--hp-navy); }
+
+/* CMS measure detail layer (scripts/enrich-hospice-data.js sidecar) */
+.hospice-provider .hp-detail-h {
+  font-size: 15px;
+  color: var(--hp-navy);
+  margin: 22px 0 6px;
+}
+.hospice-provider .hp-detail {
+  background: var(--hp-bg-card);
+  border: 1px solid var(--hp-border);
+  border-radius: var(--hp-radius-lg);
+  padding: 10px 22px;
+  box-shadow: var(--hp-shadow-sm);
+}
+.hospice-provider .hp-detail-row {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hp-border-subtle);
+}
+.hospice-provider .hp-detail-row:last-child { border-bottom: 0; }
+.hospice-provider .hp-detail-main {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+}
+.hospice-provider .hp-detail-main .k { color: var(--hp-muted); }
+.hospice-provider .hp-detail-main .v {
+  font-family: "JetBrains Mono", monospace;
+  color: var(--hp-navy);
+  font-weight: 700;
+}
+.hospice-provider .hp-detail-sub {
+  font-size: 12px;
+  color: var(--hp-muted);
+  margin-top: 2px;
+}
+.hospice-provider .hp-detail-note {
+  font-size: 12px;
+  color: var(--hp-muted);
+  margin-top: 2px;
+  font-style: italic;
+}

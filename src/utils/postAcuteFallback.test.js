@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseEmbeddedProviderFallback, parseEmbeddedStateFallback } from './postAcuteFallback.js';
+import { parseEmbeddedProviderFallback, parseEmbeddedRemovedNotice, parseEmbeddedStateFallback } from './postAcuteFallback.js';
 
 const SAMPLE = JSON.stringify({
   setting: 'ltach',
@@ -66,6 +66,34 @@ describe('embedded post-acute state fallback', () => {
     );
     assert.equal(
       parseEmbeddedStateFallback('{"setting":"ltach","state":"TX","providers":[{"name":"X"}]}', { settingId: 'ltach', stateCode: 'TX' }),
+      null
+    );
+  });
+});
+
+const REMOVED_SAMPLE = JSON.stringify({
+  setting: 'irf',
+  removed: { ccn: '10T126', name: 'PALMS OF PASADENA HOSPITAL', notice_date: '2026-12-28' },
+  meta: { cmsReleaseDate: '2026-12-16' },
+});
+
+describe('embedded removed-provider notice (all settings)', () => {
+  it('parses an IRF removed notice matching the route', () => {
+    const data = parseEmbeddedRemovedNotice(REMOVED_SAMPLE, { ccn: '10T126', settingId: 'irf' });
+    assert.equal(data.record.name, 'PALMS OF PASADENA HOSPITAL');
+    assert.equal(data.meta.cmsReleaseDate, '2026-12-16');
+  });
+
+  it('rejects a notice for a different setting or provider', () => {
+    assert.equal(parseEmbeddedRemovedNotice(REMOVED_SAMPLE, { ccn: '10T126', settingId: 'ltach' }), null);
+    assert.equal(parseEmbeddedRemovedNotice(REMOVED_SAMPLE, { ccn: '999999', settingId: 'irf' }), null);
+  });
+
+  it('rejects malformed content', () => {
+    assert.equal(parseEmbeddedRemovedNotice('', { ccn: '10T126', settingId: 'irf' }), null);
+    assert.equal(parseEmbeddedRemovedNotice('not json', { ccn: '10T126', settingId: 'irf' }), null);
+    assert.equal(
+      parseEmbeddedRemovedNotice('{"setting":"irf","removed":{"ccn":"10T126"}}', { ccn: '10T126', settingId: 'irf' }),
       null
     );
   });
