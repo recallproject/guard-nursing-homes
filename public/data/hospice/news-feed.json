@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-28T23:19:09.555Z",
+  "generated_at": "2026-12-29T20:44:38.320Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-28T20:56:47.000Z",
+      "last_pubdate": "2026-12-29T16:49:07.000Z",
       "error": null
     },
     {
@@ -19,19 +19,41 @@
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-28T11:00:00.000Z",
+      "last_pubdate": "2026-12-29T11:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 4,
-  "matched_unique_ccns": 5,
+  "matched_to_ccn": 3,
+  "matched_unique_ccns": 4,
   "confidence_breakdown": {
-    "high": 4,
+    "high": 3,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-dxa0e",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-29T16:49:07.000Z",
+      "headline": "Angel Hands Hospice Doula, Transitional Specialist: Ensuring Quality End-of-Life Support",
+      "summary": "End-of-life doulas have been gaining ground as an impactful extension of nonmedical support for hospice interdisciplinary teams and patients. This last Hospice News Elevate podcast of 2026 digs into the different ways that hospice programs are working with doula providers to...",
+      "url": "https://hospicenews.com/2026/12/29/angel-hands-hospice-doula-transitional-specialist-ensuring-quality-end-of-life-support/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-gtzb6f",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-29T16:04:08.000Z",
+      "headline": "How to Cover the Next Visit Without Always Calling the Same Nurse",
+      "summary": "This article is sponsored by BetterRX. When an unscheduled visit comes up, the first nurse an agency director calls is often the one they're most worried about burning out. It's a familiar dilemma for hospice and home health agencies. The day begins with seemingly balanced...",
+      "url": "https://hospicenews.com/2026/12/29/how-to-cover-the-next-visit-without-always-calling-the-same-nurse/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-137rdc",
       "source": "Hospice News",
@@ -126,30 +148,6 @@
       "url": "https://hospicenews.com/2026/12/18/hospice-news-10-most-read-stories-of-2026/",
       "matched_ccns": [],
       "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-no25ws",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-17T19:59:24.000Z",
-      "headline": "Crater Community Hospice Launches New Palliative Care Program",
-      "summary": "Virginia-based Crater Community Hospice is launching a new palliative care program in its home state. The organization anticipates serving its first patients in January 2027. The hospice provider received grants to fully fund the new pilot program during the first three years of...",
-      "url": "https://hospicenews.com/2026/12/17/crater-community-hospice-launches-new-palliative-care-program/",
-      "matched_ccns": [
-        "491532"
-      ],
-      "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-uwu5ue",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-17T17:06:45.000Z",
-      "headline": "Arrowfly Announces Winners of 2026 Aspect Marketing & Advertising Awards",
-      "summary": "Arrowfly is proud to announce the winners of the 2026 Aspect Marketing & Advertising Awards. With submissions across the categories of Behavioral Health, Home Health & Home Care, Hospice & Palliative Care, Senior Housing & Senior Living, and Skilled Nursing, the dedication to...",
-      "url": "https://hospicenews.com/2026/12/17/arrowfly-announces-winners-of-2026-aspect-marketing-advertising-awards/",
-      "matched_ccns": [],
-      "match_confidence": "none"
     }
   ],
   "items_by_ccn": {
@@ -161,16 +159,6 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/22/improving-dementia-patients-hospice-care-transitions/",
         "summary": "Patients with Alzheimer’s disease and dementia-related conditions often face challenging transitions of care, particularly at the end of life. Hospice providers are seeking strategies to better address these patients’ most significant unmet needs. Dementia diseases impact each..."
-      }
-    ],
-    "491532": [
-      {
-        "id": "hospice-news-no25ws",
-        "date": "2026-12-17T19:59:24.000Z",
-        "headline": "Crater Community Hospice Launches New Palliative Care Program",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/17/crater-community-hospice-launches-new-palliative-care-program/",
-        "summary": "Virginia-based Crater Community Hospice is launching a new palliative care program in its home state. The organization anticipates serving its first patients in January 2027. The hospice provider received grants to fully fund the new pilot program during the first three years of..."
       }
     ],
     "051547": [
