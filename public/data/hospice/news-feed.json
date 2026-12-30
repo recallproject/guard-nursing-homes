@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-29T20:44:38.320Z",
+  "generated_at": "2026-12-30T23:36:40.702Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-29T16:49:07.000Z",
+      "last_pubdate": "2026-12-30T19:21:59.000Z",
       "error": null
     },
     {
@@ -19,19 +19,43 @@
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-29T11:00:00.000Z",
+      "last_pubdate": "2026-12-30T11:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 3,
-  "matched_unique_ccns": 4,
+  "matched_to_ccn": 4,
+  "matched_unique_ccns": 5,
   "confidence_breakdown": {
-    "high": 3,
+    "high": 4,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-3q4uws",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-30T19:21:59.000Z",
+      "headline": "Regulation Shaping the 2027 Hospice M&A Outlook",
+      "summary": "Hospice merger and acquisition (M&A) activity is expected to be frothy in 2027, despite regulatory obstacles that could complicate deal-making. Buyers’ focus could narrow around home-based care assets. Regulatory scrutiny has heightened to new levels in the hospice space in...",
+      "url": "https://hospicenews.com/2026/12/30/regulation-shaping-the-2027-hospice-ma-outlook/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-8jqgm0",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-29T22:37:44.000Z",
+      "headline": "10 ‘Hidden Gem’ Hospice News Stories from 2026",
+      "summary": "Fraud and program integrity concerns were the crux of several headlines in the hospice space this year, as well as other significant and evolving issues. The following Hospice News stories include under-recognized trends taking shape in end-of-life care during 2026. These 10...",
+      "url": "https://hospicenews.com/2026/12/29/10-hidden-gem-hospice-news-stories-from-2026/",
+      "matched_ccns": [
+        "341554"
+      ],
+      "match_confidence": "high"
+    },
     {
       "id": "hospice-news-dxa0e",
       "source": "Hospice News",
@@ -126,28 +150,6 @@
         "051524"
       ],
       "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-gjcedu",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-18T18:24:09.000Z",
-      "headline": "CBO: Hospice Fraud Bill Could Save Medicare $3.7B",
-      "summary": "The Congressional Budget Office (CBO) recently projected billions in potential federal savings if proposed legislation designed to halt hospice fraud were enacted. Rep. Beth Van Duyne (R-Texas) introduced the Protecting Seniors and Stopping Fraudsters Act in May. The bill is...",
-      "url": "https://hospicenews.com/2026/12/18/cbo-hospice-fraud-bill-could-save-medicare-3-7b/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-695akv",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-18T13:32:44.000Z",
-      "headline": "Hospice News’ 10 Most-Read Stories of 2026",
-      "summary": "Hospice fraud, a Medicare enrollment moratorium and large acquisitions were top-of-mind issues for hospice providers in 2026, as evidenced by the 10 most-read Hospice News stories of the year. Four of our top 10 stories focused on fraud and efforts to fight it by state...",
-      "url": "https://hospicenews.com/2026/12/18/hospice-news-10-most-read-stories-of-2026/",
-      "matched_ccns": [],
-      "match_confidence": "none"
     }
   ],
   "items_by_ccn": {
@@ -159,6 +161,16 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/22/improving-dementia-patients-hospice-care-transitions/",
         "summary": "Patients with Alzheimer’s disease and dementia-related conditions often face challenging transitions of care, particularly at the end of life. Hospice providers are seeking strategies to better address these patients’ most significant unmet needs. Dementia diseases impact each..."
+      }
+    ],
+    "341554": [
+      {
+        "id": "hospice-news-8jqgm0",
+        "date": "2026-12-29T22:37:44.000Z",
+        "headline": "10 ‘Hidden Gem’ Hospice News Stories from 2026",
+        "source": "Hospice News",
+        "url": "https://hospicenews.com/2026/12/29/10-hidden-gem-hospice-news-stories-from-2026/",
+        "summary": "Fraud and program integrity concerns were the crux of several headlines in the hospice space this year, as well as other significant and evolving issues. The following Hospice News stories include under-recognized trends taking shape in end-of-life care during 2026. These 10..."
       }
     ],
     "051547": [
