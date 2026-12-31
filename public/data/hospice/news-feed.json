@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-30T23:36:40.702Z",
+  "generated_at": "2026-12-31T20:29:53.471Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-30T19:21:59.000Z",
+      "last_pubdate": "2026-12-31T18:33:56.000Z",
       "error": null
     },
     {
@@ -19,19 +19,52 @@
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-30T11:00:00.000Z",
+      "last_pubdate": "2026-12-31T10:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 4,
-  "matched_unique_ccns": 5,
+  "matched_to_ccn": 3,
+  "matched_unique_ccns": 4,
   "confidence_breakdown": {
-    "high": 4,
+    "high": 3,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-7ohbwi",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-31T18:33:56.000Z",
+      "headline": "2026 Frontline Honors Awards Entry Deadline Extended",
+      "summary": "The final entry deadline for the 2026 Frontline Honors Awards has been extended to Friday, January 8, 2027 at 5pm CST. The Frontline Honors Awards program recognizes frontline workers at provider organizations who demonstrate exemplary character and performance across the care...",
+      "url": "https://hospicenews.com/2026/12/31/2026-frontline-honors-awards-entry-deadline-extended/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-86zfv6",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-31T17:50:36.000Z",
+      "headline": "Hospice Community Challenges DEA Telemedicine Rule",
+      "summary": "Hospice stakeholder and advocacy groups have taken legal action against the Drug Enforcement Administration’s (DEA) recently finalized rule for prescribing controlled substances through telehealth. The National Partnership for Healthcare and Hospice Innovation (NPHI) has filed a...",
+      "url": "https://hospicenews.com/2026/12/31/hospice-community-challenges-dea-telemedicine-rule/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
+    {
+      "id": "hospice-news-4ln1ha",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2026-12-31T14:31:51.000Z",
+      "headline": "Top 10 ‘Inside Hospice’ Posts of 2026",
+      "summary": "Hospice professionals were concerned in 2026 about the issue of fraud and efforts to fight it, as well as new regulatory requirements and attempts to reform the Medicare benefit. These concerns are reflected in the top Inside Hospice posts of 2026. Hospice News Senior Editor Jim...",
+      "url": "https://hospicenews.com/2026/12/31/top-10-inside-hospice-posts-of-2026/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-3q4uws",
       "source": "Hospice News",
@@ -115,41 +148,6 @@
         "101515"
       ],
       "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-mg8mf",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-21T16:55:54.000Z",
-      "headline": "Final Deadline For 2026 Frontline Honors Awards Is Near",
-      "summary": "The final entry deadline for the 2026 Frontline Honors Awards is approaching. Submit your nominations by December 31, 2026 at 11:59pm CST. The Frontline Honors Awards program recognizes frontline workers at provider organizations who demonstrate exemplary character and...",
-      "url": "https://hospicenews.com/2026/12/21/final-deadline-for-2026-frontline-honors-awards-is-near/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-s8f6y",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-21T16:42:48.000Z",
-      "headline": "VITAS Exec: Palliative Care a Quality, Savings Stronghold",
-      "summary": "Seriously ill patients could benefit from receiving palliative care concurrently alongside their curative treatments. A barrier to better utilization is that many patients are not aware of this option. This is according to Dr. Joseph Shega, executive vice president and chief...",
-      "url": "https://hospicenews.com/2026/12/21/vitas-exec-palliative-care-a-quality-savings-stronghold/",
-      "matched_ccns": [],
-      "match_confidence": "none"
-    },
-    {
-      "id": "hospice-news-u7jl63",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-21T12:05:47.000Z",
-      "headline": "Hospice Leaders’ Predictions for 2027",
-      "summary": "Hospice News interviewed several industry leaders to identify the most significant market forces and trends expected to shape the sector in 2027. Their insights revealed several shared themes, including increased regulatory oversight, the battle against fraud, ongoing workforce...",
-      "url": "https://hospicenews.com/2026/12/21/hospice-leaders-predictions-for-2027/",
-      "matched_ccns": [
-        "051524"
-      ],
-      "match_confidence": "high"
     }
   ],
   "items_by_ccn": {
@@ -191,16 +189,6 @@
         "source": "Hospice News",
         "url": "https://hospicenews.com/2026/12/23/chapters-health-system-considering-repurposing-hospice-east-bay-assets/",
         "summary": "Chapters Health System, parent organization of Hospice East Bay, is considering repurposing the assets of the California-based nonprofit provider. The Hospice East Bay board of directors is collaborating with Chapters to explore a preliminary plan that would repurpose the..."
-      }
-    ],
-    "051524": [
-      {
-        "id": "hospice-news-u7jl63",
-        "date": "2026-12-21T12:05:47.000Z",
-        "headline": "Hospice Leaders’ Predictions for 2027",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/21/hospice-leaders-predictions-for-2027/",
-        "summary": "Hospice News interviewed several industry leaders to identify the most significant market forces and trends expected to shape the sector in 2027. Their insights revealed several shared themes, including increased regulatory oversight, the battle against fraud, ongoing workforce..."
       }
     ]
   }
