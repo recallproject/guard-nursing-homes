@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-31T20:29:53.471Z",
+  "generated_at": "2027-01-01T20:49:21.760Z",
   "sources": [
     {
       "name": "Hospice News",
       "url": "https://hospicenews.com/feed/",
       "items_pulled": 10,
-      "last_pubdate": "2026-12-31T18:33:56.000Z",
+      "last_pubdate": "2027-01-01T19:14:31.000Z",
       "error": null
     },
     {
@@ -19,19 +19,30 @@
       "name": "ProPublica",
       "url": "https://www.propublica.org/feeds/propublica/main",
       "items_pulled": 20,
-      "last_pubdate": "2026-12-31T10:00:00.000Z",
+      "last_pubdate": "2027-01-01T10:00:00.000Z",
       "error": null
     }
   ],
   "total_items_pulled": 40,
   "hospice_filtered": 10,
-  "matched_to_ccn": 3,
-  "matched_unique_ccns": 4,
+  "matched_to_ccn": 2,
+  "matched_unique_ccns": 3,
   "confidence_breakdown": {
-    "high": 3,
+    "high": 2,
     "medium": 0
   },
   "feed_items": [
+    {
+      "id": "hospice-news-rnb5pw",
+      "source": "Hospice News",
+      "source_url": "https://hospicenews.com/feed/",
+      "date": "2027-01-01T19:14:31.000Z",
+      "headline": "Court Suspends Portion of DEA Telehealth Prescribing Rule",
+      "summary": "A federal appeals court has temporarily suspended the requirement for audio-video visits under the U.S. Drug Enforcement Administration’s (DEA) new telemedicine prescribing rule for hospice patients. The U.S. Court of Appeals for the D.C. Circuit unanimously granted the National...",
+      "url": "https://hospicenews.com/2027/01/01/court-suspends-portion-of-dea-telehealth-prescribing-rule/",
+      "matched_ccns": [],
+      "match_confidence": "none"
+    },
     {
       "id": "hospice-news-7ohbwi",
       "source": "Hospice News",
@@ -48,7 +59,7 @@
       "source": "Hospice News",
       "source_url": "https://hospicenews.com/feed/",
       "date": "2026-12-31T17:50:36.000Z",
-      "headline": "Hospice Community Challenges DEA Telemedicine Rule",
+      "headline": "[UPDATED] Hospice Community Challenges DEA Telemedicine Rule",
       "summary": "Hospice stakeholder and advocacy groups have taken legal action against the Drug Enforcement Administration’s (DEA) recently finalized rule for prescribing controlled substances through telehealth. The National Partnership for Healthcare and Hospice Innovation (NPHI) has filed a...",
       "url": "https://hospicenews.com/2026/12/31/hospice-community-challenges-dea-telemedicine-rule/",
       "matched_ccns": [],
@@ -135,32 +146,9 @@
         "051526"
       ],
       "match_confidence": "high"
-    },
-    {
-      "id": "hospice-news-yiafn4",
-      "source": "Hospice News",
-      "source_url": "https://hospicenews.com/feed/",
-      "date": "2026-12-22T18:10:10.000Z",
-      "headline": "Improving Dementia Patients' Hospice Care Transitions",
-      "summary": "Patients with Alzheimer’s disease and dementia-related conditions often face challenging transitions of care, particularly at the end of life. Hospice providers are seeking strategies to better address these patients’ most significant unmet needs. Dementia diseases impact each...",
-      "url": "https://hospicenews.com/2026/12/22/improving-dementia-patients-hospice-care-transitions/",
-      "matched_ccns": [
-        "101515"
-      ],
-      "match_confidence": "high"
     }
   ],
   "items_by_ccn": {
-    "101515": [
-      {
-        "id": "hospice-news-yiafn4",
-        "date": "2026-12-22T18:10:10.000Z",
-        "headline": "Improving Dementia Patients' Hospice Care Transitions",
-        "source": "Hospice News",
-        "url": "https://hospicenews.com/2026/12/22/improving-dementia-patients-hospice-care-transitions/",
-        "summary": "Patients with Alzheimer’s disease and dementia-related conditions often face challenging transitions of care, particularly at the end of life. Hospice providers are seeking strategies to better address these patients’ most significant unmet needs. Dementia diseases impact each..."
-      }
-    ],
     "341554": [
       {
         "id": "hospice-news-8jqgm0",
