@@ -66,6 +66,7 @@ const REFRESH_HISTORY = [
 ];
 
 export default function RefreshLogPage() {
+  const currentYear = new Date().getFullYear();
   return (
     <>
       <Helmet>
@@ -130,7 +131,7 @@ export default function RefreshLogPage() {
 
         <footer className="pa-footer">
           <div className="pa-footer-inner">
-            <span>© 2026 DataLink Clinical LLC · oversightreports.com</span>
+            <span>© {currentYear} DataLink Clinical LLC · oversightreports.com</span>
             <span>Independent. Sourced. Signed.</span>
             <span>
               <Link to="/">Home</Link> · <Link to="/methodology">Methodology</Link> · <Link to="/data-transparency">Data sources</Link>
