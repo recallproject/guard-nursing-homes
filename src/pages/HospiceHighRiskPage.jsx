@@ -87,6 +87,7 @@ function pillLabel(axisKey) {
 }
 
 export default function HospiceHighRiskPage() {
+  const currentYear = new Date().getFullYear();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [activeFilter, setActiveFilter] = useState('all');
@@ -422,7 +423,7 @@ export default function HospiceHighRiskPage() {
           {/* footer */}
           <footer className="hr-footer">
             <span className="hr-footer-id">
-              © 2026 DataLink Clinical LLC · oversightreports.com · Robert Benard, NP — AGACNP-BC, PMHNP-BC
+              © {currentYear} DataLink Clinical LLC · oversightreports.com · Robert Benard, NP — AGACNP-BC, PMHNP-BC
             </span>
             <span className="hr-footer-id">
               Sources: CMS Hospice Care Compare · OIG LEIE · DOJ · CourtListener · State MFCU · CA State Auditor
